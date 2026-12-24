@@ -35,5 +35,5 @@
 - **Technical terms:** VecSet, sparse voxels, flow matching and similar names are what learners must be taught, not choices about how to build the curriculum. Python and PyTorch appear only in the learner prerequisites, Appendix A's title and Assumptions.
 - **Audience:** the subject is technical, so some requirements use technical terms. Overview, stories and success criteria explain them by outcome.
 - **"Meets measurable outcomes"** means every outcome has requirements that support it. It does not mean the outcomes are proven. Those marked † are design targets, and FR-029 requires a real trial run.
-- **Defaults to confirm** (spec, Assumptions): hardware tiers, commercial use, shape-only baseline capstone, sparse-voxel capstone design.
-- **Constitution:** `.specify/memory/constitution.md` is still the unfilled template, so no project principles could be checked.
+- **Confirmed by the owner on 2026-12-24:** one 24 GB GPU as the main target, commercial use of the core path, shape-only baseline capstone. **Still a default:** sparse-voxel capstone design.
+- **Constitution:** version 1.0.0 was written after this review. `/speckit-plan` performs the formal Constitution Check.

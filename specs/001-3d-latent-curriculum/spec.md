@@ -424,11 +424,14 @@ Numbers marked † are design targets that no run has confirmed yet. Trial runs 
 
 ## Assumptions
 
-**Choices made by default (not yet confirmed by the project owner)**
+**Choices confirmed by the project owner (2026-12-24)**
 
-- **Hardware tiers** match Omni-from-Scratch: a 16 GB laptop with no GPU, one 24 GB GPU, and one node with eight data-center GPUs.
-- **Commercial use** of the core path is allowed. The planned license is a permissive one for code and an attribution license for text, as in Omni-from-Scratch.
+- **One 24 GB GPU is the main target.** A laptop track (16 GB memory, no GPU) and a track for one node with eight data-center GPUs are also offered, as in Omni-from-Scratch.
+- **Everything in the core path allows commercial use.** The planned license is a permissive one for code and an attribution license for text, as in Omni-from-Scratch.
 - **The baseline capstone generates shape only.** Materials are included at the pro size and optional at baseline, because adding them could break the 24-hour budget.
+
+**Choice made by default (not yet confirmed)**
+
 - **The final capstone uses the sparse-voxel design,** because it supports fine detail and materials. VecSet is taught first and has its own milestone model.
 
 **Scope**
