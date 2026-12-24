@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Training runs, downloads and caches
+/runs/
+/downloads/
+.cache/
+*.safetensors
+!tests/**/*.safetensors
+
+# Secrets
+.env
+.env.*
+
+# Website build
+/site/
+/docs/chapters/
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.idea/
+.vscode/

@@ -1,0 +1,9 @@
+Flow-3D-Latent-from-Scratch
+Copyright 2026 The Flow-3D-Latent-from-Scratch authors
+
+Code is licensed under Apache-2.0 (see LICENSE).
+Lesson text and pictures are licensed under CC BY 4.0 (see LICENSE-TEXT).
+
+Parts of tools/ are adapted from Omni-from-Scratch
+(https://github.com/truongpx396/Omni-from-scratch), licensed under Apache-2.0.
+The adapted files say so in their first lines.

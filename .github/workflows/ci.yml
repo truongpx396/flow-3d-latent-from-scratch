@@ -1,0 +1,108 @@
+# Runs on every change (FR-058, research R13).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: format and chapter checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      chapters: ${{ steps.list.outputs.chapters }}
+      capstone: ${{ steps.list.outputs.capstone }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Code style
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Generated files match their lessons
+        if: hashFiles('tools/build_chapters.py') != ''
+        run: uv run python tools/build_chapters.py --check
+      - name: Chapter checks
+        if: hashFiles('tools/check_chapters.py') != ''
+        run: uv run python tools/check_chapters.py
+      - name: List the lessons that have a smoke run
+        id: list
+        run: |
+          found=$(ls chapters/*/tests/test_smoke.py 2>/dev/null | cut -d/ -f2 || true)
+          echo "chapters=$(printf '%s\n' "$found" | jq -R . | jq -cs 'map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+          [ -f flow3d/cli/speedrun.py ] && echo "capstone=yes" >> "$GITHUB_OUTPUT" || echo "capstone=no" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest -m "not smoke and not gpu and not multigpu and not net"
+
+  # Hosted machines are slower than laptops, so each lesson gets 20 minutes here.
+  # The official 10-minute limit is measured on a reference laptop.
+  smoke:
+    name: smoke ${{ matrix.chapter }} (${{ matrix.os }})
+    needs: check
+    if: needs.check.outputs.chapters != '[]'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        chapter: ${{ fromJSON(needs.check.outputs.chapters) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Smoke run
+        timeout-minutes: 20
+        run: uv run pytest -m smoke "chapters/${{ matrix.chapter }}"
+
+  capstone-smoke:
+    name: capstone smoke (${{ matrix.os }})
+    needs: check
+    if: needs.check.outputs.capstone == 'yes'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run flow3d speedrun --size smoke --yes
