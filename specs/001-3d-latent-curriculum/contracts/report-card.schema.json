@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flow3D report card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "model", "size", "seed", "settings_sha256", "code_version", "data_card", "categories", "hardware", "cost", "autoencoder", "generator", "mesh", "speed", "reused_parts", "images"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "run_id": { "type": "string", "minLength": 1 },
+    "model": { "enum": ["m1", "m2", "m3", "m4", "custom"] },
+    "size": { "enum": ["smoke", "baseline", "pro", "custom"] },
+    "seed": { "type": "integer" },
+    "settings_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "code_version": { "type": "string", "minLength": 7 },
+    "data_card": { "type": "string" },
+    "categories": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "hardware": {
+      "type": "object", "additionalProperties": false,
+      "required": ["device", "count", "memory_gb"],
+      "properties": {
+        "device": { "type": "string" },
+        "count": { "type": "integer", "minimum": 1 },
+        "memory_gb": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "cost": {
+      "type": "object", "additionalProperties": false,
+      "required": ["wall_hours", "usd", "price_source"],
+      "properties": {
+        "wall_hours": { "type": "number", "minimum": 0 },
+        "usd": { "type": "number", "minimum": 0 },
+        "price_source": { "type": "string" },
+        "stage_hours": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
+      }
+    },
+    "autoencoder": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fscore_2pct", "chamfer", "normal_error_deg", "objects"],
+      "properties": {
+        "fscore_2pct": { "$ref": "#/$defs/range01" },
+        "chamfer": { "$ref": "#/$defs/range" },
+        "normal_error_deg": { "$ref": "#/$defs/range" },
+        "sharp_edge_error": { "$ref": "#/$defs/range" },
+        "objects": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "generator": {
+      "type": "object", "additionalProperties": false,
+      "required": ["samples", "coverage", "nearest_train_fscore"],
+      "properties": {
+        "samples": { "type": "integer", "minimum": 1 },
+        "coverage": { "$ref": "#/$defs/range01" },
+        "nearest_train_fscore": { "$ref": "#/$defs/range01" },
+        "image_similarity": { "$ref": "#/$defs/range" },
+        "human_match_rate": { "$ref": "#/$defs/range01" },
+        "human_raters": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "mesh": {
+      "type": "object", "additionalProperties": false,
+      "required": ["valid_file_rate", "clean_closed_rate", "median_faces"],
+      "properties": {
+        "valid_file_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "clean_closed_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "median_faces": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "speed": {
+      "type": "object", "additionalProperties": false,
+      "required": ["seconds_per_asset", "sampling_steps", "peak_memory_gb"],
+      "properties": {
+        "seconds_per_asset": { "type": "number", "minimum": 0 },
+        "sampling_steps": { "type": "integer", "minimum": 1 },
+        "peak_memory_gb": { "type": "number", "minimum": 0 }
+      }
+    },
+    "reused_parts": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "license"],
+        "properties": { "id": { "type": "string" }, "license": { "type": "string" } }
+      }
+    },
+    "images": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "notes": { "type": "string" }
+  },
+  "$defs": {
+    "range": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mean", "low", "high"],
+      "properties": {
+        "mean": { "type": "number" }, "low": { "type": "number" }, "high": { "type": "number" }
+      }
+    },
+    "range01": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mean", "low", "high"],
+      "properties": {
+        "mean": { "type": "number", "minimum": 0, "maximum": 1 },
+        "low": { "type": "number", "minimum": 0, "maximum": 1 },
+        "high": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

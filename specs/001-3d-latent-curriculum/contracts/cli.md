@@ -1,0 +1,50 @@
+# Contract: Command Line
+
+Everything a learner runs is one command, `flow3d`, or a chapter's `script.py`.
+
+## Learner commands
+
+| Command | What it does |
+|---|---|
+| `flow3d doctor` | Checks the machine and suggests a track |
+| `flow3d fetch <id>` | Shows size and license, then downloads and verifies a data pack or checkpoint |
+| `flow3d data <mesh or folder>` | Cleans meshes and writes a report of repairs and rejections |
+| `flow3d milestone {m1,m2,m3}` | Trains a milestone model and makes its gallery |
+| `flow3d train <stage> --config FILE` | Trains one stage |
+| `flow3d sample --run DIR [--image FILE] [--seed N]` | Creates shapes |
+| `flow3d export --run DIR --format {glb,ply} [--faces N]` | Writes a mesh (`glb`) or splats (`ply`) |
+| `flow3d view FILE` | Opens an interactive viewer |
+| `flow3d eval --run DIR [--compare DIR]` | Writes a report, or compares two models |
+| `flow3d bench` | Measures each efficiency technique on this machine |
+| `flow3d plan --gpu NAME (--hours N \| --usd N)` | Suggests a path, model size and cost |
+| `flow3d demo --run DIR` | Starts the photo-to-3D web page on this computer |
+| `flow3d speedrun --size {smoke,baseline,pro}` | Runs the capstone, which is milestone M4 |
+| `flow3d submit REPORT` | Checks a report card and prepares a leaderboard entry |
+
+Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume DIR`.
+
+## Shared behavior
+
+- **Settings**: `--config FILE`, plus changes such as `train.batch_size=8`. Unknown names are errors with a suggestion.
+- **Before a long run**: print estimated time, memory, disk and cost, then ask to continue. `--yes` skips the question.
+- **Output**: `runs/<name>/` holds the final settings, log, checkpoints, images and report.
+- **Resume**: `--resume DIR` continues after the last saved point. Save at least every 15 minutes.
+- **Device**: `--device {auto,cpu,mps,cuda}`.
+- **Privacy**: the demo listens only on this computer and does not keep uploaded photos.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Worked |
+| 1 | Failed while running |
+| 2 | Wrong command or settings |
+| 3 | A check failed |
+| 4 | Out of memory or disk; prints the list of fixes in order |
+
+## Contributor commands
+
+| Command | What it does |
+|---|---|
+| `python tools/new_chapter.py NN slug` | Creates a chapter from the template |
+| `python tools/build_chapters.py [--check]` | Generates all views; `--check` only compares |
+| `python tools/check_chapters.py` | Checks parts, style, ownership, licenses, targets, links and age |
+| `python tools/build_gallery.py` | Regenerates the failure pictures |

@@ -177,7 +177,7 @@ The official TRELLIS.2 code is tested only on Linux and needs an NVIDIA GPU with
 | [HY3D-Bench](https://huggingface.co/datasets/tencent/HY3D-Bench) | 252K full objects (~11 TB), 240K part-level, 125K synthetic | Skipping mesh cleanup: already watertight, sampled and rendered | Tencent community |
 | [TexVerse](https://huggingface.co/datasets/YiboZhang2001/TexVerse) | 858K models, 158K with PBR | Texture and material training; [1K version](https://huggingface.co/datasets/YiboZhang2001/TexVerse-1K) available | ODC-BY; assets keep their own |
 | [Objaverse-XL](https://huggingface.co/datasets/allenai/objaverse-xl) | 10M+ | Raw source; needs heavy filtering | ODC-BY; assets keep their own |
-| [ABO](https://amazon-berkeley-objects.s3.amazonaws.com/index.html) | Product models | Small, clean PBR set | Check site |
+| [ABO](https://amazon-berkeley-objects.s3.amazonaws.com/index.html) | 7,953 product models, mostly furniture and home goods | Clean, real-world PBR training data | CC BY 4.0; open download |
 | [HSSD](https://huggingface.co/datasets/hssd/hssd-models) | Indoor objects | Extra furniture and decor | CC BY-NC 4.0; gated |
 | [Dora-Bench](https://huggingface.co/datasets/aruichen/Dora-bench-256) | Benchmark | Testing VAE reconstruction | CC BY 4.0 |
 
