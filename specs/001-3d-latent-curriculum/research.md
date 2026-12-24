@@ -138,8 +138,9 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 - **If it misses, change one thing at a time in this order**:
   1. Cut to 3 groups: chairs, sofas and tables.
   2. Lower detail from 256³ to 128³, which frees time for training.
-  3. Shorten autoencoder training by starting from a provided checkpoint, clearly labelled. This would need a spec change (FR-049).
-  4. Raise the budget in the spec, and record why.
+  3. Raise the time limit to at most 48 hours, still within US$50. Two days cost about US$19–48 at the prices below. This also needs a constitution change (Principle IV), and the reason must be recorded.
+
+  Starting from a provided autoencoder checkpoint is ruled out (FR-029, FR-049). If all three steps fail, the owner decides what to do next.
 - **Money** ⚠️: a 24 GB GPU costs about US$0.40–1.00 an hour, so a baseline run costs about US$10–24. Eight H100-class GPUs at about US$2.50 each cost about US$155 for 7.75 hours. Reference runs, retries and milestones need about **US$600–1,000** in total.
 
 ### R9. Reused parts
@@ -195,6 +196,8 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
   | Cost | Training hours, cost, peak memory, seconds per asset |
 
 - **Human test**: a static page shows one render and four images. Use at least 50 outputs and 10 people. Report the range, not just the average.
+  - **Wrong choices**: the three other images show different objects from the same furniture group, picked at random with a fixed seed. For example, a chair is tested against three other chairs. This makes the test harder, but it checks the shape and not just the object type.
+  - **Pass marks**: 60% for the baseline trial and for M3 (SC-017), and 80% for the baseline capstone (SC-008). All three use the same rule for wrong choices. The trial may use fewer people and outputs.
 - **Rationale**: automatic image similarity is weak at judging geometry, so people decide the main quality claim (SC-008).
 - **Alternatives**: Uni3D and ULIP as defaults (heavier and mainly measure meaning; kept as a bonus).
 

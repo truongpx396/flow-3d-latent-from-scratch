@@ -32,26 +32,27 @@ uv run flow3d doctor
 |---|---|---|---|
 | 8 | `uv run flow3d bench` **GPU** | One row per technique, and at least 3× total speed | US3.1, SC-010 |
 | 9 | `uv run flow3d fetch ch11/image-to-3d` | Size and license shown first, then a verified download | FR-005, FR-055 |
-| 10 | `uv run flow3d sample --run <fetched> --image chair.png` | A recognizable matching chair | US3.3 |
+| 10 | `uv run flow3d sample --run <fetched> --image chair.png` | A chair that matches the photo | US3.3 |
+| 11 | Run the four-image test on M3 outputs with at least 10 people | At least 60% correct | SC-017 |
 
 ## Release 3: detail, materials and export
 
 | # | Do this | Expect | Proves |
 |---|---|---|---|
-| 11 | `uv run pytest chapters/ch12_sparse_voxels` | Sparse and dense answers match; sparse uses less memory | US4.1 |
-| 12 | `uv run flow3d export --run <dir> --format glb --faces 20000` | A valid file within 5% of 20,000 faces | US5.1, US5.2, SC-009 |
-| 13 | `uv run flow3d export --run <dir> --format ply` | A splat file that opens in the viewer | US5.3 |
+| 12 | `uv run pytest chapters/ch12_sparse_voxels` | Sparse and dense answers match; sparse uses less memory | US4.1 |
+| 13 | `uv run flow3d export --run <dir> --format glb --faces 20000` | A valid file within 5% of 20,000 faces | US5.1, US5.2, SC-009 |
+| 14 | `uv run flow3d export --run <dir> --format ply` | A splat file that opens in the viewer | US5.3 |
 
 ## Release 4: capstone and pro topics
 
 | # | Do this | Expect | Proves |
 |---|---|---|---|
-| 14 | `uv run flow3d speedrun --size baseline` **GPU** | Finished within 24 hours or US$50, with a report and demo | US6.2, SC-006 |
-| 15 | Stop check 14 halfway, then use `--resume` | Continues, repeating at most 15 minutes | US6.4, FR-027 |
-| 16 | `uv run flow3d speedrun --size pro` on an 8-GPU machine | Within 8 hours or US$300, with materials and better scores | US6.3 |
-| 17 | `uv run flow3d eval --run <fast> --compare <original>` | At least 5× faster generation, with the quality change shown | US7.3, SC-011 |
-| 18 | Run the four-image test with at least 10 people | At least 80% correct | SC-008 |
-| 19 | Chapter 21 with the provided sample set **GPU** | Before and after on held-out objects | US8.1 |
+| 15 | `uv run flow3d speedrun --size baseline` **GPU** | Finished within 24 hours or US$50, with a report and demo | US6.2, SC-006 |
+| 16 | Stop check 15 halfway, then use `--resume` | Continues, repeating at most 15 minutes | US6.4, FR-027 |
+| 17 | `uv run flow3d speedrun --size pro` on an 8-GPU machine | Within 8 hours or US$300, with materials and better scores | US6.3 |
+| 18 | `uv run flow3d eval --run <fast> --compare <original>` | At least 5× faster generation, with the quality change shown | US7.3, SC-011 |
+| 19 | Run the four-image test on baseline capstone outputs with at least 10 people | At least 80% correct | SC-008 |
+| 20 | Chapter 21 with the provided sample set **GPU** | Before and after on held-out objects | US8.1 |
 
 ## Every change
 

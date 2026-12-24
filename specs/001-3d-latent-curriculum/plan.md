@@ -151,7 +151,7 @@ leaderboard/entries/
 |---|---|---|
 | **R0 Proof** (internal step, not a public release) | Small core, `simple` pipeline, chapter 04 pilot, chapter 00, and only the tools these need | 5 learners have tried the pilot, and the pipeline smoke run passes on 3 systems |
 | **R1 MVP** (US1, US2) | Chapters 01–03 and 05–07, labs for parts 0–II, first gallery entries, template and checks | 10 learners finish; M2 works on a laptop |
-| **R2 Photo to 3D** (US3) | Chapters 08–11, furniture pack, M3 | M3 measured on one 24 GB GPU |
+| **R2 Photo to 3D** (US3) | Chapters 08–11, furniture pack, M3 | M3 measured on one 24 GB GPU, and people pick the right photo at least 60% of the time (SC-017) |
 | **R3 Detail and export** (US4, US5) | Chapters 12–17 | **Trial gate passed**; assets open in standard viewers |
 | **R4 Pro and capstone** (US6–US8) | Chapters 18–23, frontier appendix | Baseline and pro runs measured; human test done |
 
@@ -173,8 +173,9 @@ US9 (contributing) grows with each release. The template is fixed after the pilo
 | FR-047 to FR-052 | R7–R9, `speedrun/configs/`, [report card](./contracts/report-card.schema.json) |
 | FR-053 to FR-057 | Docs pages, component list, dataset cards, `CREDITS.csv` |
 | FR-058 to FR-062 | Workflows, `tools/`, template, changelog, experiment log, docs pages |
+| FR-063 | [`flow3d demo`](./contracts/cli.md), chapter 22, saved 3D results on the website |
 
-**Learner testing:** the constitution asks for at least 10 learners per release. R0 is not a release, so 5 are enough for the pilot. R1 to R4 each need at least 10.
+**Learner testing:** the constitution asks for at least 10 learners per release. R0 is not a release, so 5 are enough for the pilot. R1 to R4 each need at least 10. A release may be published earlier if it is labelled **preview** and its published chapters are finished. The label is removed once the 10 learners' feedback has been reviewed. Until then, the next release can be worked on but not marked finished.
 
 ## Risks
 

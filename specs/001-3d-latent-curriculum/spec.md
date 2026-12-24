@@ -42,6 +42,18 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-12-24
+
+- Q: Should the final capstone model use the sparse-voxel design rather than the simpler VecSet design? → A: Yes, sparse voxels at every size. VecSet keeps its own milestone model (M3, chapter 11).
+- Q: If the baseline trial still fails after narrowing the categories and lowering the detail, what should be relaxed next? → A: The time limit, up to 48 hours and still within US$50. Everything stays trained from scratch.
+- Q: Can a release be published before 10 learners have tested it, if it is clearly labelled a preview? → A: Yes. The label is removed after at least 10 learners have tested it and their feedback is reviewed.
+- Q: Should the project host its own public photo-to-3D demo? → A: No. The demo runs on the learner's own machine. Putting it online is an optional step on the learner's own account.
+- Q: How do we decide that the chapter 11 photo-to-3D model (M3) works well enough? → A: People shown a generated shape pick its source photo from four choices at least 60% of the time. The capstone goal stays 80%.
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### Primary personas
@@ -100,7 +112,7 @@ The learner moves from toy shapes to real objects. They learn to train efficient
 
 1. **Given** the efficiency chapter, **When** the learner turns on each technique one at a time, **Then** they get a before/after table of speed, memory and quality from their own machine.
 2. **Given** the VecSet autoencoder, **When** the learner changes the number of latent vectors, **Then** they see the trade-off between detail and cost in pictures and numbers.
-3. **Given** the trained milestone model and an unseen image from the supported object categories, **When** the learner runs it, **Then** a recognizable matching shape is produced.
+3. **Given** the trained milestone model and an unseen image from the supported object categories, **When** the learner runs it, **Then** the shape matches the image well enough to meet SC-017.
 4. **Given** the same image and different guidance strengths, **When** results are compared, **Then** the learner sees and can explain the trade-off between matching the image and variety.
 
 ---
@@ -159,7 +171,7 @@ The learner runs one "speedrun" command. It prepares data, trains every stage, e
 
 ### User Story 7 - Measure, speed up and share the model (Priority: P3)
 
-The learner evaluates honestly, with the autoencoder and generator scored separately, and with pictures as well as numbers. They cut the number of generation steps through distillation, reduce memory, and serve the model behind a simple web demo.
+The learner evaluates honestly, with the autoencoder and generator scored separately, and with pictures as well as numbers. They cut the number of generation steps through distillation, reduce memory, and serve the model behind a simple web demo on their own machine.
 
 **Why this priority**: it turns an experiment into something others can use, and builds the judgment that professionals rely on.
 
@@ -170,7 +182,7 @@ The learner evaluates honestly, with the autoencoder and generator scored separa
 1. **Given** any curriculum checkpoint, **When** the evaluation command runs, **Then** one report shows reconstruction, image match, variety, copying check, mesh health, speed and memory, plus untextured renders.
 2. **Given** two models, **When** they are compared, **Then** the report shows the same objects from the same views and says whether the difference is larger than run-to-run noise.
 3. **Given** a many-step model, **When** the learner distils it, **Then** it runs at least 5 times faster with the quality change reported.
-4. **Given** the served demo, **When** someone uploads a photo, **Then** they can view and download the asset.
+4. **Given** the demo running on the learner's machine, **When** they upload a photo, **Then** they can view and download the asset, and the photo is not kept.
 
 ---
 
@@ -223,7 +235,7 @@ A contributor adds a chapter or bonus topic using a template. Automatic checks t
 - **A dataset disappears or changes its license:** each has a documented alternative and a small bundled sample.
 - **Slow internet or little disk space:** download and disk needs are stated before any download starts.
 - **A learner starts in the middle:** provided data and checkpoints let any chapter start alone.
-- **A capstone budget proves impossible:** scope is reduced or the budget is openly changed. The miss is recorded and never hidden.
+- **A capstone budget proves impossible:** for the baseline, the changes in FR-029 are tried in order. For the pro size, scope is reduced or the budget is openly changed. The miss is recorded and never hidden.
 
 ## Requirements *(mandatory)*
 
@@ -284,7 +296,12 @@ A contributor adds a chapter or bonus topic using a template. Automatic checks t
 - **FR-026**: Every full run MUST be repeatable from saved settings, a fixed starting seed and a fixed environment. Expected results MUST be given as ranges, with a known-good training record.
 - **FR-027**: All long runs MUST be able to stop and resume without losing more than 15 minutes of work.
 - **FR-028**: Every number promised to learners MUST be listed in one targets page and labelled *estimate* or *measured*. A chapter cannot be marked finished while any of its targets is an estimate.
-- **FR-029**: The baseline capstone budget MUST be proven by a real trial run before the chapters that depend on it (12–15 and 23) are finished. If the trial misses its budget, scope or budget MUST be revised in this specification.
+- **FR-029**: The baseline capstone budget MUST be proven by a real trial run before the chapters that depend on it (12–15 and 23) are finished. If the trial misses its budget or its quality goal, these changes MUST be tried one at a time, in this order, and recorded in this specification:
+  1. support fewer object categories;
+  2. lower the shape detail;
+  3. raise the baseline time limit to at most 48 hours, still within US$50.
+
+  Starting the default capstone from a provided autoencoder checkpoint is not an allowed change (FR-049).
 
 **F. Content coverage**
 
@@ -309,11 +326,12 @@ A contributor adds a chapter or bonus topic using a template. Automatic checks t
 **G. Capstone**
 
 - **FR-047**: The capstone MUST take one image and produce one 3D asset. Baseline produces shape. Pro produces shape and materials. Materials and splats MUST also be available at baseline as optional stages with their own stated cost.
-- **FR-048**: The capstone MUST run in smoke, baseline and pro sizes using the same recipe. Only settings change.
+- **FR-048**: The capstone MUST run in smoke, baseline and pro sizes using the same sparse-voxel recipe. Only settings change.
 - **FR-049**: Learners MUST train from scratch the shape autoencoder, all flow models, and the material and splat decoders. Only the image encoder and background remover MAY be reused. Each reuse MUST be labelled with its license.
 - **FR-050**: A fully from-scratch option MUST replace the reused image encoder with a small one trained by the learner, with the quality difference reported.
 - **FR-051**: The baseline MUST target a small, published list of object categories. The demo and report card MUST state this limit.
 - **FR-052**: Every capstone run MUST produce a report card with quality, time, cost, hardware, settings, seed and sample images. Learners can submit it to a public leaderboard.
+- **FR-063**: The demo MUST run on the learner's own machine by default, accept connections only from that machine, and not keep uploaded photos. Chapter 22 MUST include an optional guide to putting it online safely on the learner's own account. The project itself hosts no live demo. Its website MUST show saved 3D results that visitors can rotate.
 
 **H. Good practice and responsible use**
 
@@ -413,6 +431,7 @@ Numbers marked † are design targets that no run has confirmed yet. Trial runs 
 - **SC-009**: 100% of exported mesh files pass a standard format check and open in an ordinary viewer. At least 90% of meshes of closed objects have no holes or broken edges after cleanup†.
 - **SC-010**: The efficiency chapter speeds up training by at least 3 times at equal or better quality†.
 - **SC-011**: The baseline capstone turns a photo into a finished asset in under 30 seconds on one 24 GB GPU†. The distilled version makes the generation step at least 5 times faster†.
+- **SC-017**: In the same four-image test as SC-008, people pick the correct image for M3 outputs at least 60% of the time†.
 
 **Quality and upkeep**
 
@@ -429,15 +448,12 @@ Numbers marked † are design targets that no run has confirmed yet. Trial runs 
 - **One 24 GB GPU is the main target.** A laptop track (16 GB memory, no GPU) and a track for one node with eight data-center GPUs are also offered, as in Omni-from-Scratch.
 - **Everything in the core path allows commercial use.** The planned license is a permissive one for code and an attribution license for text, as in Omni-from-Scratch.
 - **The baseline capstone generates shape only.** Materials are included at the pro size and optional at baseline, because adding them could break the 24-hour budget.
-
-**Choice made by default (not yet confirmed)**
-
-- **The final capstone uses the sparse-voxel design,** because it supports fine detail and materials. VecSet is taught first and has its own milestone model.
+- **The final capstone uses the sparse-voxel design at every size,** because it supports fine detail and materials. VecSet is taught first and has its own milestone model.
 
 **Scope**
 
 - **In scope:** single objects from one image.
-- **Out of scope for version 1:** full scenes, animation and rigging, text-only input, video lectures, and models that compete with commercial products. Text input works indirectly by first making an image with another tool.
+- **Out of scope for version 1:** a live demo hosted by the project, full scenes, animation and rigging, text-only input, video lectures, and models that compete with commercial products. Text input works indirectly by first making an image with another tool.
 - **"From scratch"** means the learner writes and understands the core parts. General numerical and deep-learning tools are still used.
 
 **Audience and content**
@@ -459,6 +475,8 @@ Numbers marked † are design targets that no run has confirmed yet. Trial runs 
   3. Chapters 12–17, after the baseline trial run.
   4. Chapters 18–23.
 - Each release is tested with at least 10 learners who give short feedback on clarity, time and exercises.
+- A release may be published before that test if it is clearly labelled **preview**. Its published chapters must already meet every rule for finished chapters, including one outside reader.
+- The preview label is removed once the 10 learners' feedback has been reviewed. Work on the next release may start earlier, but that release cannot be marked finished until then.
 
 **Dependencies**
 
