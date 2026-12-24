@@ -35,7 +35,7 @@ The capstone is a two-stage sparse model for home furniture. It first generates 
 
 **Performance Goals**:
 - Smoke runs: 5-minute design goal, 10-minute limit. Capstone smoke: under 30 minutes.
-- Baseline: 22 hours planned, 24-hour limit, or US$50. Pro: 7.75 hours planned, 8-hour limit, or US$300.
+- Baseline: 22 hours planned, limit of 24 hours and US$50. Pro: 7.75 hours planned, limit of 8 hours and US$300.
 - Photo to asset: under 30 seconds on a 24 GB GPU.
 
 **Constraints**:
@@ -84,7 +84,7 @@ specs/001-3d-latent-curriculum/
 │   ├── artifact-manifest.md
 │   └── report-card.schema.json
 ├── checklists/requirements.md
-└── tasks.md                     # made next, by /speckit-tasks
+└── tasks.md                     # made by /speckit-tasks
 ```
 
 ### Source Code (repository root)
@@ -113,7 +113,7 @@ gallery/                         # entries.toml, scripts/, images/
 appendix/                        # A_tensors/ and B_math/; C–H are pages in docs/
 
 flow3d/
-├── core/                        # settings, seeds, devices, saving, estimates, reports (hand-written)
+├── core/                        # settings, seeds, devices, saving, estimates, metrics, reports, human test (hand-written)
 ├── simple/                      # first version of every stage (hand-written)
 ├── cli/                         # commands (hand-written)
 ├── components.toml              # reused parts and licenses
@@ -137,7 +137,8 @@ docs/                            # roadmap, how-to-use, decision-guides, pattern
                                  # frontier, resources
 dev/LOG.md  dev/trials/          # experiment log and the baseline trial
 templates/chapter/
-tools/                           # build_chapters, check_chapters, readability, new_chapter, build_gallery
+tools/                           # build_chapters, new_chapter, build_gallery, build_contents, maintenance, packs/,
+                                 # and check_chapters, which also runs readability and every other check_*.py
 tests/                           # core/, pipeline/, tools/
 leaderboard/entries/
 .github/workflows/               # ci, gpu, docs, maintenance

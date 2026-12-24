@@ -11,12 +11,13 @@ size = "baseline"                # smoke | baseline | pro | custom
 seed = 0
 
 [data]
-source = "pack"                  # formula | mesh_folder | pack
+source = "pack"                  # formula | toy_furniture | mesh_folder | pack
 pack = "furniture-baseline"
 categories = ["chair", "sofa"]
+grid = 256                       # cells per side of the distance grid
 
 [autoencoder]
-name = "vecset"                  # simple | dense | vecset | sparse
+name = "vecset"                  # simple | dense | vecset | sparse | materials
 latent_tokens = 512
 latent_channels = 32
 
@@ -28,12 +29,26 @@ heads = 8
 predict = "velocity"             # velocity | clean
 time_sampling = "middle"         # middle | uniform
 
+[structure]                      # only for "two_stage"; [generator] then describes the detail model
+grid = 32                        # cells per side of the rough structure
+latent_grid = 8
+width = 512
+layers = 12
+heads = 8
+
+[decoder]
+name = "simple"                  # simple | clean_mesh | splats
+
+[reporter]
+name = "simple"                  # simple | full
+
 [condition]
 image_encoder = "reused:dinov2-small"   # or "scratch:tiny"
 drop_rate = 0.1                  # needed for guidance
 
 [train]
-stage = "generator"              # autoencoder | generator | materials | splats | distill
+stage = "generator"              # autoencoder | generator | structure_autoencoder |
+                                 # structure_generator | materials | splats | distill
 max_minutes = 720
 batch_size = 32
 save_every_minutes = 15
@@ -60,6 +75,8 @@ guidance = 3.0
 - `reused:` parts must be listed in `flow3d/components.toml`.
 - `predict = "clean"` still computes the loss on velocity, so results can be compared.
 - `save_every_minutes` must be 15 or less.
-- `width` must divide evenly by `heads`.
+- `width` must divide evenly by `heads`, in both `[generator]` and `[structure]`.
+- `[structure]` is required for `two_stage` and an error otherwise.
+- `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. A name whose chapter is not finished yet is an error that says which chapter adds it.
 - A smoke file must not need a download or a GPU.
 - The numbers above show the format. They are not tuned values.

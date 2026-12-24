@@ -129,7 +129,7 @@ The learner builds the second major design. Tokens sit only near the surface, so
 
 1. **Given** the sparse-operations chapter, **When** the learner runs their own simple version and a dense version on the same input, **Then** both give the same answer and the sparse one uses less memory.
 2. **Given** the two-stage generator, **When** the learner runs it, **Then** they can view the result after each stage.
-3. **Given** an image of an object, **When** the material stage runs, **Then** the asset shows plausible materials under at least three different lighting setups.
+3. **Given** an image of an object, **When** the material stage runs, **Then** the asset has color, roughness and metalness, and is shown beside the reference object under at least three lighting setups, with the color error reported.
 4. **Given** both designs at a similar training cost, **When** the learner reads the comparison, **Then** they can choose one for a stated goal using a decision guide.
 
 ---
@@ -162,8 +162,8 @@ The learner runs one "speedrun" command. It prepares data, trains every stage, e
 **Acceptance Scenarios**:
 
 1. **Given** a laptop with no GPU, **When** the learner runs the smoke version, **Then** all stages complete in under 30 minutes. Good quality is not expected.
-2. **Given** one 24 GB GPU, **When** the learner runs the baseline version, **Then** it finishes within 24 hours or US$50 and generates recognizable shapes for its supported categories.
-3. **Given** one 8-GPU node, **When** the learner runs the same recipe at the pro size, **Then** it finishes within 8 hours or US$300, adds materials, and scores higher than baseline on the shared test set.
+2. **Given** one 24 GB GPU, **When** the learner runs the baseline version, **Then** it finishes within both 24 hours and US$50, and its shapes for the supported categories meet SC-008.
+3. **Given** one 8-GPU node, **When** the learner runs the same recipe at the pro size, **Then** it finishes within both 8 hours and US$300, adds materials, and scores higher than baseline on the shared test set.
 4. **Given** an interrupted run, **When** the learner restarts it, **Then** it continues from the last saved point without repeating finished stages.
 5. **Given** a photo outside the supported categories, **When** the learner uses the demo, **Then** the demo explains that quality may be poor and why.
 
@@ -236,6 +236,7 @@ A contributor adds a chapter or bonus topic using a template. Automatic checks t
 - **Slow internet or little disk space:** download and disk needs are stated before any download starts.
 - **A learner starts in the middle:** provided data and checkpoints let any chapter start alone.
 - **A capstone budget proves impossible:** for the baseline, the changes in FR-029 are tried in order. For the pro size, scope is reduced or the budget is openly changed. The miss is recorded and never hidden.
+- **A people test misses its goal** (SC-008 or SC-017): the result is published, and the chapter stays unfinished. The project owner then chooses to improve the model or to change the goal in this specification.
 
 ## Requirements *(mandatory)*
 
@@ -291,15 +292,15 @@ A contributor adds a chapter or bonus topic using a template. Automatic checks t
 
 **E. Runnable, reproducible and affordable**
 
-- **FR-024**: Every smoke run MUST finish in under 10 minutes on a typical laptop with no GPU.
+- **FR-024**: Every chapter's smoke run MUST finish in under 10 minutes on a typical laptop with no GPU. The capstone's smoke size is separate, and has its own 30-minute limit (SC-006).
 - **FR-025**: Every full run MUST show its estimated time, memory, disk space and cost before starting. The learner can stop at that point.
 - **FR-026**: Every full run MUST be repeatable from saved settings, a fixed starting seed and a fixed environment. Expected results MUST be given as ranges, with a known-good training record.
 - **FR-027**: All long runs MUST be able to stop and resume without losing more than 15 minutes of work.
 - **FR-028**: Every number promised to learners MUST be listed in one targets page and labelled *estimate* or *measured*. A chapter cannot be marked finished while any of its targets is an estimate.
-- **FR-029**: The baseline capstone budget MUST be proven by a real trial run before the chapters that depend on it (12–15 and 23) are finished. If the trial misses its budget or its quality goal, these changes MUST be tried one at a time, in this order, and recorded in this specification:
+- **FR-029**: The baseline capstone budget MUST be proven by a real trial run before the chapters that depend on it (12–15 and 23) are finished. The trial's quality goal is that people pick the correct image at least 60% of the time in the SC-008 test. If the trial misses its budget or its quality goal, these changes MUST be tried one at a time, in this order, and recorded in this specification:
   1. support fewer object categories;
   2. lower the shape detail;
-  3. raise the baseline time limit to at most 48 hours, still within US$50.
+  3. raise the baseline time limit to at most 48 hours, still within US$50. This step also needs a constitution amendment first.
 
   Starting the default capstone from a provided autoencoder checkpoint is not an allowed change (FR-049).
 
@@ -425,18 +426,18 @@ Numbers marked † are design targets that no run has confirmed yet. Trial runs 
 
 **Results**
 
-- **SC-006**: The capstone finishes in under 30 minutes on a laptop (smoke), within 24 hours or US$50 on one 24 GB GPU (baseline)†, and within 8 hours or US$300 on one 8-GPU node (pro)†.
+- **SC-006**: The capstone finishes in under 30 minutes on a laptop (smoke), within both 24 hours and US$50 on one 24 GB GPU (baseline)†, and within both 8 hours and US$300 on one 8-GPU node (pro)†. FR-029 states the only way the baseline time limit may change.
 - **SC-007**: On unseen objects from the supported categories, the capstone autoencoder rebuilds shapes with an F-score of at least 0.95, at a tolerance of 2% of the object's longest side†.
 - **SC-008**: Shown a baseline capstone output and four possible input images, people pick the correct image at least 80% of the time†. Guessing would give 25%.
 - **SC-009**: 100% of exported mesh files pass a standard format check and open in an ordinary viewer. At least 90% of meshes of closed objects have no holes or broken edges after cleanup†.
 - **SC-010**: The efficiency chapter speeds up training by at least 3 times at equal or better quality†.
-- **SC-011**: The baseline capstone turns a photo into a finished asset in under 30 seconds on one 24 GB GPU†. The distilled version makes the generation step at least 5 times faster†.
+- **SC-011**: The baseline capstone turns a photo into a finished asset in under 30 seconds on one 24 GB GPU†. The distilled version of M3 makes its generation step at least 5 times faster†.
 - **SC-017**: In the same four-image test as SC-008, people pick the correct image for M3 outputs at least 60% of the time†.
 
 **Quality and upkeep**
 
 - **SC-012**: 100% of finished chapters contain every required part and pass readability checks.
-- **SC-013**: 100% of smoke runs finish in under 10 minutes on a typical laptop, on all three major desktop operating systems.
+- **SC-013**: 100% of chapter smoke runs finish in under 10 minutes on a typical laptop, on all three major desktop operating systems.
 - **SC-014**: 100% of finished chapters can be started alone, and every target in them is measured.
 - **SC-015**: The contents page has no links to missing chapters, and every finished chapter was verified within the last 6 months.
 - **SC-016**: 100% of components in the core path and default capstone allow commercial use.

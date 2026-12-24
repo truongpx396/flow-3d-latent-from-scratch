@@ -48,7 +48,7 @@ The two-stage capstone generator is still one `Generator`. It runs structure and
 
 | Stage | `simple` (first release) | Better versions |
 |---|---|---|
-| ShapeSource | Formula shapes | `mesh_folder` (03), `pack` (03) |
+| ShapeSource | Formula shapes, and `toy_furniture` from release 2 | `mesh_folder` (03), `pack` (03) |
 | Autoencoder | Block averaging | `dense` (06), `vecset` (09), `sparse` (13), `materials` (15) |
 | Generator | Tiny grid model (00) | `dense_flow` (07), `vecset_flow` (10), image guidance (11), `two_stage` (14), `few_step` (19) |
 | Decoder | Marching cubes | `clean_mesh` (16), `splats` (17) |

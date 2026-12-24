@@ -46,5 +46,5 @@ Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume 
 |---|---|
 | `python tools/new_chapter.py NN slug` | Creates a chapter from the template |
 | `python tools/build_chapters.py [--check]` | Generates all views; `--check` only compares |
-| `python tools/check_chapters.py` | Checks parts, style, ownership, licenses, targets, links and age |
+| `python tools/check_chapters.py` | Runs every check in one command: parts, style, ownership, licenses, targets, links and age |
 | `python tools/build_gallery.py` | Regenerates the failure pictures |

@@ -206,7 +206,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 ### R13. Tests and automation
 
 - **Decision**: `pytest` with four kinds of test per chapter: **reference**, **equivalence**, **overfit** and **smoke**.
-- **On every change**: format, chapter checks, all tests and all smoke runs on Linux, macOS and Windows. Work is split into parallel groups to stay fast. Hosted machines are slower than laptops, so their time limit is 20 minutes per chapter. The official 10-minute check uses a reference laptop.
+- **On every change**: format, chapter checks, all tests and all smoke runs on Linux, macOS and Windows. Work is split into parallel groups to stay fast. Hosted machines are slower than laptops, so their time limit is 20 minutes per chapter. The capstone's smoke size runs in its own job with a 60-minute limit. The official 10-minute check uses a reference laptop.
 - **Needs a GPU**: a separate workflow, started by hand or weekly. A chapter needs a pass before it is finished.
 - **Always-on geometry tests**: a deliberately lopsided "L" shape catches flipped axes, mirroring and wrong scale at every conversion.
 - **Alternatives**: GPU tests on every change (too expensive); testing only changed chapters (breaks FR-058).

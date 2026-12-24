@@ -26,7 +26,7 @@ Run ── uses ──> Settings, Artifact ── produces ──> Checkpoint, R
 | `changes_stage` | stage name or `none` | Drives the "Before and after" section |
 | `tracks` | table | `required`, `optional` or `skip` for all 4 tracks |
 | `reading_minutes` | number | > 0 |
-| `smoke` | minutes, memory, disk | minutes < 10 |
+| `smoke` | minutes, memory, disk | minutes < 10. Chapter 23 lists its own short run here; the capstone's smoke size follows SC-006. |
 | `full` | hardware, hours, memory, disk, cost | Required if the chapter trains a model at full size |
 | `reused_parts` | list of ids | Each exists in the component list |
 | `status` | see below | — |

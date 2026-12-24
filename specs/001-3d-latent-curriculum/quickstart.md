@@ -47,9 +47,9 @@ uv run flow3d doctor
 
 | # | Do this | Expect | Proves |
 |---|---|---|---|
-| 15 | `uv run flow3d speedrun --size baseline` **GPU** | Finished within 24 hours or US$50, with a report and demo | US6.2, SC-006 |
+| 15 | `uv run flow3d speedrun --size baseline` **GPU** | Finished within 24 hours and US$50, with a report and demo | US6.2, SC-006 |
 | 16 | Stop check 15 halfway, then use `--resume` | Continues, repeating at most 15 minutes | US6.4, FR-027 |
-| 17 | `uv run flow3d speedrun --size pro` on an 8-GPU machine | Within 8 hours or US$300, with materials and better scores | US6.3 |
+| 17 | `uv run flow3d speedrun --size pro` on an 8-GPU machine | Within 8 hours and US$300, with materials and better scores | US6.3 |
 | 18 | `uv run flow3d eval --run <fast> --compare <original>` | At least 5× faster generation, with the quality change shown | US7.3, SC-011 |
 | 19 | Run the four-image test on baseline capstone outputs with at least 10 people | At least 80% correct | SC-008 |
 | 20 | Chapter 21 with the provided sample set **GPU** | Before and after on held-out objects | US8.1 |
