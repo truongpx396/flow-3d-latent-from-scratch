@@ -1,0 +1,41 @@
+# The whole project in a few minutes on a laptop, without a GPU or a download.
+# Start it with: flow3d speedrun --size smoke
+
+[run]
+name = "speedrun-smoke"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"      # spheres, boxes, cylinders, rings and capsules made by formulas
+grid = 32               # 32 x 32 x 32 distances per shape
+train_shapes = 4000
+test_shapes = 256
+
+[autoencoder]
+name = "simple"         # averages blocks of cells, so there is nothing to train
+
+[generator]
+name = "simple"         # a small transformer on 64 tokens
+width = 128             # as good as 192 in our test, and a quarter faster
+layers = 4
+heads = 4
+predict = "clean"       # guess the finished shape, not the direction to move in
+
+[decoder]
+name = "simple"         # marching cubes
+
+[reporter]
+name = "simple"         # scores and one picture
+
+[train]
+steps = 1500
+batch_size = 64
+max_minutes = 25        # a safety limit: the run saves itself and stops here
+
+[optim]
+lr = 2e-3
+
+[sample]
+steps = 40
+count = 16

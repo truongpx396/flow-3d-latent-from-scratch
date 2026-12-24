@@ -15,6 +15,9 @@ source = "pack"                  # formula | toy_furniture | mesh_folder | pack
 pack = "furniture-baseline"
 categories = ["chair", "sofa"]
 grid = 256                       # cells per side of the distance grid
+train_shapes = 4000              # how many shapes to make; only for "formula" and "toy_furniture"
+test_shapes = 256
+folder = ""                      # only for "mesh_folder"
 
 [autoencoder]
 name = "vecset"                  # simple | dense | vecset | sparse | materials
@@ -43,13 +46,15 @@ name = "simple"                  # simple | clean_mesh | splats
 name = "simple"                  # simple | full
 
 [condition]
-image_encoder = "reused:dinov2-small"   # or "scratch:tiny"
+image_encoder = "reused:dinov2-small"   # or "scratch:tiny", or "none" without images
 drop_rate = 0.1                  # needed for guidance
 
 [train]
 stage = "generator"              # autoencoder | generator | structure_autoencoder |
                                  # structure_generator | materials | splats | distill
-max_minutes = 720
+steps = 100000
+autoencoder_steps = 0            # 0 means: the same as steps
+max_minutes = 720                # stops and saves here, even when steps are left
 batch_size = 32
 save_every_minutes = 15
 overfit_first = true             # prove the model can learn one tiny batch
@@ -57,6 +62,8 @@ overfit_first = true             # prove the model can learn one tiny batch
 [optim]
 name = "adamw"                   # adamw | muon
 lr = 1e-4
+weight_decay = 0.01
+warmup_steps = 50                # steps until the full learning rate is reached
 
 [speed]
 precision = "bf16"               # fp32 | bf16
@@ -66,6 +73,7 @@ grad_checkpointing = false
 [sample]
 steps = 25
 guidance = 3.0
+count = 16                       # shapes to make for the report
 ```
 
 ## Rules
@@ -79,4 +87,5 @@ guidance = 3.0
 - `[structure]` is required for `two_stage` and an error otherwise.
 - `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. A name whose chapter is not finished yet is an error that says which chapter adds it.
 - A smoke file must not need a download or a GPU.
+- Only `train.max_minutes`, `train.save_every_minutes` and `train.stage` may change when a run is resumed. Any other change would make the result impossible to repeat.
 - The numbers above show the format. They are not tuned values.

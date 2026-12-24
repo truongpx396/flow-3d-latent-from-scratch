@@ -1,0 +1,67 @@
+"""The chapter check says what is missing, and the real project passes it."""
+
+from pathlib import Path
+
+import check_chapters as check
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def lesson(order):
+    top = "# # T\n#\n# **In one sentence:** S.\n#\n# **Everyday analogy:** A.\n#\n"
+    body = "\n".join(
+        f"# ## {name}\n#\n" + ("# - a\n" * 5 if name == "Recap" else "# Text.\n") for name in order
+    )
+    return f"# %% [markdown]\n{top}{body}"
+
+
+def make(tmp_path, order, stage="none"):
+    chapter = tmp_path / "chapters" / "ch01_x"
+    chapter.mkdir(parents=True)
+    (tmp_path / "flow3d").mkdir()
+    (chapter / "main.py").write_text(lesson(order), encoding="utf-8")
+    (chapter / "chapter.toml").write_text(f'changes_stage = "{stage}"\n', encoding="utf-8")
+    return chapter
+
+
+GOOD = [*check.SECTIONS[:2], "An idea", *check.SECTIONS[3:]]
+
+
+def test_sections_in_order_pass(tmp_path):
+    assert check.check_sections(make(tmp_path, GOOD)) == []
+
+
+def test_missing_and_swapped_sections_are_named(tmp_path):
+    order = [s for s in GOOD if s != "Pitfalls"]
+    order[-1], order[-2] = order[-2], order[-1]
+    text = " ".join(check.check_sections(make(tmp_path, order)))
+    assert "'## Pitfalls'" in text and "out of order" in text
+
+
+def test_before_and_after_is_needed_when_a_stage_changes(tmp_path):
+    text = " ".join(check.check_sections(make(tmp_path, GOOD, "generator")))
+    assert "'## Before and after'" in text
+
+
+def test_missing_files_unfilled_text_and_undescribed_pictures(tmp_path):
+    chapter = make(tmp_path, GOOD)
+    path = chapter / "main.py"
+    extra = "#\n# ![x](images/a.png) TODO(fill)\n"
+    path.write_text(path.read_text(encoding="utf-8") + extra, encoding="utf-8")
+    text = "\n".join(check.problems(tmp_path, ["ch01"]))
+    for part in ("add quiz.toml", "TODO(fill)", "does not exist", "describe picture"):
+        assert part in text
+
+
+def test_other_checks_are_found_and_run(tmp_path):
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/check_extra.py").write_text(
+        "def problems(root):\n    return ['broken']\n", encoding="utf-8"
+    )
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "flow3d").mkdir()
+    assert check.problems(tmp_path) == ["check_extra: broken"]
+
+
+def test_the_project_passes():
+    assert check.problems(ROOT) == []

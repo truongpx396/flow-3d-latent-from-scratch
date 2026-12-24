@@ -1,0 +1,106 @@
+"""Report cards: quality, time, cost, hardware, settings, seed and pictures of one run."""
+
+import json
+import platform
+from pathlib import Path
+
+import jsonschema
+import torch
+
+from flow3d.core.runs import RunFolder
+
+SCHEMA = Path(__file__).with_name("report-card.schema.json")
+
+
+def check_report(report: dict) -> None:
+    """Raise an error that names the first field that breaks the format."""
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    problem = jsonschema.exceptions.best_match(
+        jsonschema.Draft202012Validator(schema).iter_errors(report)
+    )
+    if problem is not None:
+        where = ".".join(str(p) for p in problem.absolute_path) or "the report"
+        raise ValueError(f"report card, {where}: {problem.message}")
+
+
+def hardware(device: torch.device) -> dict:
+    """The device a run used, without anything that identifies its owner."""
+    if device.type == "cuda":
+        facts = torch.cuda.get_device_properties(device)
+        return {
+            "device": facts.name,
+            "count": torch.cuda.device_count(),
+            "memory_gb": round(facts.total_memory / 1e9, 1),
+        }
+    name = f"{platform.system()} {platform.machine()} {device.type}"
+    return {"device": name, "count": 1, "memory_gb": round(machine_memory_gb(), 1)}
+
+
+def machine_memory_gb() -> float:
+    """Total memory of this computer in GB."""
+    import ctypes
+    import os
+
+    if hasattr(os, "sysconf") and "SC_PHYS_PAGES" in os.sysconf_names:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+
+    class Status(ctypes.Structure):  # Windows
+        _fields_ = [
+            ("length", ctypes.c_ulong),
+            ("load", ctypes.c_ulong),
+            *[(f"n{i}", ctypes.c_ulonglong) for i in range(7)],
+        ]
+
+    status = Status(length=ctypes.sizeof(Status))
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return status.n0 / 1e9
+
+
+def write_report(
+    run: RunFolder,
+    *,
+    model: str,
+    card: str,
+    device: torch.device,
+    autoencoder: dict,
+    generator: dict,
+    mesh: dict,
+    speed: dict,
+    images: list[str],
+    reused_parts: list[dict] | None = None,
+    usd: float = 0.0,
+    price_source: str = "own computer, electricity not counted",
+    notes: str = "",
+) -> dict:
+    """Put a report card together, check it, and save it as report.json."""
+    s = run.settings
+    report = {
+        "schema_version": 1,
+        "run_id": run.path.name,
+        "model": model,
+        "size": s.run.size,
+        "seed": s.run.seed,
+        "settings_sha256": s.sha256(),
+        "code_version": run.code_version,
+        "data_card": card,
+        "categories": s.data.categories or ["formula shapes"],
+        "hardware": hardware(device),
+        "cost": {
+            "wall_hours": round(run.seconds() / 3600, 4),
+            "usd": usd,
+            "price_source": price_source,
+            "stage_hours": {k: round(v / 3600, 4) for k, v in run.seconds_by_stage().items()},
+        },
+        "autoencoder": autoencoder,
+        "generator": generator,
+        "mesh": mesh,
+        "speed": speed,
+        "reused_parts": reused_parts or [],
+        "images": images,
+    }
+    if notes:
+        report["notes"] = notes
+    check_report(report)
+    text = json.dumps(report, indent=2) + "\n"
+    (run.path / "report.json").write_text(text, encoding="utf-8", newline="\n")
+    return report

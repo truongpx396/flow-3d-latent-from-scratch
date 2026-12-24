@@ -66,39 +66,39 @@ description: "Task list for the Flow-3D-Latent-from-Scratch curriculum"
 
 ### Core
 
-- [ ] T006 [P] Write failing tests in `tests/core/test_conventions.py`: the lopsided "L" shape must survive every conversion with the right axes, scale and face direction ([pipeline-stages.md](./contracts/pipeline-stages.md)) (after T002)
-- [ ] T007 Implement axes, unit scale, grid indexing and file-boundary conversion in `flow3d/core/conventions.py` (after T006)
-- [ ] T008 Implement the `Latent` and `Field` data types and the five-stage registry (`ShapeSource`, `Autoencoder`, `Generator`, `Decoder`, `Reporter`) in `flow3d/core/stages.py` (after T007)
-- [ ] T009 [P] Implement typed settings with every rule in [config-schema.md](./contracts/config-schema.md) in `flow3d/core/settings.py`, with tests for unknown names and wrong types in `tests/core/test_settings.py` (after T002)
-- [ ] T010 [P] Implement fixed seeds and device choice in `flow3d/core/device.py` (after T002)
-- [ ] T011 Implement run folders, the run states in DM §13, `safetensors` checkpoints, and saving and resuming with at most 15 minutes lost, in `flow3d/core/runs.py`. Test an interrupted run in `tests/core/test_runs.py` (FR-026, FR-027) (after T009, T010)
-- [ ] T012 [P] Implement time, memory, disk and cost estimates with a stop-or-continue question in `flow3d/core/estimate.py` (FR-025) (after T009)
-- [ ] T013 [P] Implement overlap, F-score, Chamfer distance and nearest-training-shape search in `flow3d/core/metrics.py`, tested on spheres with known answers in `tests/core/test_metrics.py` (after T007)
-- [ ] T014 Implement report writing and checking against `contracts/report-card.schema.json`, plus an image sheet, in `flow3d/core/report.py`. Ship a copy of the schema in `flow3d/core/`, with a test that both copies match (after T011, T013)
+- [X] T006 [P] Write failing tests in `tests/core/test_conventions.py`: the lopsided "L" shape must survive every conversion with the right axes, scale and face direction ([pipeline-stages.md](./contracts/pipeline-stages.md)) (after T002)
+- [X] T007 Implement axes, unit scale, grid indexing and file-boundary conversion in `flow3d/core/conventions.py` (after T006)
+- [X] T008 Implement the `Latent` and `Field` data types and the five-stage registry (`ShapeSource`, `Autoencoder`, `Generator`, `Decoder`, `Reporter`) in `flow3d/core/stages.py` (after T007)
+- [X] T009 [P] Implement typed settings with every rule in [config-schema.md](./contracts/config-schema.md) in `flow3d/core/settings.py`, with tests for unknown names and wrong types in `tests/core/test_settings.py` (after T002)
+- [X] T010 [P] Implement fixed seeds and device choice in `flow3d/core/device.py` (after T002)
+- [X] T011 Implement run folders, the run states in DM §13, `safetensors` checkpoints, and saving and resuming with at most 15 minutes lost, in `flow3d/core/runs.py`. Test an interrupted run in `tests/core/test_runs.py` (FR-026, FR-027) (after T009, T010)
+- [X] T012 [P] Implement time, memory, disk and cost estimates with a stop-or-continue question in `flow3d/core/estimate.py` (FR-025) (after T009)
+- [X] T013 [P] Implement overlap, F-score, Chamfer distance and nearest-training-shape search in `flow3d/core/metrics.py`, tested on spheres with known answers in `tests/core/test_metrics.py` (after T007)
+- [X] T014 Implement report writing and checking against `contracts/report-card.schema.json`, plus an image sheet, in `flow3d/core/report.py`. Ship a copy of the schema in `flow3d/core/`, with a test that both copies match (after T011, T013)
 
 ### Simple pipeline (FR-007)
 
-- [ ] T015 Write the shared stage checks in `tests/pipeline/test_stages.py`: shapes, conventions, saving, loading and a repeatable seed. Every later stage is added to this test (after T008)
-- [ ] T016 [P] Implement formula shapes with exact distances (sphere, box, cylinder, ring) in `flow3d/simple/shapes.py` (after T015)
-- [ ] T017 [P] Implement the block-averaging autoencoder in `flow3d/simple/autoencoder.py` (after T015)
-- [ ] T018 [P] Implement the 16³ grid model that predicts the clean shape (R4) in `flow3d/simple/generator.py`, with an overfit-one-batch test in `tests/pipeline/test_simple_generator.py` (after T015)
-- [ ] T019 [P] Implement marching-cubes export with `scikit-image` in `flow3d/simple/decoder.py` (after T015)
-- [ ] T020 [P] Implement the loss-and-pictures reporter, with the nearest training shape beside each sample, in `flow3d/simple/reporter.py` (after T014, T015)
+- [X] T015 Write the shared stage checks in `tests/pipeline/test_stages.py`: shapes, conventions, saving, loading and a repeatable seed. Every later stage is added to this test (after T008)
+- [X] T016 [P] Implement formula shapes with exact distances (sphere, box, cylinder, ring) in `flow3d/simple/shapes.py` (after T015)
+- [X] T017 [P] Implement the block-averaging autoencoder in `flow3d/simple/autoencoder.py` (after T015)
+- [X] T018 [P] Implement the 16³ grid model that predicts the clean shape (R4) in `flow3d/simple/generator.py`, with an overfit-one-batch test in `tests/pipeline/test_simple_generator.py` (after T015)
+- [X] T019 [P] Implement marching-cubes export with `scikit-image` in `flow3d/simple/decoder.py` (after T015)
+- [X] T020 [P] Implement the loss-and-pictures reporter, with the nearest training shape beside each sample, in `flow3d/simple/reporter.py` (after T014, T015)
 
 ### Commands
 
-- [ ] T021 Implement the `flow3d` entry point, shared options and exit codes from [cli.md](./contracts/cli.md) in `flow3d/cli/main.py`, tested in `tests/core/test_cli.py` (after T009, T011, T012)
-- [ ] T022 [P] Implement `flow3d doctor`, which checks the machine and suggests a track, in `flow3d/cli/doctor.py` (after T021)
-- [ ] T023 [P] Implement `flow3d train` and `flow3d sample` in `flow3d/cli/train.py` and `flow3d/cli/sample.py` (after T016, T017, T018, T021)
-- [ ] T024 [P] Implement `flow3d view` as an offline page using `model-viewer`, with still images as a fallback, in `flow3d/cli/view.py` (FR-015) (after T019, T021)
-- [ ] T025 Implement `flow3d speedrun --size smoke` with skip-finished-stages and `--resume` in `flow3d/cli/speedrun.py`, using `speedrun/configs/smoke.toml` (FR-007) (after T019, T020, T023)
+- [X] T021 Implement the `flow3d` entry point, shared options and exit codes from [cli.md](./contracts/cli.md) in `flow3d/cli/main.py`, tested in `tests/core/test_cli.py` (after T009, T011, T012)
+- [X] T022 [P] Implement `flow3d doctor`, which checks the machine and suggests a track, in `flow3d/cli/doctor.py` (after T021)
+- [X] T023 [P] Implement `flow3d train` and `flow3d sample` in `flow3d/cli/train.py` and `flow3d/cli/sample.py` (after T016, T017, T018, T021)
+- [X] T024 [P] Implement `flow3d view` as an offline page using `model-viewer`, with still images as a fallback, in `flow3d/cli/view.py` (FR-015) (after T019, T021)
+- [X] T025 Implement `flow3d speedrun --size smoke` with skip-finished-stages and `--resume` in `flow3d/cli/speedrun.py`, using `speedrun/configs/smoke.toml` (FR-007) (after T019, T020, T023)
 
 ### Tools the pilot needs
 
-- [ ] T026 [P] Adapt the builder from [Omni-from-Scratch](https://github.com/truongpx396/Omni-from-scratch/tree/main/tools) in `tools/build_chapters.py`: notebook, page, script, library exports and `--check`. Each page shows when it was last verified (FR-061). Tested in `tests/tools/test_build.py` (FR-013) (after T002)
-- [ ] T027 [P] Adapt the sentence, term, banned-word and code-block checks in `tools/readability.py`, tested in `tests/tools/test_readability.py` (FR-016, FR-017, FR-019). Create `docs/glossary.md`, which the term check reads (after T002)
-- [ ] T028 Implement basic part checks (sections in order, required files, clear messages) in `tools/check_chapters.py`. It also runs `tools/readability.py`, the view check and every later `tools/check_*.py`, so one command covers everything (after T026, T027)
-- [ ] T029 [P] Write the shared diagram color key with labels that work without color in `docs/diagram-style.md`, and matching drawing helpers in `tools/diagrams.py` (FR-020) (after T002)
+- [X] T026 [P] Adapt the builder from [Omni-from-Scratch](https://github.com/truongpx396/Omni-from-scratch/tree/main/tools) in `tools/build_chapters.py`: notebook, page, script, library exports and `--check`. Each page shows when it was last verified (FR-061). Tested in `tests/tools/test_build.py` (FR-013) (after T002)
+- [X] T027 [P] Adapt the sentence, term, banned-word and code-block checks in `tools/readability.py`, tested in `tests/tools/test_readability.py` (FR-016, FR-017, FR-019). Create `docs/glossary.md`, which the term check reads (after T002)
+- [X] T028 Implement basic part checks (sections in order, required files, clear messages) in `tools/check_chapters.py`. It also runs `tools/readability.py`, the view check and every later `tools/check_*.py`, so one command covers everything (after T026, T027)
+- [X] T029 [P] Write the shared diagram color key with labels that work without color in `docs/diagram-style.md`, and matching drawing helpers in `tools/diagrams.py` (FR-020) (after T002)
 
 **Checkpoint**: `flow3d speedrun --size smoke` runs all five simple stages in CI on all three systems.
 
