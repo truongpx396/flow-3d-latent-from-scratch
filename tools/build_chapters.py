@@ -13,6 +13,8 @@ For each chapters/*/main.py and appendix/*/main.py (Jupytext percent format) thi
 | script.py | cells tagged `script`, then a call to main() |
 | flow3d/<path>.py | cells tagged `export=flow3d/<path>.py`, in order |
 
+It also makes cloud/run.ipynb from cloud/run.py.
+
 Usage:
     python tools/build_chapters.py              # write everything
     python tools/build_chapters.py ch03         # only chapter 03
@@ -341,6 +343,9 @@ def render_all(root: Path, ids: list[str] | None = None) -> dict[Path, str]:
                     f"and {chapter.name}"
                 )
             owners[path], outputs[path] = chapter.name, text
+    cloud = root / "cloud" / "run.py"
+    if not ids and cloud.exists():  # the notebook for free cloud computers
+        outputs[cloud.with_suffix(".ipynb")] = notebook(read_cells(cloud))
     return outputs
 
 

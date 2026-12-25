@@ -81,6 +81,28 @@ def test_time_limit_then_resume(config, capsys):
     assert "continuing from step 1" in capsys.readouterr().out
 
 
+def test_the_same_command_starts_continues_and_reports(config, capsys):
+    """One cell in a cloud notebook, started again after every lost session."""
+    assert train(config, "--continue", "--stop-after", "0.0000001") == 1
+    said = capsys.readouterr()
+    assert "Starting a new one" in said.out and "--continue" in said.err
+    assert train(config, "--continue", "train.max_minutes=30") == 0
+    said = capsys.readouterr().out
+    assert "Continuing" in said and "continuing from step 1 of 4" in said
+    run = config.parent / "runs" / "tiny"
+    assert json.loads((run / "state.json").read_text())["state"] == "done"
+    assert not list(run.glob("checkpoints/*.previous.*"))
+    assert train(config, "--continue") == 0
+    assert "already finished" in capsys.readouterr().out
+    assert [p.name for p in run.parent.iterdir()] == ["tiny"]
+
+
+def test_other_settings_start_their_own_run(config):
+    assert train(config, "--continue") == 0
+    assert train(config, "--continue", "train.steps=3") == 0
+    assert sorted(p.name for p in (config.parent / "runs").iterdir()) == ["tiny", "tiny-2"]
+
+
 @pytest.mark.parametrize(
     ("command", "text"),
     [
@@ -90,6 +112,8 @@ def test_time_limit_then_resume(config, capsys):
         (["sample", "--run", "nowhere"], "not a run folder"),
         (["view", "nothing.glb"], "no such file"),
         (["speedrun", "--size", "pro"], "Chapter 23"),
+        (["milestone", "m1", "--continue", "--resume", "x"], "not both"),
+        (["milestone", "m1", "--stop-after", "0"], "more than 0"),
         (["export"], "chapter 16"),
         (["jump"], "invalid choice"),
     ],

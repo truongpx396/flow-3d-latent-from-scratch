@@ -1,5 +1,9 @@
 """Run folders: allowed states, safe files, and an interrupted run that repeats exactly."""
 
+import os
+import signal
+import time
+
 import pytest
 import torch
 import torch.nn as nn
@@ -77,6 +81,81 @@ def test_time_limit_saves_before_it_stops(tmp_path):
     with pytest.raises(TimeIsUp, match="Resume"):
         train(folder)
     assert folder.checkpoint("generator").exists() and not folder.finished("generator")
+
+
+def test_a_shutdown_signal_saves_the_whole_step(tmp_path):
+    """A cloud machine that shuts down sends a signal. No step may be lost or done twice."""
+    whole = train(RunFolder.create(settings(), tmp_path / "a"))
+    folder = RunFolder.create(settings(), tmp_path / "b")
+
+    def signal_at_12(model, step):
+        if step == 12:
+            signal.raise_signal(signal.SIGTERM)
+        return fit_a_sum(model, step)
+
+    before = signal.getsignal(signal.SIGTERM)
+    with pytest.raises(KeyboardInterrupt):
+        train(folder, signal_at_12)
+    assert signal.getsignal(signal.SIGTERM) == before, "the old behavior must come back"
+    assert folder.steps_done("generator") == 13
+    for a, b in zip(whole.parameters(), train(folder).parameters(), strict=True):
+        assert torch.equal(a, b)
+
+
+def test_a_signal_in_the_last_step_still_stops_the_run(tmp_path):
+    folder = RunFolder.create(settings(), tmp_path)
+
+    def signal_at_the_end(model, step):
+        if step == STEPS - 1:
+            signal.raise_signal(signal.SIGTERM)
+        return fit_a_sum(model, step)
+
+    with pytest.raises(KeyboardInterrupt):
+        train(folder, signal_at_the_end)
+    assert folder.finished("generator") and folder.steps_done("generator") == STEPS
+
+
+def test_a_broken_checkpoint_falls_back_to_the_one_before(tmp_path):
+    """A cloud disk may hold only half of the newest file."""
+    whole = train(RunFolder.create(settings(), tmp_path / "a"))
+    folder = RunFolder.create(settings(save_every_minutes=1e-9), tmp_path / "b")
+    path = folder.checkpoint("generator")
+
+    def stop_at_20(model, step):
+        if step == 20:
+            raise KeyboardInterrupt
+        return fit_a_sum(model, step)
+
+    with pytest.raises(KeyboardInterrupt):
+        train(folder, stop_at_20)  # it saves after every step, and once more at the end
+    path.with_name("generator.previous.safetensors").write_bytes(path.read_bytes())
+    os.truncate(path, path.stat().st_size // 2)
+    assert folder.steps_done("generator") == 20
+    for a, b in zip(whole.parameters(), train(folder).parameters(), strict=True):
+        assert torch.equal(a, b)
+    folder.drop_older()
+    assert [p.name for p in path.parent.iterdir()] == ["generator.safetensors"]
+
+
+def test_half_a_log_line_is_forgotten(tmp_path):
+    folder = RunFolder.create(settings(), tmp_path)
+    folder.log("generator", 1, loss=0.5)
+    with open(folder.path / "log.jsonl", "a", encoding="utf-8") as f:
+        f.write('{"stage": "gen')
+    folder.cut_log("generator", 1)
+    folder.log("generator", 2, loss=0.4)
+    assert [x["step"] for x in folder.read_log()] == [1, 2]
+
+
+def test_a_session_ends_on_time_and_the_next_one_goes_on(tmp_path):
+    folder = RunFolder.create(settings(), tmp_path)
+    model, quiet = small_model(), lambda _: None
+    now = time.perf_counter()
+    with pytest.raises(TimeIsUp, match="--continue"):
+        fit(folder, "generator", model, fit_a_sum, folder.settings, STEPS, "card", quiet, now)
+    assert folder.steps_done("generator") == 1
+    train(folder)
+    assert folder.finished("generator")
 
 
 def test_only_sensible_state_changes(tmp_path):

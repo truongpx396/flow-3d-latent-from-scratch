@@ -57,6 +57,10 @@ chapters/chNN_slug/
 
 Checked by a person: tone, the hand-worked example, whether each formula's symbols are all named, tensor shapes where they change, and whether pictures read well without color.
 
+## Full runs
+
+A run with `configs/full.toml` must be started through `flow3d train` or another `flow3d` command, never through its own loop. So it gets saving, `--continue` and `--stop-after` for free (FR-027).
+
 ## Ownership
 
 - Each library file belongs to exactly one chapter. Later chapters add files and never edit earlier ones.

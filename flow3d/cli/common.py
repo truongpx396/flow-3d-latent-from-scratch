@@ -1,6 +1,9 @@
 """What every command shares: options, opening a run, and the question before a long run."""
 
 import argparse
+import copy
+import re
+import time
 from pathlib import Path
 
 from flow3d.core.settings import Settings, SettingsError, check, load, parse_change
@@ -12,6 +15,18 @@ SAFE_ON_RESUME = {"train.max_minutes", "train.save_every_minutes", "train.stage"
 def add_run_options(parser: argparse.ArgumentParser) -> None:
     """Options of every command that trains."""
     parser.add_argument("--resume", type=Path, metavar="DIR", help="continue a stopped run")
+    parser.add_argument(
+        "--continue",
+        dest="go_on",
+        action="store_true",
+        help="continue the newest run with these settings, or start it when there is none",
+    )
+    parser.add_argument(
+        "--stop-after",
+        type=float,
+        metavar="MINUTES",
+        help="save and stop this session after so many minutes, for machines with a time limit",
+    )
     parser.add_argument("--runs", type=Path, default=Path("runs"), help="where run folders go")
     parser.add_argument("--yes", action="store_true", help="do not ask before a long run")
     add_device(parser)
@@ -46,6 +61,46 @@ def open_or_create(args: argparse.Namespace, config: Path | None):
     return folder.settings, lambda: folder
 
 
+def find_run(settings: Settings, root: Path) -> Path | None:
+    """The newest run in a folder that was started with the same settings."""
+
+    def meaning(s: Settings) -> str:
+        """The fingerprint without the settings that a resumed run may change."""
+        s = copy.deepcopy(s)
+        for name in SAFE_ON_RESUME:
+            section, field = name.split(".")
+            setattr(getattr(s, section), field, getattr(getattr(Settings(), section), field))
+        return s.sha256()
+
+    pattern = re.compile(re.escape(settings.run.name) + r"(-\d+)?")
+    folders = [
+        p.parent for p in Path(root).glob("*/state.json") if pattern.fullmatch(p.parent.name)
+    ]
+    for path in sorted(folders, key=lambda p: (p / "state.json").stat().st_mtime, reverse=True):
+        try:
+            if meaning(load(path / "settings.toml")) == meaning(settings):
+                return path
+        except SettingsError:  # made by an older version of the project
+            continue
+    return None
+
+
+def continue_or_start(args: argparse.Namespace, config: Path | None) -> None:
+    """Fill in --resume when a matching run exists. Prints what it decided."""
+    if args.resume is not None:
+        raise SettingsError("use --continue or --resume, not both")
+    if config is None:
+        raise SettingsError("--continue needs a settings file, given with --config")
+    settings = load(config, args.changes)
+    args.resume = find_run(settings, args.runs)
+    if args.resume is None:
+        print(f"No earlier run with these settings in {args.runs}. Starting a new one.")
+        return
+    print(f"Continuing {args.resume}")
+    safe = [n.split(".") for n in sorted(SAFE_ON_RESUME)]
+    args.changes[:] = [f"{s}.{f}={getattr(getattr(settings, s), f)}" for s, f in safe]
+
+
 def change_safely(settings: Settings, changes: list[str]) -> None:
     """Apply changes to a resumed run. Refuse any that would alter the result."""
     for text in changes:
@@ -68,8 +123,14 @@ def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict 
     from flow3d.core.estimate import confirm
     from flow3d.core.pipeline import Pipeline
 
+    if args.stop_after is not None and args.stop_after <= 0:
+        raise SettingsError("--stop-after must be more than 0 minutes")
+    stop_at = None if args.stop_after is None else time.perf_counter() + args.stop_after * 60
+    if args.go_on:
+        continue_or_start(args, config)
     settings, make_folder = open_or_create(args, config)
     pipeline = Pipeline(settings, args.device, model_id)
+    pipeline.stop_at = stop_at
     if args.resume is not None:
         pipeline.folder = make_folder()
         if pipeline.folder.state == "done":

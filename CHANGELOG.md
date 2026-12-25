@@ -6,6 +6,8 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Free cloud computers** (2026-12-25): added a guide and one notebook for Google Colab and Kaggle. Learners without a good laptop can run lessons, tests and training for free.
+- **Resuming** (2026-12-25): added `--continue` and `--stop-after`. A shutdown signal now saves the exact step, and a damaged checkpoint or log no longer blocks a run. Cloud sessions can end at any moment, and hours of training must survive that.
 - **Chapters 00 to 07** (2026-12-25): added as drafts, with tests, quizzes, exercises and worked solutions. Together they lead from a first shape to a complete small 3D latent generator. No outside reader has tested them yet.
 - **Appendices A and B** (2026-12-25): added a tensor primer and a math refresher. Beginners can look up the basics without leaving the course.
 - **Commands** (2026-12-25): added `flow3d milestone m1` and `m2`, `flow3d data` and `flow3d fetch`. Learners can make each milestone with one command, and clean their own 3D files.

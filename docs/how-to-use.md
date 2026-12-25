@@ -25,6 +25,8 @@ uv run flow3d doctor
 
 The last command checks your computer, and suggests a track.
 
+No good computer at hand? Use a [free cloud computer](free-cloud.md).
+
 ## Three ways to read a chapter
 
 Every chapter exists in three forms. They have the same content, so choose the one you like.

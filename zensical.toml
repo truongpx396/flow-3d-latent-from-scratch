@@ -22,6 +22,7 @@ nav = [
   { "Home" = "index.md" },
   { "Roadmap" = "roadmap.md" },
   { "How to use this course" = "how-to-use.md" },
+  { "Free cloud computers" = "free-cloud.md" },
   { "Chapters" = [
     { "00 Setup and your first 3D shapes" = "chapters/ch00_first_shapes.md" },
     { "01 Tensors and the training loop" = "chapters/ch01_training_loop.md" },

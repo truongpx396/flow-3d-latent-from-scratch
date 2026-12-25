@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 import torch
-from safetensors import safe_open
+from safetensors import SafetensorError, safe_open
 from safetensors.torch import save_file
 
 from flow3d.core.settings import Settings, load
@@ -39,11 +39,18 @@ def code_version() -> str:
     return done.stdout.strip() or "unknown"
 
 
+def _replace(temporary: Path, path: Path) -> None:
+    """Put a finished file in place. It is on the disk first, in case the machine disappears."""
+    with open(temporary, "rb+") as f:
+        os.fsync(f.fileno())
+    os.replace(temporary, path)
+
+
 def _write_safely(path: Path, text: str) -> None:
     """Write a file so that a crash can never leave half of it behind."""
     temporary = path.with_name(path.name + ".partial")
     temporary.write_text(text, encoding="utf-8", newline="\n")
-    os.replace(temporary, path)
+    _replace(temporary, path)
 
 
 class RunFolder:
@@ -143,7 +150,15 @@ class RunFolder:
         path = self.path / "log.jsonl"
         if not path.exists():
             return []
-        lines = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x]
+        texts = [x for x in path.read_text(encoding="utf-8").splitlines() if x]
+        lines = []
+        for number, text in enumerate(texts, start=1):
+            try:
+                lines.append(json.loads(text))
+            except json.JSONDecodeError:
+                if number < len(texts):
+                    raise
+                # A program that was killed can leave half a line at the end. Forget it.
         return [x for x in lines if stage is None or x["stage"] == stage]
 
     def cut_log(self, stage: str, step: int) -> None:
@@ -157,8 +172,36 @@ class RunFolder:
         """Where the checkpoint of a stage lives."""
         return self.path / "checkpoints" / f"{stage}.safetensors"
 
+    def _older(self, stage: str) -> Path:
+        """The checkpoint before the newest one, in case the newest cannot be read."""
+        return self.path / "checkpoints" / f"{stage}.previous.safetensors"
+
+    def newest(self, stage: str) -> tuple[dict[str, torch.Tensor], dict[str, str]] | None:
+        """The newest checkpoint that can be read, or None. A cloud disk may hold a broken one."""
+        for path in (self.checkpoint(stage), self._older(stage)):
+            try:
+                return load_checkpoint(path)
+            except (FileNotFoundError, SafetensorError):
+                continue
+        return None
+
+    def steps_done(self, stage: str) -> int:
+        """The step of the newest readable checkpoint, without loading its weights."""
+        for path in (self.checkpoint(stage), self._older(stage)):
+            try:
+                with safe_open(str(path), framework="pt") as f:
+                    return int((f.metadata() or {}).get("step", 0))
+            except (OSError, SafetensorError):
+                continue
+        return 0
+
+    def drop_older(self) -> None:
+        """Free the space of the second checkpoints. Called when the run is complete."""
+        for path in (self.path / "checkpoints").glob("*.previous.safetensors"):
+            path.unlink()
+
     def save(self, stage: str, step: int, tensors: dict[str, torch.Tensor], card: str) -> Path:
-        """Save tensors with the settings and data that made them."""
+        """Save tensors with the settings and data that made them. Keeps one older version."""
         path = self.checkpoint(stage)
         facts = {
             "step": str(step),
@@ -170,7 +213,9 @@ class RunFolder:
         plain = {k: v.detach().cpu().contiguous().clone() for k, v in tensors.items()}
         temporary = path.with_name(path.name + ".partial")
         save_file(plain, temporary, metadata=facts)
-        os.replace(temporary, path)
+        if path.exists():
+            os.replace(path, self._older(stage))
+        _replace(temporary, path)
         return path
 
     def load(self, stage: str) -> tuple[dict[str, torch.Tensor], dict[str, str]]:

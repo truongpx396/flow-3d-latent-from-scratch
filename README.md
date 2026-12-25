@@ -41,7 +41,9 @@ uv run flow3d milestone m1   # chapter 00: a few new shapes, in about 2 minutes
 uv run flow3d milestone m2   # chapter 07: your own 3D latent generator, in about 3 minutes
 ```
 
-Each command trains a model on your computer. Then it lists pages where you can turn the new shapes with the mouse. New here? Read [how to use this course](docs/how-to-use.md), or look at the [roadmap](docs/roadmap.md) first.
+Each command trains a model on your computer. Then it lists pages where you can turn the new shapes with the mouse. A long run was stopped? Start the same command again with `--continue`.
+
+No good computer at hand? Run the course on a [free cloud computer](docs/free-cloud.md), such as Google Colab or Kaggle. New here? Read [how to use this course](docs/how-to-use.md), or look at the [roadmap](docs/roadmap.md) first.
 
 ## Contents
 
