@@ -1,7 +1,7 @@
 <!-- GENERATED from main.py: edit main.py, not this file -->
 # Rough Shape First, Fine Detail Second
 
-*Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
+*Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
 **In one sentence:** One model decides which blocks of space the object touches, and a second model fills these blocks with fine detail.
 
@@ -17,16 +17,18 @@ A generator in two stages, with a photo as input. You see the result after each 
 
 After this chapter you can:
 
-- TODO(fill)
-- TODO(fill)
-- TODO(fill)
+- Split a sparse generator into structure and detail
+- Give every token its place, so that the network can use it
+- Look at the result after each stage, and find the stage that makes the errors
+- Train several models one after another in one run, and reuse a finished structure
+- Compare two designs with the same objects and a similar training time
 
 | | |
 |---|---|
-| Read first | nothing |
-| Reading time | about 45 minutes |
-| Computing time | about 5 minutes on a laptop without a GPU |
-| Memory and disk | 2 GB and 0.1 GB |
+| Read first | chapter 10, chapter 11, chapter 13 |
+| Reading time | about 50 minutes |
+| Computing time | about 8 minutes on a laptop without a GPU |
+| Memory and disk | 3 GB and 0.2 GB |
 | Cost | nothing, it runs on your own computer |
 | Tracks | Laptop (required), Single-GPU (required), Scale-up (required), Practitioner (optional) |
 
@@ -36,8 +38,8 @@ Chapter 13 squeezed a shape into a list. Each entry has two parts: a *place* in 
 
 We could give the flow model all places, also the empty ones. Then we lose what we have won: most tokens would describe air. So we split the work:
 
-1. The **structure** stage answers one yes-or-no question for each block: does the surface touch it?
-2. The **detail** stage makes one token for each "yes".
+1. The **structure stage** answers one yes-or-no question for each block: does the surface touch it?
+2. The **detail stage** makes one token for each "yes".
 
 ### Work it out on paper
 
@@ -63,9 +65,8 @@ There is also a risk. Suppose that the structure forgets the block in the lower 
 import torch
 
 structure = torch.tensor([[0, 1, 1, 0], [0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 1, 0]]).bool()
-detail = torch.tensor(
-    [[1, 1, 1, 0], [1, 1, 1, 1], [1, 0, 1, 0], [1, 0, 1, 0], [1, 1, 1, 1], [1, 1, 0, 0]]
-)
+detail = torch.ones(6, 4, dtype=torch.long)
+detail[1], detail[5] = torch.tensor([1, 1, 0, 1]), torch.tensor([0, 1, 1, 1])
 
 
 def paint(structure: torch.Tensor, detail: torch.Tensor) -> torch.Tensor:
@@ -119,13 +120,17 @@ def fit(model, steps: int, peak: float, loss) -> float:
     return time.perf_counter() - start
 ```
 
+Now the autoencoder. `encode` returns the lists of places and tokens for many shapes.
+
 ```python
 from flow3d.core.metrics import overlap
 
 torch.manual_seed(0)
 coder = build("autoencoder", "sparse", settings)
 steps = settings.train.autoencoder_steps
-seconds = fit(coder, steps, 1e-2, lambda: coder.loss(train[torch.randint(0, many, (8,))]))
+seconds = fit(
+    coder, steps, settings.optim.lr, lambda: coder.loss(train[torch.randint(0, many, (8,))])
+)
 
 
 @torch.no_grad()
@@ -147,7 +152,7 @@ The structure is a small cube of yes and no. For our toys it has 8 × 8 × 8 = 5
 
 Why is a dense model fine here? Because the cube is tiny. Even at full size it has only 32 cells per side.
 
-One detail saves us work later. A flow model wants numbers around 0 with a spread of 1. So the encoder ends with a layer normalization, which gives every token exactly this. Then nothing has to be measured afterwards.
+One trick saves us work later. A flow model wants numbers around 0 with a spread of 1. So the encoder ends with a layer normalization, which gives every token exactly this. Then nothing has to be measured afterwards.
 
 In training, we add a little noise to the tokens. The decoder learns to live with small errors, and the flow model will make some.
 
@@ -169,14 +174,17 @@ def cube_of(latent: Latent, side: int) -> torch.Tensor:
     owner = latent.mask.nonzero()[:, 0]
     cube[(owner, *latent.coords[latent.mask].long().T)] = True
     return cube
+```
 
+The model itself has only 2 × 2 × 2 steps down and up, with the refining layers of chapter 06 between them.
 
+```python
 class StructureAutoencoder(nn.Module):
     """Squeezes a cube of yes and no into a few tokens. Dense, because the cube is small."""
 
     noise = 0.2  # makes the decoder forgive small errors of the flow model
 
-    def __init__(self, side: int, small: int, channels: int, width: int = 64):
+    def __init__(self, side: int, small: int, channels: int, width: int = 32):
         super().__init__()
         halvings = int(math.log2(side / small)) if side > small else 0
         if halvings < 1 or small * 2**halvings != side:
@@ -216,7 +224,7 @@ from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cub
 
 
 def agree(a: torch.Tensor, b: torch.Tensor) -> float:
-    """Blocks in both cubes, divided by blocks in at least one of them. The average of all objects."""
+    """Blocks in both cubes, divided by blocks in at least one. The average of all objects."""
     both, any_of_them = (a & b).flatten(1).sum(1), (a | b).flatten(1).sum(1)
     return (both / any_of_them.clamp(min=1)).mean().item()
 
@@ -225,7 +233,9 @@ side, small = settings.structure.grid, settings.structure.latent_grid
 cubes, test_cubes = cube_of(codes, side), cube_of(test_codes, side)
 torch.manual_seed(0)
 rough = StructureAutoencoder(side, small, settings.autoencoder.latent_channels)
-seconds = fit(rough, steps, 5e-3, lambda: rough.loss(cubes[torch.randint(0, many, (32,))]))
+seconds = fit(
+    rough, steps, settings.optim.lr, lambda: rough.loss(cubes[torch.randint(0, many, (32,))])
+)
 with torch.no_grad():
     rough_score = agree(rough.decode(rough.encode(test_cubes)) > 0, test_cubes)
 print(f"structure autoencoder: {seconds:.0f} s, unseen structures agree by {rough_score:.1%}")
@@ -354,10 +364,11 @@ def yes_or_no(scores: torch.Tensor) -> torch.Tensor:
     return keep
 ```
 
-```python
-from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
+Now we train stage 1, and then let it work from photos of unseen furniture.
 
+```python
 from flow3d.core.device import seeded
+from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 torch.manual_seed(0)
 stage1 = StructureFlow(settings)
@@ -419,11 +430,11 @@ The second stage gets the places, and makes the tokens for them. In training, it
 
 ```python
 import torch
-from flow3d.models.sparse.structure_flow import PhotoGuided
 
 from flow3d.core.device import seeded
 from flow3d.core.stages import Latent
 from flow3d.models.sparse.shape_autoencoder import to_latent
+from flow3d.models.sparse.structure_flow import PhotoGuided
 from flow3d.models.sparse.tensor import Sparse
 
 
@@ -511,7 +522,11 @@ for name, (a, b) in blame.items():
     print(f"{name:30} {a:7.2f} {b:12.2f}")
 ```
 
-BLAME_TEXT
+Read the table from top to bottom. Each line replaces one more truth by a model, so each step down belongs to one part.
+
+In our recorded run, the largest step down belongs to stage 2. Stage 1 takes a smaller part. The pictures show the reason. A shelf and a box have nearly the same rough structure, so stage 2 has to see the difference in the photo. When it gets this wrong, a shelf turns into something else.
+
+So here we would first improve stage 2: more training, a larger network, or more shapes.
 
 ## Both stages as one generator
 
@@ -521,13 +536,13 @@ After sampling, `middle` holds the rough structure. The command `flow3d sample` 
 
 ```python
 import torch
-from flow3d.models.sparse.detail_flow import DetailFlow
-from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cube_of
-from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 from flow3d.core.device import seeded
 from flow3d.core.settings import SettingsError
 from flow3d.core.stages import Generator, Latent, register
+from flow3d.models.sparse.detail_flow import DetailFlow
+from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cube_of
+from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 BLOCK = 8  # cells along each side of the block behind one token, as in chapter 13
 
@@ -596,6 +611,205 @@ class TwoStage(Generator):
         return self.detail.sample(self.middle, seed, condition)
 ```
 
+Do the trained stages of this lesson fit into the class? We put them in, and ask for four shapes from four photos.
+
 ```python
-print("PLACEHOLDER")
+from flow3d.core.stages import Latent
+from flow3d.models.sparse.two_stage import TwoStage
+
+both = TwoStage(settings).eval()
+both.rough, both.structure, both.detail = rough, stage1, stage2
+latent = both.sample(test_photos[:4], seed=5, count=4)
+print(f"rough structure: {tuple(both.middle.shape)}, {both.middle.sum() / 4:.0f} blocks on average")
+print(f"tokens: {tuple(latent.tokens.shape)}, filled up to the longest list")
+print("trained in this order:", ", ".join(name for name, *_ in both.parts()))
 ```
+
+## Before and after
+
+Milestone M3 from chapter 11 solves the same task in another way. It uses 64 vectors without places. Which one is better? A fair answer needs the same objects, the same photos and about the same training time. You can train both with these two commands:
+
+```bash
+uv run flow3d milestone m3
+uv run flow3d train generator --config chapters/ch14_two_stage/configs/smoke.toml
+```
+
+This cell compares the two finished runs. The lesson does not run it, because the training takes some minutes for each.
+
+```python
+from flow3d.core.pipeline import open_run
+
+for folder in ("runs/m3-image-to-3d", "runs/ch14"):
+    run = open_run(f"../../{folder}")
+    result, seconds = run.sample(seed=0, count=48)
+    pairs = zip(result.values, test.values[:48], strict=True)
+    each = [shape_scores(a, b) for a, b in pairs]
+    fscore, angle = (sum(e[k] for e in each) / 48 for k in ("fscore", "normal_error_deg"))
+    print(
+        f"{folder}: {run.folder.seconds() / 60:.1f} min, F-score {fscore:.2f}, angle {angle:.0f}°"
+    )
+```
+
+COMPARE_TABLE
+
+## The script
+
+`script.py` trains all models with the pipeline, one after another. You can also start with the structure models of another run, and train only stage 2. For this, write `structure.from_run=FOLDER` at the end of the command.
+
+```python
+import argparse
+from pathlib import Path
+
+from flow3d.core.pipeline import Pipeline
+from flow3d.core.runs import RunFolder
+from flow3d.core.settings import load
+
+
+def main(argv: list[str] | None = None) -> Path:
+    """Train the two-stage generator from a settings file. Returns the run folder."""
+    parser = argparse.ArgumentParser(description="Train a generator in two stages")
+    parser.add_argument("--config", type=Path, default=Path("configs/smoke.toml"))
+    parser.add_argument("--runs", type=Path, default=Path("output/runs"))
+    parser.add_argument("--resume", type=Path, help="continue this run folder")
+    parser.add_argument("changes", nargs="*", help="such as train.stage=structure_generator")
+    args = parser.parse_args(argv)
+    folder = RunFolder(args.resume) if args.resume else None
+    folder = folder or RunFolder.create(load(args.config, args.changes), args.runs)
+    Pipeline(folder, model_id="two-stage").run()
+    print(f"everything is in {folder.path}")
+    return folder.path
+```
+
+## Pitfalls
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| [Thin parts are missing](../../gallery/README.md#missing_thin_parts) | The structure has forgotten blocks | Look at the structure first. Train stage 1 longer, or say "yes" already at a lower score |
+| [Lumps hang in empty space](../../gallery/README.md#detail_in_the_air) | The structure has blocks too many, and stage 2 fills them | Look at `rough.png`. The error is in stage 1, not in stage 2 |
+| Stage 2 alone is good, both together are bad | It has only seen perfect structures in training | Train it with some wrong blocks, or improve stage 1 |
+| Detail is right, but shifted by a block | Places in training and sampling are counted in different ways | Use one function for both, and test it with a round trip |
+| One object of a batch gets worse when others are longer | The filling takes part in the loss or in the attention | Pass the mask everywhere |
+
+## Going bigger
+
+| | This chapter | Baseline | Pro size |
+|---|---|---|---|
+| Blocks per side | 8 | 32 | 32 to 64 |
+| Structure tokens | 64 | 512 | 512 to 4,096 |
+| Detail tokens for each object | About 130 | About 3,000 | 3,000 to 10,000 |
+| Weights, stage 1 and stage 2 | 1 million and 2 million | 60 million and 100 million | 300 million and more |
+| Photo encoder | Our own small one | DINOv2, small | DINOv2 or DINOv3, large |
+
+The settings for the baseline are in [configs/full.toml](configs/full.toml). Nobody has run them yet. At this size, stage 1 trains in 6 hours and stage 2 in 8 hours, if our estimate is right.
+
+## Recap
+
+- A sparse generator must invent places and tokens. Two stages split this work.
+- Stage 1 makes a small cube of yes and no. Stage 2 fills only the blocks that are used.
+- Check the structure autoencoder before you train a flow model on its tokens.
+- Stage 2 cannot repair a forgotten block. So look at the result after each stage.
+- Replace one stage by the truth to find out which one makes the errors.
+
+## Quiz
+
+Answer first, then open the explanation.
+
+**Question 1.** Why does the detail stage need the structure first?
+
+- A. Because it makes one token for each used block, and it must know which blocks are used
+- B. Because the photo is only shown to the structure stage
+- C. Because the detail stage has no noise
+
+<details><summary>Show the answer</summary>
+
+- A is right. Without places, there would be nothing to fill.
+- B is wrong. Both stages see the photo.
+- C is wrong. It starts from noise too, one token of noise for each used block.
+
+Read again: [The missing half](#the-missing-half).
+
+</details>
+
+**Question 2.** The structure forgot the block with the tip of a chair leg. What can the detail stage do?
+
+- A. It adds the block again
+- B. Nothing: it never works outside the structure
+- C. It moves another block there
+
+<details><summary>Show the answer</summary>
+
+- A is wrong. It only makes tokens for the places that it gets.
+- B is right. That is why you should look at the structure first.
+- C is wrong. Places are fixed in the second stage.
+
+Read again: [The missing half](#the-missing-half).
+
+</details>
+
+**Question 3.** Why do we check the structure autoencoder before we train a flow model on its tokens?
+
+- A. Because the flow model would change the autoencoder
+- B. Because its tokens must be secret
+- C. Because blocks that it loses can never come back, however good the flow model is
+
+<details><summary>Show the answer</summary>
+
+- A is wrong. It is finished, and it stays as it is.
+- B is wrong. Nothing is secret here.
+- C is right. So its score is a ceiling for everything that follows.
+
+Read again: [Stage 1: squeeze the structure](#stage-1-squeeze-the-structure).
+
+</details>
+
+**Question 4.** Why does every token get its place as an extra input?
+
+- A. Attention ignores the order, so the network could not tell the top from the bottom
+- B. To make the tokens longer
+- C. Because the photo has places too
+
+<details><summary>Show the answer</summary>
+
+- A is right. In chapter 10 the vectors had no place. Here the place carries half of the information.
+- B is wrong. The place is added. The length stays the same.
+- C is wrong. That is true, but it is not the reason.
+
+Read again: [Tokens that know their place](#tokens-that-know-their-place).
+
+</details>
+
+**Question 5.** With the true structure, stage 2 is good. With the structure of stage 1, the result is bad. What do you improve first?
+
+- A. The shape autoencoder
+- B. Stage 1
+- C. Stage 2
+
+<details><summary>Show the answer</summary>
+
+- A is wrong. It is used in both cases, so it cannot explain the difference.
+- B is right. Only the structure has changed between the two tests.
+- C is wrong. It has shown that it can do its work.
+
+Read again: [Which stage makes the errors?](#which-stage-makes-the-errors).
+
+</details>
+
+## Exercises
+
+The tasks are in [exercises.py](exercises.py), each with a hint. Worked answers are in [solutions.py](solutions.py).
+
+| Task | Level | What you do |
+|---|---|---|
+| ch14.e1 | warm-up | Count numbers for one stage and for two |
+| ch14.e2 | warm-up | Find the guilty stage in a table |
+| ch14.e3 | core | Damage a structure, and measure what stage 2 can save |
+| ch14.e4 | core | Give thin parts a second chance |
+| ch14.e5 | stretch | Remove floating blocks from a structure |
+
+## Further reading
+
+- [Structured 3D Latents for Scalable and Versatile 3D Generation](https://arxiv.org/abs/2412.01506): the paper that made two stages popular.
+- [XCube](https://arxiv.org/abs/2312.03806): the same idea with even more stages, one for each grid size.
+- [Direct3D-S2](https://arxiv.org/abs/2505.17412): how to make attention cheap for many places.
+
+**Next:** chapter 15 gives these shapes color, roughness and metalness.

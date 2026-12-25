@@ -1,0 +1,37 @@
+id = "ch15"
+title = "Color, Roughness and Metal"
+part = "IV"
+story = [4]
+goals = [
+    "Explain the difference between a color in a photo and a material",
+    "Calculate how a surface looks under a lamp, with linear colors",
+    "Store and squeeze materials on the same sparse cells as the shape",
+    "Train a flow model that paints a finished shape from a photo",
+    "Judge materials in several kinds of light, and spot baked-in light",
+]
+needs_chapters = ["ch11", "ch13", "ch14"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "generator"
+reading_minutes = 45
+reused_parts = ["image_encoder"]
+status = "drafted"
+last_verified = 2026-12-26
+
+[tracks]
+laptop = "required"
+single_gpu = "optional"
+scale_up = "required"
+practitioner = "optional"
+
+[smoke]
+minutes = 7
+memory_gb = 3
+disk_gb = 0.2
+
+[full]                   # goals, not measured yet
+hardware = "One graphics card with 24 GB"
+hours = 12
+memory_gb = 22
+disk_gb = 25
+cost_usd = 6

@@ -1,8 +1,70 @@
-# Five questions. Every wrong answer gets a reason that helps.
+[[question]]
+ask = "Why does the detail stage need the structure first?"
+choices = [
+    "Because it makes one token for each used block, and it must know which blocks are used",
+    "Because the photo is only shown to the structure stage",
+    "Because the detail stage has no noise",
+]
+answer = 0
+why = [
+    "Without places, there would be nothing to fill.",
+    "Both stages see the photo.",
+    "It starts from noise too, one token of noise for each used block.",
+]
+section = "The missing half"
 
 [[question]]
-ask = "TODO(fill)"
-choices = ["TODO(fill)", "TODO(fill)", "TODO(fill)"]
-answer = 0                        # counted from 0
-why = ["TODO(fill)", "TODO(fill)", "TODO(fill)"]
-section = "TODO(fill): the title of the section that explains it"
+ask = "The structure forgot the block with the tip of a chair leg. What can the detail stage do?"
+choices = [
+    "It adds the block again",
+    "Nothing: it never works outside the structure",
+    "It moves another block there",
+]
+answer = 1
+why = [
+    "It only makes tokens for the places that it gets.",
+    "That is why you should look at the structure first.",
+    "Places are fixed in the second stage.",
+]
+section = "The missing half"
+
+[[question]]
+ask = "Why do we check the structure autoencoder before we train a flow model on its tokens?"
+choices = [
+    "Because the flow model would change the autoencoder",
+    "Because its tokens must be secret",
+    "Because blocks that it loses can never come back, however good the flow model is",
+]
+answer = 2
+why = [
+    "It is finished, and it stays as it is.",
+    "Nothing is secret here.",
+    "So its score is a ceiling for everything that follows.",
+]
+section = "Stage 1: squeeze the structure"
+
+[[question]]
+ask = "Why does every token get its place as an extra input?"
+choices = [
+    "Attention ignores the order, so the network could not tell the top from the bottom",
+    "To make the tokens longer",
+    "Because the photo has places too",
+]
+answer = 0
+why = [
+    "In chapter 10 the vectors had no place. Here the place carries half of the information.",
+    "The place is added. The length stays the same.",
+    "That is true, but it is not the reason.",
+]
+section = "Tokens that know their place"
+
+[[question]]
+ask = "With the true structure, stage 2 is good. With the structure of stage 1, the result is bad. What do you improve first?"
+choices = ["The shape autoencoder", "Stage 1", "Stage 2"]
+answer = 1
+why = [
+    "It is used in both cases, so it cannot explain the difference.",
+    "Only the structure has changed between the two tests.",
+    "It has shown that it can do its work.",
+]
+section = "Which stage makes the errors?"

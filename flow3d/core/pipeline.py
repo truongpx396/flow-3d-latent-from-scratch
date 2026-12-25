@@ -279,7 +279,13 @@ class Pipeline:
     def rebuild(self, shapes: GridField) -> GridField:
         """Squeeze and unpack shapes, to see what the autoencoder loses."""
         latent = self.autoencoder.encode(shapes.to(self.device))
-        return GridField(self.autoencoder.decode(latent).values.cpu())
+        return self._result(self.autoencoder.decode(latent))
+
+    @staticmethod
+    def _result(field: stages.Field) -> stages.Field:
+        """Plain shapes become full grids. Shapes with materials keep them."""
+        painted = type(field).materials is not stages.Field.materials
+        return field.to("cpu") if painted else GridField(field.values.cpu())
 
     @torch.no_grad()
     def sample(self, seed: int, count: int, condition=None) -> tuple[GridField, float]:
@@ -294,7 +300,7 @@ class Pipeline:
         latent = self.generator.sample(condition, seed, count)
         if self._scale is not None:
             latent.mean, latent.std = self._scale
-        field = GridField(self.autoencoder.decode(latent).values.cpu())
+        field = self._result(self.autoencoder.decode(latent))
         return field, time.perf_counter() - start
 
     def peak_memory_gb(self) -> float:
@@ -313,7 +319,7 @@ class Pipeline:
         """Train what is left, then write the report. Finished stages are skipped.
 
         With train.stage = "autoencoder" the run stops there, ready to be resumed. The same holds
-        for "structure_autoencoder" and "structure_generator" in a two-stage run.
+        for the other models of a generator with several parts, such as "structure_generator".
         """
         last = self.settings.train.stage
         known = ["autoencoder"] + [stage for stage, *_ in self.generator.parts()]

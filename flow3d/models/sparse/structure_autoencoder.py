@@ -25,7 +25,7 @@ class StructureAutoencoder(nn.Module):
 
     noise = 0.2  # makes the decoder forgive small errors of the flow model
 
-    def __init__(self, side: int, small: int, channels: int, width: int = 64):
+    def __init__(self, side: int, small: int, channels: int, width: int = 32):
         super().__init__()
         halvings = int(math.log2(side / small)) if side > small else 0
         if halvings < 1 or small * 2**halvings != side:

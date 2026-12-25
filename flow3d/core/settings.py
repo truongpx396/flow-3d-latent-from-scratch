@@ -275,8 +275,11 @@ def check(s: Settings) -> None:
                 f"{section}.width ({part.width}) must divide evenly by "
                 f"{section}.heads ({part.heads})"
             )
-    if (s.generator.name == "two_stage") != (s.structure is not None):
-        raise SettingsError("[structure] is needed for generator 'two_stage', and only for it")
+    staged = s.generator.name in ("two_stage", "three_stage")
+    if staged != (s.structure is not None):
+        raise SettingsError(
+            "[structure] is needed for generator 'two_stage' or 'three_stage', and only for them"
+        )
     encoder = s.condition.image_encoder
     if encoder != "none" and encoder.split(":")[0] not in ("reused", "scratch"):
         raise SettingsError(

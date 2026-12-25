@@ -33,6 +33,7 @@ COMING = {
     ("generator", "vecset_flow"): 10,
     ("generator", "photo_flow"): 11,
     ("generator", "two_stage"): 14,
+    ("generator", "three_stage"): 15,
     ("generator", "few_step"): 19,
     ("decoder", "clean_mesh"): 16,
     ("decoder", "splats"): 17,
@@ -122,11 +123,12 @@ class GridField(Field):
 
     def __getitem__(self, index) -> "GridField":
         index = slice(index, index + 1 or None) if isinstance(index, int) else index
-        return GridField(self.values[index], {n: v[index] for n, v in self.extra.items()})
+        return type(self)(self.values[index], {n: v[index] for n, v in self.extra.items()})
 
     def to(self, device) -> "GridField":
         """The same shapes on another device."""
-        return GridField(self.values.to(device), {n: v.to(device) for n, v in self.extra.items()})
+        extra = {n: v.to(device) for n, v in self.extra.items()}
+        return type(self)(self.values.to(device), extra)
 
     def __len__(self) -> int:
         return len(self.values)

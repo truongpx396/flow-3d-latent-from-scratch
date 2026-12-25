@@ -10,7 +10,13 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     """Command line options."""
     parser.add_argument(
         "stage",
-        choices=("autoencoder", "structure_autoencoder", "structure_generator", "generator"),
+        choices=(
+            "autoencoder",
+            "structure_autoencoder",
+            "structure_generator",
+            "material_generator",
+            "generator",
+        ),
         metavar="{autoencoder,generator}",
         help="autoencoder stops after the first half; generator trains what is missing and "
         "reports. Two-stage models can also stop after structure_autoencoder or "

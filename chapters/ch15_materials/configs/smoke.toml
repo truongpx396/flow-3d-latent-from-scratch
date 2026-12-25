@@ -1,0 +1,50 @@
+# Three stages: structure, detail and materials, for painted toys. No GPU needed.
+# The whole pipeline: flow3d train generator --config chapters/ch15_materials/configs/smoke.toml
+
+[run]
+name = "ch15"
+size = "smoke"
+seed = 0
+
+[data]
+source = "painted_furniture"   # this chapter
+grid = 64
+train_shapes = 1000
+test_shapes = 32
+
+[autoencoder]
+name = "materials"       # this chapter
+latent_channels = 8      # for the shape, and as many again for the materials
+width = 96
+
+[structure]
+grid = 8
+latent_grid = 4
+width = 96
+layers = 4
+heads = 4
+
+[generator]
+name = "three_stage"     # this chapter
+width = 128
+layers = 4
+heads = 4
+
+[condition]
+image_encoder = "scratch:tiny"
+drop_rate = 0.1
+
+[train]
+steps = 700
+autoencoder_steps = 300
+batch_size = 16
+max_minutes = 40
+
+[optim]
+name = "muon"
+lr = 1e-2
+
+[sample]
+steps = 25
+guidance = 2.0
+count = 16

@@ -1,0 +1,58 @@
+# Baseline size: furniture with materials, in three stages. For one graphics card with 24 GB.
+# Nobody has run this file yet. It needs the data pack "furniture-baseline" with fine bands,
+# and materials, which is not published yet. This stage is optional at this size. Steps and
+# learning rates are starting values from smaller tests.
+
+[run]
+name = "three-stage-full"
+size = "baseline"
+seed = 0
+
+[data]
+source = "painted_bands"
+pack = "downloads/furniture-baseline"
+grid = 256
+
+[autoencoder]
+name = "materials"
+latent_channels = 16
+width = 512
+
+[structure]
+grid = 32
+latent_grid = 8                  # 512 tokens
+width = 768
+layers = 12
+heads = 12
+
+[generator]
+name = "three_stage"
+width = 1024
+layers = 12
+heads = 16
+
+[condition]
+image_encoder = "reused:dinov2-small"
+drop_rate = 0.1
+
+[train]
+steps = 100000
+autoencoder_steps = 60000        # for both autoencoders
+batch_size = 16
+accumulate = 2
+max_minutes = 1200               # the run saves itself and stops here
+save_every_minutes = 10
+
+[optim]
+name = "muon"
+lr = 5e-4
+warmup_steps = 1000
+
+[speed]
+precision = "bf16"
+grad_checkpointing = true
+
+[sample]
+steps = 25
+guidance = 3.0
+count = 16

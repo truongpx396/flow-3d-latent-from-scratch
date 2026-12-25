@@ -744,6 +744,8 @@ show(make_sheet(rows), "open", words)
 # | Blocks of the inside turn into empty space | The outer layer of a brick has wrong signs | Train longer, and check `fill` alone on true bands |
 # | The training loss is fine, but results are bad | Training uses the true children, and decoding uses the guess | Always test with `decode`, never with the training loss |
 # | Thin legs disappear before training starts | They are thinner than a cell | Use more cells per side |
+# | The surface [looks like stairs](../../gallery/README.md#stair_steps) | The bricks hold only inside or outside, or the distances were cut off too early | Keep at least one full cell of distances on both sides |
+# | Blocks that [do not fit together](../../labs/lab4_detail_and_materials/README.md) | The place inside a block is measured from its corner, not its center | Test both directions with a round trip |
 # | Fuzzy steps at the borders of bricks | The bricks cannot see each other | Keep convolutions on the fine level |
 #
 # ## Going bigger
@@ -786,7 +788,7 @@ show(make_sheet(rows), "open", words)
 #
 # ## Further reading
 #
-# - [TRELLIS.2](https://arxiv.org/abs/2512.14692): an open model that stores open surfaces and materials in sparse cells.
+# - [Native and Compact Structured Latents for 3D Generation](https://arxiv.org/abs/2512.14692): an open model that stores open surfaces and materials in sparse cells.
 # - [Dual Contouring of Hermite Data](https://www.cs.rice.edu/~jwarren/papers/dualcontour.pdf): the classic paper behind the dual grid.
 # - [SparseFlex](https://arxiv.org/abs/2503.21732): another way to open surfaces, with cells only where they are needed.
 #

@@ -24,7 +24,8 @@ def main(argv: list[str] | None = None) -> dict[int, float]:
         cube = 4 * args.channels * args.objects * n**3
         short = 4 * args.channels * len(x) + 8 * neighbors(x).numel()
         saved[n] = cube / short
-        print(f"{n} cells per side: {cube / 1e6:.1f} MB against {short / 1e6:.1f} MB, {saved[n]:.1f} times less")
+        print(f"{n} cells per side: {cube / 1e6:.1f} MB against {short / 1e6:.1f} MB", end=", ")
+        print(f"{saved[n]:.1f} times less")
     return saved
 
 

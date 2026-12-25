@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 850 220' width='850' height='220' role='img' aria-label='Stage 1 makes a rough structure from a photo, and stage 2 fills it'>
+<title>Stage 1 makes a rough structure from a photo, and stage 2 fills it</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='850' height='220' rx='10' fill='#ffffff'/>
+<rect x='10' y='80' width='85' height='64' rx='8' fill='#f3e8ff' stroke='#7e22ce' stroke-width='1.8' stroke-dasharray=''/>
+<text x='52.5' y='93' font-size='10' fill='#7e22ce' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>file</text>
+<text x='52.5' y='121.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>A photo</text>
+<rect x='135' y='80' width='125' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='197.5' y='93' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='197.5' y='113.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Stage 1:</text>
+<text x='197.5' y='129.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>which blocks?</text>
+<rect x='322' y='42' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='322' y='86' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='366' y='130' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='322' y='108' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='322' y='64' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='322' y='152' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='366' y='108' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='366' y='152' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='344' y='108' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<rect x='322' y='130' width='22' height='22' fill='#bfdbfe' stroke='#64748b'/>
+<text x='355' y='28' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>Rough structure</text>
+<rect x='647' y='42' width='11' height='22' fill='#2563eb'/>
+<rect x='647' y='86' width='11' height='22' fill='#2563eb'/>
+<rect x='691' y='130' width='11' height='22' fill='#2563eb'/>
+<rect x='642' y='113' width='22' height='11' fill='#2563eb'/>
+<rect x='647' y='64' width='11' height='22' fill='#2563eb'/>
+<rect x='647' y='152' width='11' height='22' fill='#2563eb'/>
+<rect x='686' y='113' width='22' height='11' fill='#2563eb'/>
+<rect x='691' y='152' width='11' height='22' fill='#2563eb'/>
+<rect x='664' y='113' width='22' height='11' fill='#2563eb'/>
+<rect x='647' y='130' width='11' height='22' fill='#2563eb'/>
+<text x='675' y='28' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>Fine shape</text>
+<rect x='440' y='80' width='130' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='505.0' y='93' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='505.0' y='113.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Stage 2:</text>
+<text x='505.0' y='129.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>what is inside?</text>
+<path d='M95 104 L131 104' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'/><path d='M260 104 L304 104' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'/>
+<path d='M392 104 L436 104' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'/><path d='M570 104 L622 104' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'/>
+<path d='M52 146 C52 225 505 225 505 150' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'/>
+<text x='775' y='95' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>The decoder</text>
+<text x='775' y='112' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>of chapter 13</text>
+<text x='775' y='129' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>draws it</text>
+</svg>

@@ -17,7 +17,7 @@
 #
 # ## Most of the cube is air
 #
-# Chapter 09 left the grid, and also lost the places. Large models such as [TRELLIS](https://arxiv.org/abs/2412.01506) go another way. They keep the grid, and throw away the empty part.
+# Chapter 09 left the grid, and also lost the places. [Some large models](https://arxiv.org/abs/2412.01506) go another way. They keep the grid, and throw away the empty part.
 #
 # How much is empty? We take toy furniture and cut the cube into cells. An **active cell** is one that the surface runs through.
 
@@ -102,6 +102,10 @@ def keys_of(cells: torch.Tensor, size: int) -> torch.Tensor:
     return ((b * wide + x + 1) * wide + y + 1) * wide + z + 1
 
 
+# %% [markdown]
+# The class holds the list. `find` is its most important method: it looks many cells up at once.
+
+# %% tags=["export=flow3d/models/sparse/tensor.py"]
 @dataclass
 class Sparse:
     """Cells with content, for a batch of objects. Sorted, and without duplicates."""
@@ -158,6 +162,9 @@ def to_dense(x: Sparse, empty: float = 0.0) -> torch.Tensor:
     cube = x.values.new_full((x.batch, *(x.size,) * 3, x.values.shape[-1]), empty)
     cube[tuple(x.cells.T)] = x.values
     return cube.movedim(-1, 1)
+
+# %% [markdown]
+# We test it with our toys: to the list, and back to the cube.
 
 # %%
 grids = furniture_grids(toys, 32)
@@ -392,17 +399,19 @@ with torch.no_grad():
         cube = to_dense(some)
         near = neighbors(some)
         # 4 bytes for each number, and 8 for each neighbor row.
-        memory = [2 * cube.numel() * 4 / 1e6, (2 * some.values.numel() * 4 + near.numel() * 8) / 1e6]
+        short = 2 * some.values.numel() * 4 + near.numel() * 8
+        memory = [2 * cube.numel() * 4 / 1e6, short / 1e6]
         times = [seconds(lambda: dense_layer(cube)), seconds(lambda: layer(some, near))]
         cost[n] = (*memory, *times)
-        print(f"{n:14} {memory[0]:9.1f} MB {memory[1]:5.1f} MB {times[0] * 1e3:10.1f} ms {times[1] * 1e3:5.1f} ms")
+        print(f"{n:14} {memory[0]:9.1f} MB {memory[1]:5.1f} MB", end=" ")
+        print(f"{times[0] * 1e3:10.1f} ms {times[1] * 1e3:5.1f} ms")
 
 # %% [markdown]
 # On the coarse grid the list saves little, and it is not even faster. Looking up neighbors has its price. With each step the gap grows, because the cube grows by eight and the list by four.
 #
 # Do not expect such factors for the time on every computer. Ordinary convolutions are among the best-tuned programs in the world, and graphics cards love regular cubes. Our loop over 27 neighbors is made for reading, not for speed.
 #
-# For big runs there is a fast version of the same operation, [FlexGEMM](https://github.com/JeffreyXiang/FlexGEMM). It has an open MIT license and needs an NVIDIA card. Our weights have the same order as theirs, so you can swap it in. One of our tests compares the two when FlexGEMM is installed.
+# For big runs there is a fast version of the same operation, [FlexGEMM](https://github.com/JeffreyXiang/FlexGEMM). It has an open license and needs an NVIDIA card. Our weights have the same order as theirs, so you can swap it in. One of our tests compares the two when FlexGEMM is installed.
 #
 # ## Predict before you run
 #
@@ -456,7 +465,8 @@ def main(argv: list[str] | None = None) -> dict[int, float]:
         cube = 4 * args.channels * args.objects * n**3
         short = 4 * args.channels * len(x) + 8 * neighbors(x).numel()
         saved[n] = cube / short
-        print(f"{n} cells per side: {cube / 1e6:.1f} MB against {short / 1e6:.1f} MB, {saved[n]:.1f} times less")
+        print(f"{n} cells per side: {cube / 1e6:.1f} MB against {short / 1e6:.1f} MB", end=", ")
+        print(f"{saved[n]:.1f} times less")
     return saved
 
 
@@ -512,7 +522,7 @@ if __name__ == "__main__":
 # ## Further reading
 #
 # - [Submanifold Sparse Convolutional Networks](https://arxiv.org/abs/1711.10275): the paper that kept the list from growing.
-# - [TRELLIS](https://arxiv.org/abs/2412.01506): a large open model that generates active cells first, and their content second.
+# - [Structured 3D Latents for Scalable and Versatile 3D Generation](https://arxiv.org/abs/2412.01506): a large open model that generates active cells first, and their content second.
 # - [FlexGEMM](https://jeffreyxiang.github.io/en/blogs/flexgemm): how sparse convolution becomes fast on a graphics card.
 #
 # **Next:** chapter 13 uses this toolbox to squeeze fine shapes into few tokens.

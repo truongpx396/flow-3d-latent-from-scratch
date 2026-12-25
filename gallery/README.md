@@ -20,6 +20,10 @@ Not sure where to start? First look at rebuilt shapes, and only then at new ones
 - [Shapes are swollen or torn](#guidance_too_strong)
 - [The background becomes part of the shape](#background_as_object)
 - [The hidden side is flat](#flat_hidden_side)
+- [Legs and other thin parts are missing](#missing_thin_parts)
+- [Round and tilted surfaces look like stairs](#stair_steps)
+- [Lumps hang in empty space](#detail_in_the_air)
+- [The colors are right in one light only](#baked_light)
 
 <a id="blob"></a>
 
@@ -152,3 +156,47 @@ Not sure where to start? First look at rebuilt shapes, and only then at new ones
 - **Check:** Turn the shape around, and make it again with 25 steps and two different seeds. The backs should now have clear forms, and they should differ.
 - **Fix:** Take about 25 steps. If the backs stay flat, look at the training data: scans from one side often have no back at all.
 - **Read more:** [chapter 11](../chapters/ch11_image_to_3d/README.md)
+
+<a id="missing_thin_parts"></a>
+
+## Legs and other thin parts are missing
+
+![Five pieces of furniture with cut or missing legs and poles above, and the complete ones below](images/missing_thin_parts.png)
+
+- **Likely cause:** The rough structure has forgotten some blocks. This hits thin parts first, because their blocks hold very little material. The detail stage never works outside of the structure, so it cannot repair this.
+- **Check:** Look at the file `rough.png` beside your samples. The same places are already missing there.
+- **Fix:** Say yes to a block already at a lower score, above all when its neighbor is sure. Exercise ch14.e4 shows how. In the long run, train the structure stage longer.
+- **Read more:** [chapter 14](../chapters/ch14_two_stage/README.md)
+
+<a id="stair_steps"></a>
+
+## Round and tilted surfaces look like stairs
+
+![Five round or tilted shapes made of small steps above, and the same shapes with smooth surfaces below](images/stair_steps.png)
+
+- **Likely cause:** The cells store only inside or outside. So the surface can lie only between two cells, never within one. Distances that are rounded or cut off too early have the same effect.
+- **Check:** Print `grid.unique().numel()`. A grid of yes and no has two or three different values. A distance grid has thousands.
+- **Fix:** Store signed distances near the surface, at least one full cell on both sides. More cells alone only make the steps smaller.
+- **Read more:** [chapter 13](../chapters/ch13_sparse_autoencoder/README.md)
+
+<a id="detail_in_the_air"></a>
+
+## Lumps hang in empty space
+
+![Five pieces of furniture with loose lumps around them above, and the same ones without lumps below](images/detail_in_the_air.png)
+
+- **Likely cause:** The rough structure has blocks where nothing should be. The detail stage gives every block a surface, because it has never seen an empty one.
+- **Check:** Look at the file `rough.png` beside your samples. If the wrong blocks are there, the structure stage is the cause.
+- **Fix:** Keep only the largest connected group of blocks, as in exercise ch14.e5. Then train the structure stage longer, or with more shapes.
+- **Read more:** [chapter 14](../chapters/ch14_two_stage/README.md)
+
+<a id="baked_light"></a>
+
+## The colors are right in one light only
+
+![Five evening photos, the same objects at noon with orange and dark sides, and the real objects at noon](images/baked_light.png)
+
+- **Likely cause:** The color was copied from a photo, or the model was trained with photos as colors. So light and shadow of this photo became a part of the material.
+- **Check:** Look at the object in three different lights. Or draw only its base color: a clean one has no bright and dark sides.
+- **Fix:** Train with materials instead of photos. If you paint with pictures, use a picture model that makes base colors without light.
+- **Read more:** [chapter 15](../chapters/ch15_materials/README.md)

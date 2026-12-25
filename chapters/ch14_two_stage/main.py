@@ -21,8 +21,8 @@
 #
 # We could give the flow model all places, also the empty ones. Then we lose what we have won: most tokens would describe air. So we split the work:
 #
-# 1. The **structure** stage answers one yes-or-no question for each block: does the surface touch it?
-# 2. The **detail** stage makes one token for each "yes".
+# 1. The **structure stage** answers one yes-or-no question for each block: does the surface touch it?
+# 2. The **detail stage** makes one token for each "yes".
 #
 # ### Work it out on paper
 #
@@ -103,13 +103,18 @@ def fit(model, steps: int, peak: float, loss) -> float:
     return time.perf_counter() - start
 
 
+# %% [markdown]
+# Now the autoencoder. `encode` returns the lists of places and tokens for many shapes.
+
 # %%
 from flow3d.core.metrics import overlap
 
 torch.manual_seed(0)
 coder = build("autoencoder", "sparse", settings)
 steps = settings.train.autoencoder_steps
-seconds = fit(coder, steps, 1e-2, lambda: coder.loss(train[torch.randint(0, many, (8,))]))
+seconds = fit(
+    coder, steps, settings.optim.lr, lambda: coder.loss(train[torch.randint(0, many, (8,))])
+)
 
 
 @torch.no_grad()
@@ -131,7 +136,7 @@ print(f"tokens for each object: {codes.mask.sum(1).float().mean():.0f} on averag
 #
 # Why is a dense model fine here? Because the cube is tiny. Even at full size it has only 32 cells per side.
 #
-# One detail saves us work later. A flow model wants numbers around 0 with a spread of 1. So the encoder ends with a layer normalization, which gives every token exactly this. Then nothing has to be measured afterwards.
+# One trick saves us work later. A flow model wants numbers around 0 with a spread of 1. So the encoder ends with a layer normalization, which gives every token exactly this. Then nothing has to be measured afterwards.
 #
 # In training, we add a little noise to the tokens. The decoder learns to live with small errors, and the flow model will make some.
 
@@ -154,13 +159,16 @@ def cube_of(latent: Latent, side: int) -> torch.Tensor:
     cube[(owner, *latent.coords[latent.mask].long().T)] = True
     return cube
 
+# %% [markdown]
+# The model itself has only 2 × 2 × 2 steps down and up, with the refining layers of chapter 06 between them.
 
+# %% tags=["export=flow3d/models/sparse/structure_autoencoder.py"]
 class StructureAutoencoder(nn.Module):
     """Squeezes a cube of yes and no into a few tokens. Dense, because the cube is small."""
 
     noise = 0.2  # makes the decoder forgive small errors of the flow model
 
-    def __init__(self, side: int, small: int, channels: int, width: int = 64):
+    def __init__(self, side: int, small: int, channels: int, width: int = 32):
         super().__init__()
         halvings = int(math.log2(side / small)) if side > small else 0
         if halvings < 1 or small * 2**halvings != side:
@@ -201,7 +209,7 @@ from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cub
 
 
 def agree(a: torch.Tensor, b: torch.Tensor) -> float:
-    """Blocks in both cubes, divided by blocks in at least one of them. The average of all objects."""
+    """Blocks in both cubes, divided by blocks in at least one. The average of all objects."""
     both, any_of_them = (a & b).flatten(1).sum(1), (a | b).flatten(1).sum(1)
     return (both / any_of_them.clamp(min=1)).mean().item()
 
@@ -210,7 +218,9 @@ side, small = settings.structure.grid, settings.structure.latent_grid
 cubes, test_cubes = cube_of(codes, side), cube_of(test_codes, side)
 torch.manual_seed(0)
 rough = StructureAutoencoder(side, small, settings.autoencoder.latent_channels)
-seconds = fit(rough, steps, 5e-3, lambda: rough.loss(cubes[torch.randint(0, many, (32,))]))
+seconds = fit(
+    rough, steps, settings.optim.lr, lambda: rough.loss(cubes[torch.randint(0, many, (32,))])
+)
 with torch.no_grad():
     rough_score = agree(rough.decode(rough.encode(test_cubes)) > 0, test_cubes)
 print(f"structure autoencoder: {seconds:.0f} s, unseen structures agree by {rough_score:.1%}")
@@ -343,10 +353,12 @@ def yes_or_no(scores: torch.Tensor) -> torch.Tensor:
     return keep
 
 
-# %%
-from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
+# %% [markdown]
+# Now we train stage 1, and then let it work from photos of unseen furniture.
 
+# %%
 from flow3d.core.device import seeded
+from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 torch.manual_seed(0)
 stage1 = StructureFlow(settings)
@@ -408,11 +420,11 @@ show(
 
 # %% tags=["export=flow3d/models/sparse/detail_flow.py"]
 import torch
-from flow3d.models.sparse.structure_flow import PhotoGuided
 
 from flow3d.core.device import seeded
 from flow3d.core.stages import Latent
 from flow3d.models.sparse.shape_autoencoder import to_latent
+from flow3d.models.sparse.structure_flow import PhotoGuided
 from flow3d.models.sparse.tensor import Sparse
 
 
@@ -502,7 +514,11 @@ for name, (a, b) in blame.items():
     print(f"{name:30} {a:7.2f} {b:12.2f}")
 
 # %% [markdown]
-# BLAME_TEXT
+# Read the table from top to bottom. Each line replaces one more truth by a model, so each step down belongs to one part.
+#
+# In our recorded run, the largest step down belongs to stage 2. Stage 1 takes a smaller part. The pictures show the reason. A shelf and a box have nearly the same rough structure, so stage 2 has to see the difference in the photo. When it gets this wrong, a shelf turns into something else.
+#
+# So here we would first improve stage 2: more training, a larger network, or more shapes.
 #
 # ## Both stages as one generator
 #
@@ -512,13 +528,13 @@ for name, (a, b) in blame.items():
 
 # %% tags=["export=flow3d/models/sparse/two_stage.py"]
 import torch
-from flow3d.models.sparse.detail_flow import DetailFlow
-from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cube_of
-from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 from flow3d.core.device import seeded
 from flow3d.core.settings import SettingsError
 from flow3d.core.stages import Generator, Latent, register
+from flow3d.models.sparse.detail_flow import DetailFlow
+from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cube_of
+from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 BLOCK = 8  # cells along each side of the block behind one token, as in chapter 13
 
@@ -589,5 +605,128 @@ class TwoStage(Generator):
         return self.detail.sample(self.middle, seed, condition)
 
 
+# %% [markdown]
+# Do the trained stages of this lesson fit into the class? We put them in, and ask for four shapes from four photos.
+
 # %%
-print("PLACEHOLDER")
+from flow3d.core.stages import Latent
+from flow3d.models.sparse.two_stage import TwoStage
+
+both = TwoStage(settings).eval()
+both.rough, both.structure, both.detail = rough, stage1, stage2
+latent = both.sample(test_photos[:4], seed=5, count=4)
+print(f"rough structure: {tuple(both.middle.shape)}, {both.middle.sum() / 4:.0f} blocks on average")
+print(f"tokens: {tuple(latent.tokens.shape)}, filled up to the longest list")
+print("trained in this order:", ", ".join(name for name, *_ in both.parts()))
+
+# %% [markdown]
+# ## Before and after
+#
+# Milestone M3 from chapter 11 solves the same task in another way. It uses 64 vectors without places. Which one is better? A fair answer needs the same objects, the same photos and about the same training time. You can train both with these two commands:
+#
+# ```bash
+# uv run flow3d milestone m3
+# uv run flow3d train generator --config chapters/ch14_two_stage/configs/smoke.toml
+# ```
+#
+# This cell compares the two finished runs. The lesson does not run it, because the training takes some minutes for each.
+
+# %% tags=["long"]
+from flow3d.core.pipeline import open_run
+
+for folder in ("runs/m3-image-to-3d", "runs/ch14"):
+    run = open_run(f"../../{folder}")
+    result, seconds = run.sample(seed=0, count=48)
+    pairs = zip(result.values, test.values[:48], strict=True)
+    each = [shape_scores(a, b) for a, b in pairs]
+    fscore, angle = (sum(e[k] for e in each) / 48 for k in ("fscore", "normal_error_deg"))
+    print(
+        f"{folder}: {run.folder.seconds() / 60:.1f} min, F-score {fscore:.2f}, angle {angle:.0f}°"
+    )
+
+# %% [markdown]
+# COMPARE_TABLE
+#
+# ## The script
+#
+# `script.py` trains all models with the pipeline, one after another. You can also start with the structure models of another run, and train only stage 2. For this, write `structure.from_run=FOLDER` at the end of the command.
+
+# %% tags=["script"]
+import argparse
+from pathlib import Path
+
+from flow3d.core.pipeline import Pipeline
+from flow3d.core.runs import RunFolder
+from flow3d.core.settings import load
+
+
+def main(argv: list[str] | None = None) -> Path:
+    """Train the two-stage generator from a settings file. Returns the run folder."""
+    parser = argparse.ArgumentParser(description="Train a generator in two stages")
+    parser.add_argument("--config", type=Path, default=Path("configs/smoke.toml"))
+    parser.add_argument("--runs", type=Path, default=Path("output/runs"))
+    parser.add_argument("--resume", type=Path, help="continue this run folder")
+    parser.add_argument("changes", nargs="*", help="such as train.stage=structure_generator")
+    args = parser.parse_args(argv)
+    folder = RunFolder(args.resume) if args.resume else None
+    folder = folder or RunFolder.create(load(args.config, args.changes), args.runs)
+    Pipeline(folder, model_id="two-stage").run()
+    print(f"everything is in {folder.path}")
+    return folder.path
+
+# %% [markdown]
+# ## Pitfalls
+#
+# | Symptom | Likely cause | Fix |
+# |---|---|---|
+# | [Thin parts are missing](../../gallery/README.md#missing_thin_parts) | The structure has forgotten blocks | Look at the structure first. Train stage 1 longer, or say "yes" already at a lower score |
+# | [Lumps hang in empty space](../../gallery/README.md#detail_in_the_air) | The structure has blocks too many, and stage 2 fills them | Look at `rough.png`. The error is in stage 1, not in stage 2 |
+# | Stage 2 alone is good, both together are bad | It has only seen perfect structures in training | Train it with some wrong blocks, or improve stage 1 |
+# | Detail is right, but shifted by a block | Places in training and sampling are counted in different ways | Use one function for both, and test it with a round trip |
+# | One object of a batch gets worse when others are longer | The filling takes part in the loss or in the attention | Pass the mask everywhere |
+#
+# ## Going bigger
+#
+# | | This chapter | Baseline | Pro size |
+# |---|---|---|---|
+# | Blocks per side | 8 | 32 | 32 to 64 |
+# | Structure tokens | 64 | 512 | 512 to 4,096 |
+# | Detail tokens for each object | About 130 | About 3,000 | 3,000 to 10,000 |
+# | Weights, stage 1 and stage 2 | 1 million and 2 million | 60 million and 100 million | 300 million and more |
+# | Photo encoder | Our own small one | DINOv2, small | DINOv2 or DINOv3, large |
+#
+# The settings for the baseline are in [configs/full.toml](configs/full.toml). Nobody has run them yet. At this size, stage 1 trains in 6 hours and stage 2 in 8 hours, if our estimate is right.
+#
+# ## Recap
+#
+# - A sparse generator must invent places and tokens. Two stages split this work.
+# - Stage 1 makes a small cube of yes and no. Stage 2 fills only the blocks that are used.
+# - Check the structure autoencoder before you train a flow model on its tokens.
+# - Stage 2 cannot repair a forgotten block. So look at the result after each stage.
+# - Replace one stage by the truth to find out which one makes the errors.
+#
+# ## Quiz
+#
+# Answer first, then open the explanation.
+#
+# <!-- quiz -->
+#
+# ## Exercises
+#
+# The tasks are in [exercises.py](exercises.py), each with a hint. Worked answers are in [solutions.py](solutions.py).
+#
+# | Task | Level | What you do |
+# |---|---|---|
+# | ch14.e1 | warm-up | Count numbers for one stage and for two |
+# | ch14.e2 | warm-up | Find the guilty stage in a table |
+# | ch14.e3 | core | Damage a structure, and measure what stage 2 can save |
+# | ch14.e4 | core | Give thin parts a second chance |
+# | ch14.e5 | stretch | Remove floating blocks from a structure |
+#
+# ## Further reading
+#
+# - [Structured 3D Latents for Scalable and Versatile 3D Generation](https://arxiv.org/abs/2412.01506): the paper that made two stages popular.
+# - [XCube](https://arxiv.org/abs/2312.03806): the same idea with even more stages, one for each grid size.
+# - [Direct3D-S2](https://arxiv.org/abs/2505.17412): how to make attention cheap for many places.
+#
+# **Next:** chapter 15 gives these shapes color, roughness and metalness.

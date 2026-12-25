@@ -2,11 +2,11 @@
 """Library code from chapters/ch14_two_stage. Its page explains every line."""
 
 import torch
-from flow3d.models.sparse.structure_flow import PhotoGuided
 
 from flow3d.core.device import seeded
 from flow3d.core.stages import Latent
 from flow3d.models.sparse.shape_autoencoder import to_latent
+from flow3d.models.sparse.structure_flow import PhotoGuided
 from flow3d.models.sparse.tensor import Sparse
 
 

@@ -2,13 +2,13 @@
 """Library code from chapters/ch14_two_stage. Its page explains every line."""
 
 import torch
-from flow3d.models.sparse.detail_flow import DetailFlow
-from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cube_of
-from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 from flow3d.core.device import seeded
 from flow3d.core.settings import SettingsError
 from flow3d.core.stages import Generator, Latent, register
+from flow3d.models.sparse.detail_flow import DetailFlow
+from flow3d.models.sparse.structure_autoencoder import StructureAutoencoder, cube_of
+from flow3d.models.sparse.structure_flow import StructureFlow, yes_or_no
 
 BLOCK = 8  # cells along each side of the block behind one token, as in chapter 13
 

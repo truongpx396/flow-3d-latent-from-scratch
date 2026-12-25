@@ -149,12 +149,14 @@ class Part:
     faces: np.ndarray  # (M, 3)
     places: np.ndarray | None  # where each vertex lies in the picture (N, 2), from the top left
     paint: np.ndarray | tuple  # a picture (h, w, 3) of bytes, or one linear color
+    surface: np.ndarray | tuple = (1.0, 0.0)  # the same for roughness and metalness (h, w, 2)
 
 
-def read_parts(address: str, painted: bool = True) -> list[Part]:
+def read_parts(address: str, painted: bool = True, surfaces: bool = False) -> list[Part]:
     """Triangles and colors of a GLB file, in our axes (glTF already uses them) and our size.
 
-    Without `painted`, the pictures are not fetched. They are most of the download.
+    Without `painted`, the pictures are not fetched. They are most of the download. The pictures
+    of roughness and metalness come only with `surfaces`.
     """
     start = fetch(address, 0, 65535)
     length = struct.unpack("<I", start[12:16])[0]
@@ -182,11 +184,23 @@ def read_parts(address: str, painted: bool = True) -> list[Part]:
         look = material.get("pbrMetallicRoughness", {})
         if "baseColorTexture" not in look or not painted:
             return tuple(look.get("baseColorFactor", [0.6, 0.6, 0.6])[:3])
-        source = facts["textures"][look["baseColorTexture"]["index"]]["source"]
-        picture = Image.open(io.BytesIO(view(facts["images"][source]["bufferView"])))
-        picture = picture.convert("RGB")
-        picture.thumbnail((1024, 1024))
-        return np.asarray(picture)
+        return picture(look["baseColorTexture"]["index"])
+
+    def picture(texture: int) -> np.ndarray:
+        source = facts["textures"][texture]["source"]
+        image = Image.open(io.BytesIO(view(facts["images"][source]["bufferView"])))
+        image = image.convert("RGB")
+        image.thumbnail((1024, 1024))
+        return np.asarray(image)
+
+    def surface(number: int | None) -> np.ndarray | tuple:
+        material = facts["materials"][number] if number is not None else {}
+        look = material.get("pbrMetallicRoughness", {})
+        if "metallicRoughnessTexture" in look and surfaces:  # green and blue, says the standard
+            return picture(look["metallicRoughnessTexture"]["index"])[..., 1:]
+        if not look:
+            return 1.0, 0.0
+        return look.get("roughnessFactor", 1.0), look.get("metallicFactor", 1.0)
 
     parts = []
 
@@ -203,7 +217,8 @@ def read_parts(address: str, painted: bool = True) -> list[Part]:
             uv = p["attributes"].get("TEXCOORD_0")
             places = None if uv is None else numbers(uv).astype(np.float32)
             faces = f.reshape(-1, 3).astype(np.int64)
-            parts.append(Part(v, faces, places, paint(p.get("material"))))
+            number = p.get("material")
+            parts.append(Part(v, faces, places, paint(number), surface(number)))
         for child in node.get("children", []):
             walk(child, here)
 

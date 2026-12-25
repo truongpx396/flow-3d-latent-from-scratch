@@ -84,6 +84,15 @@ for n in (32, 64, 128):
     print(f"{n:14} {n**3:21,} {kept:21,.0f} {kept / n**3:7.1%}")
 ```
 
+Expected output:
+
+```text
+cells per side   numbers in the cube   numbers in the band   share
+            32                32,768                 9,600   29.3%
+            64               262,144                47,448   18.1%
+           128             2,097,152               211,712   10.1%
+```
+
 ## Back to a full grid
 
 To draw the shape, we want a full grid again. The bricks give us the distances near the surface. All other bricks are completely inside or completely outside, but which?
@@ -133,6 +142,13 @@ again = fill(band_of(grids))
 print("every cell is on the right side:", torch.equal(again < 0, grids < 0))
 near = grids.abs() < 1 / 64
 print(f"largest error near the surface: {(again - grids)[near].abs().max():.1e}")
+```
+
+Expected output:
+
+```text
+every cell is on the right side: True
+largest error near the surface: 0.0e+00
 ```
 
 The pipeline of our project passes shapes along as fields. So we wrap the band in a small class. It stays a short list until somebody asks for the full grid. With 256 cells per side this matters: a full grid needs 67 MB for each object, and a band only a few.
@@ -225,6 +241,13 @@ DECODE = torch.tensor([[2, -1, -1], [2, -1, 1], [2, 1, -1], [2, 1, 1]]) / 2
 for name, brick in (("flat", [-1.0, 1.0, 1.0, 3.0]), ("corner", [-1.0, 1.0, 1.0, 1.0])):
     token = ENCODE @ torch.tensor(brick)
     print(f"{name:6} {brick} -> {token.tolist()} -> {(DECODE @ token).tolist()}")
+```
+
+Expected output:
+
+```text
+flat   [-1.0, 1.0, 1.0, 3.0] -> [1.0, 2.0, 2.0] -> [-1.0, 1.0, 1.0, 3.0]
+corner [-1.0, 1.0, 1.0, 1.0] -> [0.5, 1.0, 1.0] -> [-0.5, 0.5, 0.5, 1.5]
 ```
 
 Our network does the same, with two improvements. It learns which patterns are common in furniture, corners included. And bricks may ask their neighbors, so a token does not have to explain everything alone.
@@ -450,6 +473,13 @@ print(f"{weights:,} weights, {len(losses)} steps in {used:.0f} s")
 print(f"loss: {sum(losses[:20]) / 20:.2f} -> {sum(losses[-20:]) / 20:.3f}")
 ```
 
+Expected output:
+
+```text
+1,126,696 weights, 300 steps in 207 s
+loss: 0.38 -> 0.069
+```
+
 How good is it with toys that it has never seen? We ask three questions. How well do the volumes overlap? How much of the surface is closer than 2% of the object's size to the true one (the F-score)? And does the decoder choose the right bricks?
 
 ```python
@@ -480,6 +510,16 @@ rows = [("unseen objects", shade(test.values[:7], 130, color=GREY)),
 show(make_sheet(rows), "rebuilt", "Seven unseen pieces of furniture, and the rebuilt versions")
 ```
 
+Expected output:
+
+```text
+tokens: 153 on average, 264 at most
+overlap 0.91, F-score 0.987, angle 14°
+children chosen rightly: 98.6%
+```
+
+![Seven unseen pieces of furniture, and the rebuilt versions](expected/images/rebuilt.png)
+
 ## Before and after
 
 The dense autoencoder of chapter 06 can also work with 64 cells per side. We give it the same time to learn, and compare.
@@ -502,6 +542,14 @@ results = {"dense": (steps, 512, dense_scores)}
 results["sparse"] = (len(losses), tokens.mean(), sparse_scores)
 for name, (count, many, s) in results.items():
     print(f"{name:6} {count:7} {many:8.0f} {s[0]:9.2f} {s[1]:9.3f} {s[2]:6.0f}°")
+```
+
+Expected output:
+
+```text
+model    steps   tokens   overlap   F-score   angle
+dense      520      512      0.89     0.993     16°
+sparse     300      153      0.91     0.987     14°
 ```
 
 In the same time, both models become about equally good. So on this small grid, the gain is not a better shape. The gain is a shorter code: the list says the same with less than a third of the tokens. And this gap grows. With 256 cells per side, the dense model would need 32,768 tokens for each object, and the list needs about 3,000.
@@ -588,6 +636,16 @@ for size in (16, 32, 64, 128):
     centers = cell_centers(size).reshape(-1, 3)
     far = torch.cat([torch.cdist(part, places).amin(1) for part in centers.split(20000)])
     print(f"{size:14} {(far < 0.01).sum():42,} {0.02 * size:20.2f}")
+```
+
+Expected output:
+
+```text
+cells per side   cells inside, if the sheet is 0.02 thick   thickness in cells
+            16                                         34                 0.32
+            32                                        246                 0.64
+            64                                      1,676                 1.28
+           128                                     13,948                 2.56
 ```
 
 There are two ways out, and neither is good:
@@ -719,6 +777,16 @@ for name, (mesh, distances) in objects.items():
     print(f"{name:12} {agree[name][0]:13.0%} {agree[name][1]:11.0%}   {size}")
 ```
 
+Expected output:
+
+```text
+share of the true surface that is found, and triangles
+object       distance grid   dual grid   triangles
+closed L               96%         97%     656   736
+flat board              0%        100%       0   450
+wavy sheet             45%        100%     672   802
+```
+
 Let us look at them.
 
 ```python
@@ -741,6 +809,8 @@ words = "Three objects: the true surface, and what two grids with 16 cells per s
 show(make_sheet(rows), "open", words)
 ```
 
+![Three objects: the true surface, and what two grids with 16 cells per side keep of it](expected/images/open.png)
+
 The closed shape works both ways. The board is gone from the distance grid, because its thin inside lies between two rows of cell centers. Of the wavy sheet, only crumbs are left. The dual grid finds all three.
 
 So why do we stay with distances? Because they are easier to learn. A distance changes smoothly from cell to cell, and a small error moves the surface only a little. A flag is a yes or a no. One wrong flag tears a hole into the surface. And a closed surface is what a 3D printer or a physics engine needs.
@@ -761,6 +831,8 @@ So why do we stay with distances? Because they are easier to learn. A distance c
 | Blocks of the inside turn into empty space | The outer layer of a brick has wrong signs | Train longer, and check `fill` alone on true bands |
 | The training loss is fine, but results are bad | Training uses the true children, and decoding uses the guess | Always test with `decode`, never with the training loss |
 | Thin legs disappear before training starts | They are thinner than a cell | Use more cells per side |
+| The surface [looks like stairs](../../gallery/README.md#stair_steps) | The bricks hold only inside or outside, or the distances were cut off too early | Keep at least one full cell of distances on both sides |
+| Blocks that [do not fit together](../../labs/lab4_detail_and_materials/README.md) | The place inside a block is measured from its corner, not its center | Test both directions with a round trip |
 | Fuzzy steps at the borders of bricks | The bricks cannot see each other | Keep convolutions on the fine level |
 
 ## Going bigger
@@ -881,7 +953,7 @@ The tasks are in [exercises.py](exercises.py), each with a hint. Worked answers 
 
 ## Further reading
 
-- [TRELLIS.2](https://arxiv.org/abs/2512.14692): an open model that stores open surfaces and materials in sparse cells.
+- [Native and Compact Structured Latents for 3D Generation](https://arxiv.org/abs/2512.14692): an open model that stores open surfaces and materials in sparse cells.
 - [Dual Contouring of Hermite Data](https://www.cs.rice.edu/~jwarren/papers/dualcontour.pdf): the classic paper behind the dual grid.
 - [SparseFlex](https://arxiv.org/abs/2503.21732): another way to open surfaces, with cells only where they are needed.
 

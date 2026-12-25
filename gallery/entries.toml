@@ -138,3 +138,47 @@ cause = "Many different backs fit the same photo. With very few steps, the model
 check = "Turn the shape around, and make it again with 25 steps and two different seeds. The backs should now have clear forms, and they should differ."
 fix = "Take about 25 steps. If the backs stay flat, look at the training data: scans from one side often have no back at all."
 chapters = ["ch11"]
+
+[[entry]]
+id = "missing_thin_parts"
+title = "Legs and other thin parts are missing"
+image = "images/missing_thin_parts.png"
+words = "Five pieces of furniture with cut or missing legs and poles above, and the complete ones below"
+script = "scripts/missing_thin_parts.py"
+cause = "The rough structure has forgotten some blocks. This hits thin parts first, because their blocks hold very little material. The detail stage never works outside of the structure, so it cannot repair this."
+check = "Look at the file `rough.png` beside your samples. The same places are already missing there."
+fix = "Say yes to a block already at a lower score, above all when its neighbor is sure. Exercise ch14.e4 shows how. In the long run, train the structure stage longer."
+chapters = ["ch14"]
+
+[[entry]]
+id = "stair_steps"
+title = "Round and tilted surfaces look like stairs"
+image = "images/stair_steps.png"
+words = "Five round or tilted shapes made of small steps above, and the same shapes with smooth surfaces below"
+script = "scripts/stair_steps.py"
+cause = "The cells store only inside or outside. So the surface can lie only between two cells, never within one. Distances that are rounded or cut off too early have the same effect."
+check = "Print `grid.unique().numel()`. A grid of yes and no has two or three different values. A distance grid has thousands."
+fix = "Store signed distances near the surface, at least one full cell on both sides. More cells alone only make the steps smaller."
+chapters = ["ch13"]
+
+[[entry]]
+id = "detail_in_the_air"
+title = "Lumps hang in empty space"
+image = "images/detail_in_the_air.png"
+words = "Five pieces of furniture with loose lumps around them above, and the same ones without lumps below"
+script = "scripts/detail_in_the_air.py"
+cause = "The rough structure has blocks where nothing should be. The detail stage gives every block a surface, because it has never seen an empty one."
+check = "Look at the file `rough.png` beside your samples. If the wrong blocks are there, the structure stage is the cause."
+fix = "Keep only the largest connected group of blocks, as in exercise ch14.e5. Then train the structure stage longer, or with more shapes."
+chapters = ["ch14"]
+
+[[entry]]
+id = "baked_light"
+title = "The colors are right in one light only"
+image = "images/baked_light.png"
+words = "Five evening photos, the same objects at noon with orange and dark sides, and the real objects at noon"
+script = "scripts/baked_light.py"
+cause = "The color was copied from a photo, or the model was trained with photos as colors. So light and shadow of this photo became a part of the material."
+check = "Look at the object in three different lights. Or draw only its base color: a clean one has no bright and dark sides."
+fix = "Train with materials instead of photos. If you paint with pictures, use a picture model that makes base colors without light."
+chapters = ["ch15"]
