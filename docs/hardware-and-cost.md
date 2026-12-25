@@ -32,10 +32,10 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 | 05 Transformer | 4.4 |
 | 06 Autoencoder | 2.3 |
 | 07 Latent generator | 2.4 |
-| 08 Efficiency | @08 |
-| 09 VecSet autoencoder | @09 |
-| 10 VecSet flow | @10 |
-| 11 Photo to 3D | @11 |
+| 08 Efficiency | 1.7 |
+| 09 VecSet autoencoder | 2.4 |
+| 10 VecSet flow | 4.8 |
+| 11 Photo to 3D | 5.5 |
 
 They use 1 to 3 GB of memory. The electricity costs less than one cent.
 

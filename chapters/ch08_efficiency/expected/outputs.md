@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 3.6 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-25 (Darwin arm64, CPU only, 1.7 minutes in total). Your numbers may differ a little.
 
 <!-- cell 006b2fe5da17 -->
 
@@ -30,13 +30,13 @@ No output.
 <!-- cell 6b27022d0795 -->
 
 ```text
-make grids         1.214 s    46%
-backward           0.648 s    24%
-forward            0.340 s    13%
-optimizer          0.259 s    10%
-encode             0.195 s     7%
+make grids         0.511 s    55%
+backward           0.209 s    22%
+encode             0.089 s    10%
+forward            0.085 s     9%
+optimizer          0.038 s     4%
 
-Before any training happens: 53% of the time
+Before any training happens: 64% of the time
 ```
 
 <!-- cell 8167f60f3908 -->
@@ -46,15 +46,15 @@ No output.
 <!-- cell 285bdf88af77 -->
 
 ```text
-first call 0.6 s, 2.1 MB on the disk
+first call 0.2 s, 2.1 MB on the disk
 saved codes equal live codes: True
 ```
 
 <!-- cell 6ef6664bb29c -->
 
 ```text
-whole table           0.188 s    293 MB kept
-built-in              0.152 s    193 MB kept
+whole table           0.123 s    293 MB kept
+built-in              0.112 s    193 MB kept
 ```
 
 <!-- cell 9995fc5c2ece -->
@@ -79,9 +79,9 @@ the loss differs by 0.00%
 <!-- cell c8729aea6cea -->
 
 ```text
-keep everything       0.161 s    193 MB kept
-checkpointing         0.219 s     13 MB kept
-memory divided by 15.1, time times 1.36
+keep everything       0.088 s    193 MB kept
+checkpointing         0.108 s     13 MB kept
+memory divided by 15.1, time times 1.22
 ```
 
 <!-- cell d66beca5b3f9 -->
@@ -103,8 +103,8 @@ No output.
 <!-- cell e30d79b624b0 -->
 
 ```text
-first step, with compiling: 9.1 s
-compiled              0.153 s    164 MB kept
+first step, with compiling: 9.0 s
+compiled              0.087 s    164 MB kept
 same answer: True
 ```
 
@@ -126,8 +126,8 @@ No output.
 <!-- cell f4d9947ecd55 -->
 
 ```text
-AdamW    42 s  loss: [1.22, 0.82, 0.6, 0.49, 0.43]
-Muon     53 s  loss: [1.32, 0.75, 0.49, 0.37, 0.33]
+AdamW    18 s  loss: [1.22, 0.82, 0.6, 0.49, 0.43]
+Muon     24 s  loss: [1.32, 0.75, 0.49, 0.37, 0.33]
 ```
 
 <!-- cell d8b9f533b4f7 -->
@@ -146,14 +146,14 @@ similar sizes    58 batches,   6% padding
 
 ```text
                     s per step  speed  MB kept same loss
-simple step              0.336   1.0x      191       yes
-saved codes              0.130   2.6x      191       yes
-built-in attention       0.322   1.0x      174       yes
-compiled blocks          0.334   1.0x      165       yes
-checkpointing            0.418   0.8x       13       yes  saves memory, costs time
-all for speed            0.109   3.1x      165       yes
+simple step              0.131   1.0x      191       yes
+saved codes              0.041   3.2x      191       yes
+built-in attention       0.116   1.1x      174       yes
+compiled blocks          0.118   1.1x      165       yes
+checkpointing            0.142   0.9x       13       yes  saves memory, costs time
+all for speed            0.032   4.0x      165       yes
 
-The whole step is 3.1 times faster.
+The whole step is 4.0 times faster.
 ```
 
 <!-- cell 59ed9222a033 -->

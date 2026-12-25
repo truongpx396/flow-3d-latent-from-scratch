@@ -374,7 +374,7 @@ print(f"the loss differs by {abs(difference):.2%}")
 #
 # **Gradient checkpointing** goes against our intuition. The forward pass throws the results inside each block away. It keeps only what goes into the block. When the backward pass reaches a block, the block runs once more, and its results appear again.
 #
-# So the memory falls a lot, and the step takes between a third and a half longer. Use it only when the memory is full. It is not a tool for speed.
+# So the memory falls a lot, and the step takes between a fifth and a half longer. Use it only when the memory is full. It is not a tool for speed.
 
 # %%
 import copy

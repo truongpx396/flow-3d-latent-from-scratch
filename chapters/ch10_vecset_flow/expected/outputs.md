@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 15.1 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-25 (Darwin arm64, CPU only, 4.8 minutes in total). Your numbers may differ a little.
 
 <!-- cell ca4388a51062 -->
 
@@ -40,7 +40,7 @@ No output.
 
 ```text
 flow model: 1,214,600 weights
-trained in 288 s
+trained in 60 s
 loss 1.90 -> 0.50
 ```
 
@@ -61,11 +61,11 @@ kinds that the new shapes resemble: {'bed': 7, 'chair': 12, 'lamp': 11, 'shelf':
 <!-- cell dca0968cbe08 -->
 
 ```text
-16 vectors: 61 ms for one step
-32 vectors: 93 ms for one step
-64 vectors: 130 ms for one step
-1000 steps: 130 s with 64 vectors, 86 s with a growing set
-time saved: 34%
+16 vectors: 17 ms for one step
+32 vectors: 24 ms for one step
+64 vectors: 40 ms for one step
+1000 steps: 40 s with 64 vectors, 25 s with a growing set
+time saved: 39%
 ```
 
 <!-- cell 01efd7b92e88 -->

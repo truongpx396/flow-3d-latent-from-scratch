@@ -302,7 +302,7 @@ Expected output:
 
 ```text
 flow model: 1,214,600 weights
-trained in 46 s
+trained in 60 s
 loss 1.90 -> 0.50
 ```
 
@@ -369,11 +369,11 @@ print(f"time saved: {saved:.0%}")
 Expected output:
 
 ```text
-16 vectors: 13 ms for one step
-32 vectors: 17 ms for one step
-64 vectors: 28 ms for one step
-1000 steps: 28 s with 64 vectors, 18 s with a growing set
-time saved: 35%
+16 vectors: 17 ms for one step
+32 vectors: 24 ms for one step
+64 vectors: 40 ms for one step
+1000 steps: 40 s with 64 vectors, 25 s with a growing set
+time saved: 39%
 ```
 
 Now the quality. We train a second flow model that uses 64 vectors from the start. Everything else is equal: the autoencoder, the number of steps and the seed.

@@ -26,4 +26,5 @@ def test_milestone_command(tmp_path, capsys):
     small += ["data.test_shapes=8", "train.overfit_first=false"]
     assert main(["milestone", "m1", "--runs", str(tmp_path), *small]) == 0
     assert (tmp_path / "m1-first-shapes" / "gallery").is_dir()
-    assert main(["milestone", "m3"]) == 2 and "chapter 11" in capsys.readouterr().err
+    assert main(["milestone", "m9"]) == 2
+    assert "m3" in capsys.readouterr().err, "the message lists the names that exist"
