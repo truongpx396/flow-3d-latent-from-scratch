@@ -201,6 +201,8 @@ print("four points in, distances out:", tuple(net(torch.zeros(4, 3)).shape))
 # ### Overfit one batch first
 #
 # Never start with a long run. First check that the model can learn one tiny batch by heart. If it cannot, there is a bug, and a long run would only waste your time. This check takes seconds, and it finds most mistakes.
+#
+# Learning by heart is called **overfitting**. Here we want it. In a real training it is a problem, because the model then knows its examples, but nothing else.
 
 # %%
 def chair_loss(model: nn.Module, points: torch.Tensor) -> torch.Tensor:

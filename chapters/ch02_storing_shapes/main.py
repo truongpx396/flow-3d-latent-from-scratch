@@ -187,7 +187,7 @@ print("signed distances:", [round(d, 2) for d in signed_distance(two, mesh).toli
 # Cut the cube into small cells, like a stack of dice. A cell of such a grid is a **voxel**. We can store one of two things in each cell.
 #
 # - **Full or empty.** This is simple, but the surface looks like toy bricks.
-# - **The signed distance to the surface.** The numbers change smoothly, and the surface is where they cross zero. This is a **signed distance field (SDF)**.
+# - **The signed distance to the surface.** The numbers change smoothly, and the surface is where they cross zero. This is a **signed distance field (SDF)**. Stored in a grid, we call it a **distance grid**.
 #
 # ### Why distances beat blocks
 #
@@ -620,11 +620,11 @@ def main(argv: list[str] | None = None) -> None:
 # | Symptom | Likely cause | Fix |
 # |---|---|---|
 # | The shape lies on its side | The file has +z up, and ours has +y | Read it with `read_mesh(path, up="z")` |
-# | The shape looks fine but is mirrored | One axis was flipped, or two were swapped | Send the "L" through your code and look at the arms |
-# | The mesh is black or see-through | The faces point inward | Check that `signed_volume` is positive |
+# | The shape looks fine but [is mirrored](../../gallery/README.md#mirrored) | One axis was flipped, or two were swapped | Send the "L" through your code and look at the arms |
+# | The mesh is [black or see-through](../../gallery/README.md#inside_out) | The faces point inward | Check that `signed_volume` is positive |
 # | Everything counts as "outside" | The faces are turned, so the winding number is −1 | Turn them with `mesh.flipped()` |
 # | The surface has a hole at the edge of the cube | The shape touches the border | Add a border of outside cells, as `with_border` does |
-# | Thin parts disappear | They are thinner than one cell | Use a finer grid |
+# | Thin parts disappear, or [have holes](../../gallery/README.md#holes) | They are thinner than one cell | Use a finer grid |
 #
 # ## Going bigger
 #

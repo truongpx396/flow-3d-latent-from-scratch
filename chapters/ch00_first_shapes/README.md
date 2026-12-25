@@ -227,7 +227,9 @@ Expected output:
 
 ## Look at your shapes
 
-Your model has never seen these shapes. It made them from random numbers. We draw each one above the training shape that is most like it. This is the first question to ask about any generator: does it create, or does it copy?
+Your model has never seen these shapes. It made them from random numbers. The **seed** decides which random numbers those are: the same seed gives the same shapes again.
+
+We draw each one above the training shape that is most like it. This is the first question to ask about any generator: does it create, or does it copy?
 
 ```python
 from flow3d.core.metrics import nearest_training_shape
@@ -250,7 +252,7 @@ Expected output:
 overlap with the nearest one: 0.92 0.78 0.87 0.86 0.90 0.98 0.90 0.91
 ```
 
-An overlap of 1.00 would be a perfect copy. Most of yours should lie between 0.75 and 0.98: close to the family, but not the same.
+The **overlap** is the volume that two shapes share, divided by the volume of both together. An overlap of 1.00 would be a perfect copy. Most of yours should lie between 0.75 and 0.98: close to the family, but not the same.
 
 You may see bumps and dents, or a shape that is half box and half cylinder. That is fine for a model that trained for a few minutes. Making them clean is the goal of the next seven chapters.
 
@@ -357,7 +359,7 @@ Answer first, then open the explanation.
 - B is right. Negative means inside, here 0.2 away from the surface.
 - C is wrong. On the surface the value is 0.
 
-Read again: Meet the training shapes.
+Read again: [Meet the training shapes](#meet-the-training-shapes).
 
 </details>
 
@@ -375,7 +377,7 @@ Read again: Meet the training shapes.
 - C is wrong. Zeros are always the same, so every result would be the same too.
 - D is wrong. Photos come in chapter 11.
 
-Read again: How noise becomes a shape.
+Read again: [How noise becomes a shape](#how-noise-becomes-a-shape).
 
 </details>
 
@@ -391,7 +393,7 @@ Read again: How noise becomes a shape.
 - B is right. An overlap of 1.00 means that both shapes fill exactly the same cells.
 - C is wrong. Short training gives rough shapes with a low overlap.
 
-Read again: Look at your shapes.
+Read again: [Look at your shapes](#look-at-your-shapes).
 
 </details>
 
@@ -407,7 +409,7 @@ Read again: Look at your shapes.
 - B is wrong. This is true for a flat picture.
 - C is right. The grid grows in three directions: 2 x 2 x 2 = 8.
 
-Read again: Going bigger.
+Read again: [Going bigger](#going-bigger).
 
 </details>
 
@@ -425,7 +427,7 @@ Read again: Going bigger.
 - C is right. It finds the surface and writes a mesh file.
 - D is wrong. It scores the result.
 
-Read again: The five parts.
+Read again: [The five parts](#the-five-parts).
 
 </details>
 

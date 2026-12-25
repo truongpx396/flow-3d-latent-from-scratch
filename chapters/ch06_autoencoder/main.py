@@ -257,7 +257,7 @@ model = train_autoencoder()
 # | Score | Meaning | Good here |
 # |---|---|---|
 # | Overlap | Shared volume divided by joined volume | Above 0.88 |
-# | F-score | Share of surface points with a partner closer than 0.02 | Above 0.85 |
+# | **F-score** | Share of surface points with a partner closer than 0.02 | Above 0.85 |
 # | Normal error | Angle between the two surfaces | Below 15 degrees |
 
 # %%
@@ -412,9 +412,9 @@ def main(argv: list[str] | None = None) -> float:
 #
 # | Symptom | Likely cause | Fix |
 # |---|---|---|
-# | All rebuilt shapes look like the same blob | The KL weight is too large, so the codes carry nothing | Lower it by a factor of 10 |
+# | All rebuilt shapes look like [the same blob](../../gallery/README.md#blob) | The KL weight is too large, so the codes carry nothing | Lower it by a factor of 10 |
 # | Training shapes are perfect, test shapes are bad | Too few training shapes | Use more shapes, or a smaller model |
-# | Thin parts vanish | The cubes are too coarse, or thin parts are rare in the loss | Use a finer grid, and more samples near the surface |
+# | Thin parts vanish, or [have holes](../../gallery/README.md#holes) | The cubes are too coarse, or thin parts are rare in the loss | Use a finer grid, and more samples near the surface |
 # | Good rebuilding, but the generator fails | The codes were not scaled, or KL is zero | Print the spread of every channel |
 # | Memory runs out at 64 cells per side | A dense grid grows 8 times for each doubling | Use points (chapter 09) or sparse cells (chapter 13) |
 #

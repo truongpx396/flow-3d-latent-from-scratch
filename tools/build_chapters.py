@@ -85,6 +85,11 @@ def notebook(cells: list[dict]) -> str:
     return nbformat.writes(book) + "\n"
 
 
+def anchor(heading: str) -> str:
+    """The link to a heading: small letters, no punctuation, and a dash for each space."""
+    return re.sub(r"[^\w\- ]", "", heading.lower()).strip().replace(" ", "-")
+
+
 def quiz_markdown(chapter: Path) -> str:
     """The quiz as text, with every answer folded away."""
     path = chapter / "quiz.toml"
@@ -100,7 +105,7 @@ def quiz_markdown(chapter: Path) -> str:
         parts.append(
             f"**Question {i}.** {q['ask']}\n\n{choices}\n\n"
             f"<details><summary>Show the answer</summary>\n\n{reasons}\n\n"
-            f"Read again: {q['section']}.\n\n</details>"
+            f"Read again: [{q['section']}](#{anchor(q['section'])}).\n\n</details>"
         )
     return "\n\n".join(parts)
 
@@ -293,10 +298,14 @@ def website_page(text: str, rel: str) -> str:
         if re.match(r"(https?:|#|mailto:)", link):
             return match.group(0)
         other = re.match(
-            r"\.\./(?:\.\./(?:chapters|appendix)/)?((?:ch\d\d|\w)_\w+)/(?:README\.md)?(#.*)?$", link
+            r"(?:\.\./)*(?:(?:chapters|appendix|labs)/)?((?:ch\d\d|lab\d|[A-Z])_\w+|gallery)/"
+            r"(?:README\.md)?(#.*)?$",
+            link,
         )
         if other:
             new = f"{other.group(1)}.md{other.group(2) or ''}"
+        elif link == "../../labs/README.md":
+            new = "labs.md"
         elif link.startswith("../../docs/"):
             new = "../" + link[len("../../docs/") :]
         elif link.startswith("../../"):
@@ -312,7 +321,7 @@ def website_page(text: str, rel: str) -> str:
 
 
 def write_site(root: Path) -> int:
-    """Write docs/chapters/ with pages and pictures. It is made for the website, never saved."""
+    """Write docs/chapters/ with all pages and pictures. It is for the website, never saved."""
     target = root / "docs" / "chapters"
     chapters = find_chapters(root)
     target.mkdir(parents=True, exist_ok=True)
@@ -328,7 +337,16 @@ def write_site(root: Path) -> int:
         for folder in ("images", "expected/images"):
             for path in (chapter / folder).glob("*.*"):
                 shutil.copy(path, media / path.name)
-    return len(chapters)
+    others = [p for p in (root / "gallery", root / "labs", *sorted(root.glob("labs/lab*_*/")))
+              if (p / "README.md").exists()]  # fmt: skip
+    for folder in others:
+        text = (folder / "README.md").read_text(encoding="utf-8")
+        rel = folder.relative_to(root).as_posix()
+        (target / f"{folder.name}.md").write_text(website_page(text, rel), encoding="utf-8")
+        for path in (folder / "images").glob("*.*"):
+            (target / folder.name).mkdir(exist_ok=True)
+            shutil.copy(path, target / folder.name / path.name)
+    return len(chapters) + len(others)
 
 
 def render_all(root: Path, ids: list[str] | None = None) -> dict[Path, str]:

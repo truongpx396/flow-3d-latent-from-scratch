@@ -38,6 +38,8 @@
 # 5. **Scale back:** say the two channels have the means (1, 0) and the spreads (0.5, 2). Then 2.9 · 0.5 + 1 = 2.45 and 1.1 · 2 + 0 = 2.2.
 #
 # The decoder receives (2.45, 2.2). If we forget step 5, it receives (2.9, 1.1), which means a different shape.
+#
+# How much this hurts depends on the model. Our small decoder hardly notices a missing scale, because our codes already have a spread near 1. Codes of large models can be many times larger. There, a wrong scale ruins every shape.
 
 # %%
 import torch
@@ -310,11 +312,11 @@ def main(argv: list[str] | None = None) -> dict:
 #
 # | Symptom | Likely cause | Fix |
 # |---|---|---|
-# | All new shapes are blobs, but rebuilt shapes are fine | The latents were not scaled back before decoding | Use `latent.raw()`, and save the scale with the model |
+# | All new shapes are ragged, but rebuilt shapes are fine | The latents were scaled back in a wrong way | Compare the spread of each channel before and after, as in [lab 2](../../labs/lab2_generative_core/README.md) |
 # | New shapes are broken, and the loss looks good | The autoencoder was trained again after the flow model | Train the flow model again, because its latents have changed |
-# | Every new shape looks the same | Too little training, or the noise has a fixed seed | Change the seed, then train longer |
-# | New shapes are nearly equal to training shapes | Too few training shapes | Add shapes, or stop earlier |
-# | Good shapes with floating crumbs | Small errors in the latent | Train longer, or keep only the largest piece |
+# | Every new shape [looks the same](../../gallery/README.md#all_alike) | Too little training, or the noise has a fixed seed | Change the seed, then train longer |
+# | New shapes are [nearly equal to training shapes](../../gallery/README.md#copied) | Too few training shapes | Add shapes, or stop earlier |
+# | Good shapes with [floating crumbs](../../gallery/README.md#floating_pieces) | Small errors in the latent | Train longer, or keep only the largest piece |
 #
 # ## Going bigger
 #

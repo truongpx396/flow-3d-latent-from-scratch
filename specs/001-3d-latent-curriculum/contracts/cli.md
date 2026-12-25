@@ -49,4 +49,6 @@ Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume 
 | `python tools/new_chapter.py NN slug` | Creates a chapter from the template |
 | `python tools/build_chapters.py [--check]` | Generates all views; `--check` only compares |
 | `python tools/check_chapters.py` | Runs every check in one command: parts, style, ownership, licenses, targets, links and age |
-| `python tools/build_gallery.py` | Regenerates the failure pictures |
+| `python tools/build_gallery.py [--pictures] [id ...]` | Writes the gallery page; `--pictures` also regenerates the failure pictures |
+| `python labs/common.py [--pictures]` | Writes the lab pages; `--pictures` also makes their first pictures |
+| `python tools/check_patterns.py --write` | Corrects the line numbers in `docs/patterns.md` |

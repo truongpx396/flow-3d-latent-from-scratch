@@ -686,10 +686,10 @@ You wrote the loss and the sampler once. They work for dots in a plane and for s
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Samples look like noise, but the loss looks fine | Time runs the wrong way: the sampler goes from 1 to 0, or the target is `noise - data` | Repeat the paper example with your code |
+| Samples [look like noise](../../gallery/README.md#pure_noise), but the loss looks fine | The arrows point the wrong way: the target is `noise - data`, or the step has the wrong sign | Repeat the paper example with your code |
 | The loss stops falling early and you think training failed | The best guess is an average, so the loss never reaches 0 | Look at samples, and compare losses only between similar runs |
 | Samples are too smooth, or miss details | Too few sampling steps | Double the steps. If nothing changes, the network is the problem |
-| Results are too similar, or colors and shapes look extreme | Guidance is too strong | Lower the strength until variety returns |
+| Results are [too similar](../../gallery/README.md#all_alike), or colors and shapes look extreme | Guidance is too strong | Lower the strength until variety returns |
 | Guidance makes everything worse | Labels were never hidden in training | Train with `drop_labels` |
 
 ## Going bigger
@@ -727,7 +727,7 @@ Answer first, then open the explanation.
 - C is wrong. The sign is swapped. This arrow leads from data to noise.
 - D is wrong. This is the place at t = 0.3, not the arrow.
 
-Read again: A straight path from noise to data.
+Read again: [A straight path from noise to data](#a-straight-path-from-noise-to-data).
 
 </details>
 
@@ -743,7 +743,7 @@ Read again: A straight path from noise to data.
 - B is right. Only samples show whether the model works.
 - C is wrong. No learning rate can remove the part that comes from crossing paths.
 
-Read again: What the network learns.
+Read again: [What the network learns](#what-the-network-learns).
 
 </details>
 
@@ -759,7 +759,7 @@ Read again: What the network learns.
 - B is right. Each Heun step costs two looks, so this uses 40, and its error is much smaller.
 - C is wrong. This would cost 80 looks.
 
-Read again: Walking from noise to data.
+Read again: [Walking from noise to data](#walking-from-noise-to-data).
 
 </details>
 
@@ -775,7 +775,7 @@ Read again: Walking from noise to data.
 - B is right. Guidance compares the arrow with the label to the arrow without it.
 - C is wrong. Hiding is random and does not depend on the kind of furniture.
 
-Read again: Guidance: following the label more strongly.
+Read again: [Guidance: following the label more strongly](#guidance-following-the-label-more-strongly).
 
 </details>
 
@@ -791,7 +791,7 @@ Read again: Guidance: following the label more strongly.
 - B is wrong. The same network gives a good chair at strength 1.
 - C is wrong. More steps do not bring the lost variety back.
 
-Read again: Guidance: following the label more strongly.
+Read again: [Guidance: following the label more strongly](#guidance-following-the-label-more-strongly).
 
 </details>
 

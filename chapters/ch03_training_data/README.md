@@ -1070,7 +1070,7 @@ Answer first, then open the explanation.
 - B is right. Each object keeps the license that its creator gave it.
 - C is wrong. The license of each object counts in any case.
 
-Read again: Where shapes come from, and may you use them?.
+Read again: [Where shapes come from, and may you use them?](#where-shapes-come-from-and-may-you-use-them).
 
 </details>
 
@@ -1086,7 +1086,7 @@ Read again: Where shapes come from, and may you use them?.
 - B is wrong. At a hole, an edge belongs to only one triangle.
 - C is wrong. Copies share all three edges.
 
-Read again: Turned faces.
+Read again: [Turned faces](#turned-faces).
 
 </details>
 
@@ -1102,7 +1102,7 @@ Read again: Turned faces.
 - B is wrong. The new surface has no holes. That is why we use it.
 - C is right. Marching cubes cannot make a corner inside a cell. So we rebuild only when we must.
 
-Read again: When parts overlap: build the surface again.
+Read again: [When parts overlap: build the surface again](#when-parts-overlap-build-the-surface-again).
 
 </details>
 
@@ -1118,7 +1118,7 @@ Read again: When parts overlap: build the surface again.
 - B is right. They are different enough to keep, but too similar to separate.
 - C is wrong. Only copies above 0.9 are removed, and one of them stays.
 
-Read again: Copies and the split.
+Read again: [Copies and the split](#copies-and-the-split).
 
 </details>
 
@@ -1134,7 +1134,7 @@ Read again: Copies and the split.
 - B is right. Far from the surface, all shapes look nearly the same.
 - C is wrong. Every point has a distance. We also keep some far points.
 
-Read again: Sample what the network will see.
+Read again: [Sample what the network will see](#sample-what-the-network-will-see).
 
 </details>
 

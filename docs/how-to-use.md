@@ -47,6 +47,7 @@ Run notebooks and programs from inside the chapter's folder.
 4. Change one number and run it again. Broken results teach you the most.
 5. Do the quiz without looking back.
 6. Do the exercises. They are where the learning happens.
+7. After chapters 01, 03 and 07, repair a broken model in a [debugging lab](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/labs/README.md).
 
 A chapter takes two to four hours. Two short evenings are better than one long night.
 
@@ -60,13 +61,16 @@ uv run python chapters/ch01_training_loop/exercises.py
 
 Stuck for ten minutes? Read the hint below the task. Look at `solutions.py` last. Solving it with a hint counts.
 
+The [ten good habits](patterns.md) show how to work on models without losing days.
+
 ## When something goes wrong
 
 1. Read the last line of the message first. Our own messages say what is wrong and what to do.
 2. Run `uv run flow3d doctor`. It finds most setup problems.
-3. Read "Pitfalls" in the chapter. It lists the usual mistakes and how to notice them.
-4. Look the word up in the [glossary](glossary.md).
-5. Check your result against "Expected output" on the chapter's page. Small differences are normal.
+3. Does your shape look wrong? Find a picture like yours in the [failure gallery](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/gallery/README.md).
+4. Read "Pitfalls" in the chapter, and then the page [Troubleshooting](troubleshooting.md).
+5. Look an unknown word up in the [glossary](glossary.md).
+6. Check your result against "Expected output" on the chapter's page. Small differences are normal.
 
 ## Ask for help
 

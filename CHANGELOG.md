@@ -6,6 +6,12 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Debugging labs** (2026-12-25): added three broken models with guiding questions, hints and an automatic check. Learners can practice finding a fault before they meet one in their own work.
+- **Failure gallery** (2026-12-25): added eight pictures of common failures, each with a cause, a check and a fix. The chapters link to them from "Pitfalls". Learners can compare their screen with a picture.
+- **Help pages** (2026-12-25): added [troubleshooting](docs/troubleshooting.md) and [ten good habits](docs/patterns.md), and five missing words in the glossary. Learners can solve most problems alone.
+- **Quizzes** (2026-12-25): the answer now links to the section to read again, and every quiz and exercise is checked automatically.
+- **ch04, ch07** (2026-12-25): corrected two pitfalls. Measurements showed other symptoms than the text had promised.
+- **Out of memory** (2026-12-25): the message no longer recommends two settings that have no effect before chapter 08.
 - **Free cloud computers** (2026-12-25): added a guide and one notebook for Google Colab and Kaggle. Learners without a good laptop can run lessons, tests and training for free.
 - **Resuming** (2026-12-25): added `--continue` and `--stop-after`. A shutdown signal now saves the exact step, and a damaged checkpoint or log no longer blocks a run. Cloud sessions can end at any moment, and hours of training must survive that.
 - **Chapters 00 to 07** (2026-12-25): added as drafts, with tests, quizzes, exercises and worked solutions. Together they lead from a first shape to a complete small 3D latent generator. No outside reader has tested them yet.

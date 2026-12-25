@@ -291,7 +291,7 @@ Now comes the honest test: 256 shapes that the model has never seen. We compare 
 | Score | Meaning | Good here |
 |---|---|---|
 | Overlap | Shared volume divided by joined volume | Above 0.88 |
-| F-score | Share of surface points with a partner closer than 0.02 | Above 0.85 |
+| **F-score** | Share of surface points with a partner closer than 0.02 | Above 0.85 |
 | Normal error | Angle between the two surfaces | Below 15 degrees |
 
 ```python
@@ -486,9 +486,9 @@ def main(argv: list[str] | None = None) -> float:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| All rebuilt shapes look like the same blob | The KL weight is too large, so the codes carry nothing | Lower it by a factor of 10 |
+| All rebuilt shapes look like [the same blob](../../gallery/README.md#blob) | The KL weight is too large, so the codes carry nothing | Lower it by a factor of 10 |
 | Training shapes are perfect, test shapes are bad | Too few training shapes | Use more shapes, or a smaller model |
-| Thin parts vanish | The cubes are too coarse, or thin parts are rare in the loss | Use a finer grid, and more samples near the surface |
+| Thin parts vanish, or [have holes](../../gallery/README.md#holes) | The cubes are too coarse, or thin parts are rare in the loss | Use a finer grid, and more samples near the surface |
 | Good rebuilding, but the generator fails | The codes were not scaled, or KL is zero | Print the spread of every channel |
 | Memory runs out at 64 cells per side | A dense grid grows 8 times for each doubling | Use points (chapter 09) or sparse cells (chapter 13) |
 
@@ -525,7 +525,7 @@ Answer first, then open the explanation.
 - B is right. It is like the row (3, 0, 0, −3) on paper: without the pattern, everything is lost.
 - C is wrong. The scale is the same for every shape and does not help here.
 
-Read again: Work it out on paper.
+Read again: [Work it out on paper](#work-it-out-on-paper).
 
 </details>
 
@@ -541,7 +541,7 @@ Read again: Work it out on paper.
 - B is wrong. It does the opposite: with more KL, details get lost.
 - C is wrong. The number of weights does not change.
 
-Read again: A tidy latent space.
+Read again: [A tidy latent space](#a-tidy-latent-space).
 
 </details>
 
@@ -557,7 +557,7 @@ Read again: A tidy latent space.
 - B is wrong. The best results hide the problems.
 - C is right. The worst cases show you what to improve next.
 
-Read again: Original and rebuilt, side by side.
+Read again: [Original and rebuilt, side by side](#original-and-rebuilt-side-by-side).
 
 </details>
 
@@ -573,7 +573,7 @@ Read again: Original and rebuilt, side by side.
 - B is right. The code has more room for details, but there is more to generate.
 - C is wrong. This is what fewer channels do.
 
-Read again: Good rebuilding or easy generation?.
+Read again: [Good rebuilding or easy generation?](#good-rebuilding-or-easy-generation).
 
 </details>
 
@@ -589,7 +589,7 @@ Read again: Good rebuilding or easy generation?.
 - B is wrong. The decoder already works with encoded shapes, so it is trained.
 - C is wrong. Then encoded shapes would look bad too.
 
-Read again: The scale of the latent.
+Read again: [The scale of the latent](#the-scale-of-the-latent).
 
 </details>
 

@@ -30,9 +30,9 @@ COMING |= {"plan": 23, "demo": 20, "submit": 23}
 MEMORY_FIXES = """Try these in order, and stop at the first one that works:
   1. Close other programs that use the same memory.
   2. Halve the batch:          train.batch_size=16
-  3. Use half precision:       speed.precision=bf16
-  4. Recompute, do not store:  speed.grad_checkpointing=true
-  5. Use a coarser grid:       data.grid=16"""
+  3. Use a smaller network:    generator.width=96
+  4. Use a coarser grid:       data.grid=16 (the dense autoencoder needs latent_tokens=8 then)
+Half precision and recomputing save memory too. They arrive with chapter 08."""
 
 
 class WrongCommand(Exception):
