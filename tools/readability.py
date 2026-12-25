@@ -261,7 +261,7 @@ def _same_term(phrase: str, term: str) -> bool:
 def check_terms(path: str, text: str, chapter: str, glossary: dict[str, str]) -> list[Problem]:
     """Bold words are new terms, so each is in the glossary, and each term is bold once."""
     plain = re.sub(r"```.*?```", "", text, flags=re.S)
-    plain = re.sub(r"<!-- quiz -->|^#.*$|^\|.*$", "", plain, flags=re.M)
+    plain = re.sub(r"<!-- quiz -->|^#.*$", "", plain, flags=re.M)
     bold = [re.sub(r"\s+", " ", b).lower() for b in re.findall(r"\*\*([^*]+)\*\*", plain)]
     bold = [b for b in bold if not re.search(r"[.:!?,]$", b)]  # labels such as "**Try it.**"
     out = [

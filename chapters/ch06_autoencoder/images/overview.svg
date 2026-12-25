@@ -1,0 +1,31 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 860 190' width='860' height='190' role='img' aria-label='The encoder squeezes a shape, and the decoder rebuilds it'>
+<title>The encoder squeezes a shape, and the decoder rebuilds it</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='860' height='190' rx='10' fill='#ffffff'/>
+<rect x='15' y='30' width='140' height='64' rx='8' fill='#dbeafe' stroke='#1d4ed8' stroke-width='1.8' stroke-dasharray=''/>
+<text x='85.0' y='43' font-size='10' fill='#1d4ed8' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>shape</text>
+<text x='85.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Shape</text>
+<text x='85.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>32,768 numbers</text>
+<rect x='190' y='30' width='120' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='250.0' y='43' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='250.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Encoder</text>
+<text x='250.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>squeeze</text>
+<rect x='345' y='30' width='130' height='64' rx='8' fill='#ffedd5' stroke='#c2410c' stroke-width='1.8' stroke-dasharray='6 3'/>
+<text x='410.0' y='43' font-size='10' fill='#c2410c' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>latent</text>
+<text x='410.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Latent</text>
+<text x='410.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>64 x 8 = 512</text>
+<rect x='510' y='30' width='120' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='570.0' y='43' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='570.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Decoder</text>
+<text x='570.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>rebuild</text>
+<rect x='665' y='30' width='150' height='64' rx='8' fill='#dbeafe' stroke='#1d4ed8' stroke-width='1.8' stroke-dasharray=''/>
+<text x='740.0' y='43' font-size='10' fill='#1d4ed8' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>shape</text>
+<text x='740.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Rebuilt shape</text>
+<text x='740.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>32,768 numbers</text>
+<line x1='155.0' y1='62.0' x2='187.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='310.0' y1='62.0' x2='342.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='475.0' y1='62.0' x2='507.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='630.0' y1='62.0' x2='662.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<path d='M 740 97 C 730 165, 100 165, 85 101' fill='none' stroke='#b91c1c' stroke-width='1.8' stroke-dasharray='10 3' marker-end='url(#tip)'/>
+<text x='412' y='172' font-size='13' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>loss: both must look the same</text>
+</svg>

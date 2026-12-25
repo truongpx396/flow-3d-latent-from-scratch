@@ -73,10 +73,12 @@ exclude = [
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+isort.known-local-folder = ["exercises"]
 
 [tool.ruff.lint.per-file-ignores]
 # A lesson is a notebook in plain Python: imports appear in the cell that first needs them.
 # Line width in lessons is checked by tools/readability.py.
-"chapters/**/*.py" = ["E402", "E501", "B023"]
-"appendix/**/*.py" = ["E402", "E501", "B023"]
-"templates/**/*.py" = ["E402", "E501"]
+# F811: a lesson first builds a function, then imports it from the library in its script cells.
+"chapters/**/*.py" = ["E402", "E501", "B023", "B905", "F811"]
+"appendix/**/*.py" = ["E402", "E501", "B023", "B905", "F811"]
+"templates/**/*.py" = ["E402", "E501", "B905", "F811"]

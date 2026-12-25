@@ -1,0 +1,62 @@
+[[question]]
+ask = "The winding number of a point is −1. What does that tell you?"
+choices = [
+    "The point is outside the mesh",
+    "The point is inside a mesh whose faces are turned inward",
+    "The mesh has a hole",
+]
+answer = 1
+why = [
+    "Outside points have the winding number 0.",
+    "The surface wraps around the point once, but its faces look the wrong way.",
+    "A hole gives a value between 0 and 1, such as 0.97.",
+]
+section = "Inside or outside?"
+
+[[question]]
+ask = "Two neighbor cells hold the distances −0.1 and 0.3. The cells are 1 apart. Where is the surface?"
+choices = ["0.25 from the first cell", "0.5 from the first cell", "0.75 from the first cell"]
+answer = 0
+why = [
+    "0.1 / (0.1 + 0.3) = 0.25. The surface is closer to the cell with the smaller distance.",
+    "This would be right for full and empty cells, where nothing more is known.",
+    "This is the distance from the second cell.",
+]
+section = "Voxels and distance grids"
+
+[[question]]
+ask = "You double the cells per side of a distance grid. How much more memory does it need?"
+choices = ["2 times", "4 times", "8 times"]
+answer = 2
+why = [
+    "The grid grows along three directions, not one.",
+    "That is how the surface grows. But a dense grid stores all cells.",
+    "2 × 2 × 2 = 8. This is why chapter 13 keeps only the cells near the surface.",
+]
+section = "Which form loses how much?"
+
+[[question]]
+ask = "Why is an \"L\" with three different arms a better test shape than a ball?"
+choices = [
+    "It has fewer triangles",
+    "It looks different after every turn or flip",
+    "Its distances are easier to compute",
+]
+answer = 1
+why = [
+    "Speed is not the point here.",
+    "A mirrored ball looks the same as before, so the mistake stays hidden.",
+    "The formula for a ball is in fact the easiest of all.",
+]
+section = "One test shape for everything"
+
+[[question]]
+ask = "You want to 3D print a generated shape. Which form is the worst choice?"
+choices = ["A distance grid", "A closed mesh", "Splats"]
+answer = 2
+why = [
+    "Marching cubes turns it into a mesh that can be printed.",
+    "This is what a printer program wants.",
+    "Soft blobs have no surface, so there is nothing to print.",
+]
+section = "Splats: soft blobs"

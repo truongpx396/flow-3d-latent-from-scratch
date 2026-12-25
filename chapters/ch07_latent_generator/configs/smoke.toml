@@ -1,0 +1,38 @@
+# Milestone M2: your own 3D latent generator. Start it with: flow3d milestone m2
+
+[run]
+name = "m2-latent-generator"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"       # spheres, boxes, cylinders, rings and capsules
+grid = 32
+train_shapes = 4000
+test_shapes = 256
+
+[autoencoder]
+name = "dense"           # chapter 06
+latent_tokens = 64
+latent_channels = 8
+width = 32
+
+[generator]
+name = "dense_flow"      # this chapter
+width = 128
+layers = 4
+heads = 4
+predict = "velocity"     # the tokens are small now, so this works well
+
+[train]
+steps = 1200
+autoencoder_steps = 200
+batch_size = 64
+max_minutes = 25         # the run saves itself and stops here
+
+[optim]
+lr = 2e-3
+
+[sample]
+steps = 25
+count = 16

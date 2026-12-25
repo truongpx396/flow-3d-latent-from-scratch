@@ -108,6 +108,7 @@ Fields and rules are in [contracts/artifact-manifest.md](./contracts/artifact-ma
 | `query_points`, `query_distance` | Q × 3, Q | Negative inside |
 | `cells`, `cell_distance` | K × 3, K × 8 | Narrow band, one value per cell corner |
 | `cell_materials` | K × 5 | Optional: color, roughness, metalness |
+| `grid` | n × n × n | Distances at all cell centers; n is written in the report |
 | `views` | V images with masks and cameras | Core packs have at least 8 |
 | `quality` | flags | Watertight, thin parts, repairs made |
 

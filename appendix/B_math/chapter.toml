@@ -1,0 +1,28 @@
+id = "appB"
+title = "Math Refresher"
+part = "appendix"
+story = [1]
+goals = [
+    "Calculate lengths, directions and areas with small vectors",
+    "Explain why the best single guess is the average",
+    "Follow a slope downhill by hand, one step at a time",
+]
+needs_chapters = []
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 25
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "optional"
+single_gpu = "optional"
+scale_up = "optional"
+practitioner = "optional"
+
+[smoke]
+minutes = 1
+memory_gb = 1
+disk_gb = 0.1

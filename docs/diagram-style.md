@@ -2,7 +2,7 @@
 
 All diagrams in the lessons use the same boxes. Learn them once, and every later picture is faster to read.
 
-![Six boxes, one of each kind, with their colors and borders](images/diagram-key.svg)
+![Seven boxes, one of each kind, with their colors and borders](images/diagram-key.svg)
 
 | Kind | Word in the box | Color | Border | Use it for |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ All diagrams in the lessons use the same boxes. Learn them once, and every later
 | Noise | noise | grey | dotted | random numbers |
 | Loss | compare | red | long dashes | a place where two things are compared |
 | File | file | purple | solid | something saved to disk |
+| Step | step | pale grey | solid | work that is done, without learned weights |
 
 ## Rules
 

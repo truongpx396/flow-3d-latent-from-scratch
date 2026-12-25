@@ -1,0 +1,70 @@
+[[question]]
+ask = "Why is the autoencoder trained before the flow model, and then kept fixed?"
+choices = [
+    "The flow model needs a target that does not move",
+    "Both together would not fit into memory",
+    "The autoencoder needs the flow model's samples",
+]
+answer = 0
+why = [
+    "If the encoder kept changing, the latents would change while the flow model learns them.",
+    "Here both would fit easily.",
+    "It is the other way round: the flow model needs the autoencoder's latents.",
+]
+section = "The recipe"
+
+[[question]]
+ask = "New shapes overlap 0.88 with their nearest training shapes. Unseen test shapes overlap 0.89. What do you conclude?"
+choices = [
+    "The model copies its training shapes",
+    "The model does not copy: real unseen shapes are just as close",
+    "The model is broken",
+]
+answer = 1
+why = [
+    "Then its overlap would be clearly higher than that of the test shapes.",
+    "The test shapes are the yardstick.",
+    "An overlap this high shows that the shapes look real.",
+]
+section = "Creating or copying?"
+
+[[question]]
+ask = "What limits the quality of every latent generator?"
+choices = ["The number of sampling steps", "The seed", "The decoder"]
+answer = 2
+why = [
+    "More steps help only up to a point.",
+    "The seed only chooses which shape you get.",
+    "What the decoder cannot rebuild, no latent can bring back.",
+]
+section = "Before and after"
+
+[[question]]
+ask = "What happens to the training shapes after they were squeezed?"
+choices = [
+    "The flow model still needs them in every step",
+    "They are no longer needed for the flow training",
+    "They are mixed with noise",
+]
+answer = 1
+why = [
+    "It works only on latents. This makes its steps fast.",
+    "The latents are computed once and kept.",
+    "The latents are mixed with noise, not the shapes.",
+]
+section = "The recipe"
+
+[[question]]
+ask = "You want to use a better generator in this project. What do you change?"
+choices = [
+    "The name in the settings file, after registering the new class",
+    "The code of the pipeline",
+    "The autoencoder and the decoder",
+]
+answer = 0
+why = [
+    "All generators have the same two methods, so the pipeline can use any of them.",
+    "The pipeline only knows names. It stays as it is.",
+    "The other parts do not notice the change.",
+]
+section = "The generator"

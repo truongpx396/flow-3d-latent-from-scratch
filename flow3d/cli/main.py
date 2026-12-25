@@ -7,6 +7,7 @@ Exit codes: 0 worked, 1 failed while running, 2 wrong command or settings, 3 a c
 import argparse
 import importlib
 import sys
+import urllib.error
 
 from flow3d import __version__
 
@@ -16,11 +17,14 @@ COMMANDS = {
     "train": ("flow3d.cli.train", "train one stage from a settings file"),
     "sample": ("flow3d.cli.sample", "make new shapes with a finished run"),
     "view": ("flow3d.cli.view", "turn a 3D file into a page you can open and rotate"),
+    "data": ("flow3d.cli.data", "clean 3D files, and say what was repaired or rejected"),
+    "fetch": ("flow3d.cli.fetch", "download a checkpoint or data pack"),
+    "milestone": ("flow3d.cli.milestone", "train a milestone model and make its gallery"),
     "speedrun": ("flow3d.cli.speedrun", "run the whole project with one command"),
 }
 
 # Promised by the command contract, and built in a later chapter.
-COMING = {"fetch": 3, "data": 3, "milestone": 7, "export": 16, "eval": 18, "bench": 8}
+COMING = {"export": 16, "eval": 18, "bench": 8}
 COMING |= {"plan": 23, "demo": 20, "submit": 23}
 
 MEMORY_FIXES = """Try these in order, and stop at the first one that works:
@@ -75,9 +79,14 @@ def guarded(run, args: argparse.Namespace) -> int:
         return _say(problem, 2)
     except KeyboardInterrupt:
         return _say("stopped. Continue later with --resume and the run folder shown above.", 1)
+    except OSError as problem:
+        if not isinstance(problem, urllib.error.URLError):
+            raise
+        return _say(f"the download failed: {problem}. Try again: it continues where it stopped.", 1)
     except MemoryError as problem:
         return _say(f"out of memory. {problem}\n{MEMORY_FIXES}", 4)
     except RuntimeError as problem:
+        from flow3d.cli.fetch import WrongHash
         from flow3d.core.estimate import Declined, NotEnoughDisk
         from flow3d.core.fit import CannotLearn, TimeIsUp
 
@@ -85,7 +94,7 @@ def guarded(run, args: argparse.Namespace) -> int:
             return _say(problem, 2)
         if isinstance(problem, NotEnoughDisk):
             return _say(problem, 4)
-        if isinstance(problem, CannotLearn):
+        if isinstance(problem, CannotLearn | WrongHash):
             return _say(problem, 3)
         if isinstance(problem, TimeIsUp):
             return _say(problem, 1)

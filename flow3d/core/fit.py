@@ -123,7 +123,7 @@ def fit(
         ratio = check_it_can_learn(model, loss, o.lr)
         say(f"  {stage}: one-batch check passed (loss fell to {ratio:.0%})")
 
-    watch, last_save, recent = Stopwatch(run, stage), time.monotonic(), []
+    watch, last_save, recent = Stopwatch(run, stage), time.perf_counter(), []
 
     def save(step: int) -> None:
         run.save(stage, step, _pack(model, average, optimizer), card)
@@ -157,9 +157,9 @@ def fit(
                     f"step {step + 1} of {steps}. It is saved. Resume with a higher "
                     "train.max_minutes, or use fewer steps."
                 )
-            if time.monotonic() - last_save > settings.train.save_every_minutes * 60:
+            if time.perf_counter() - last_save > settings.train.save_every_minutes * 60:
                 save(step + 1)
-                last_save = time.monotonic()
+                last_save = time.perf_counter()
     except KeyboardInterrupt:
         save(step)
         raise

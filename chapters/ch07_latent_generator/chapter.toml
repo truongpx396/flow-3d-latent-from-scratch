@@ -1,0 +1,29 @@
+id = "ch07"
+title = "Your First 3D Latent Generator"
+part = "II"
+story = [1]
+goals = [
+    "Join an autoencoder, a flow model and a mesh decoder",
+    "Explain why generating in latent space is easier",
+    "Find out whether a model creates new shapes or copies old ones",
+    "Swap a part of the project by changing one name in the settings",
+]
+needs_chapters = ["ch04", "ch05", "ch06"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "generator"
+reading_minutes = 40
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 4
+memory_gb = 3
+disk_gb = 0.2

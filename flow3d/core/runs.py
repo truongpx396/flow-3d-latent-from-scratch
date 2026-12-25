@@ -190,14 +190,14 @@ class Stopwatch:
     """Counts the time of one session of a stage."""
 
     def __init__(self, run: RunFolder, stage: str):
-        self.run, self.stage, self.start = run, stage, time.monotonic()
+        self.run, self.stage, self.start = run, stage, time.perf_counter()
 
     def minutes(self) -> float:
         """Total minutes of this stage, earlier sessions included."""
-        return (self.run.seconds(self.stage) + time.monotonic() - self.start) / 60
+        return (self.run.seconds(self.stage) + time.perf_counter() - self.start) / 60
 
     def bank(self) -> None:
         """Store the time so far."""
-        now = time.monotonic()
+        now = time.perf_counter()
         self.run.add_seconds(self.stage, now - self.start)
         self.start = now

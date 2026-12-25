@@ -1,0 +1,29 @@
+id = "ch01"
+title = "Tensors and the Training Loop"
+part = "0"
+story = [1]
+goals = [
+    "Read and predict the shape of a tensor",
+    "Compute one learning step by hand, and check it with PyTorch",
+    "Write a training loop that can be stopped and continued",
+    "Recognize a wrong learning rate from its loss picture",
+]
+needs_chapters = ["appA"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 40
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[smoke]
+minutes = 1
+memory_gb = 1
+disk_gb = 0.1

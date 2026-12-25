@@ -1,0 +1,189 @@
+# The chapter map. It names every planned chapter, so the contents page can show what is coming.
+# The facts of a written chapter are in its own chapter.toml.
+
+[release]
+name = "R1"
+preview = false   # true while a release is published but not yet tested by 10 learners
+
+[[part]]
+id = "0"
+title = "First win"
+gain = "Your first shapes, and how training works"
+
+[[chapter]]
+id = "ch00"
+part = "0"
+title = "Setup and your first 3D shapes"
+able = "Train a tiny generator and rotate its shapes on screen"
+milestone = "M1"
+
+[[chapter]]
+id = "ch01"
+part = "0"
+title = "Tensors and the training loop"
+able = "Build and debug a small network by hand"
+
+[[part]]
+id = "I"
+title = "Speaking 3D"
+gain = "Every common way to store a 3D shape, and clean data"
+
+[[chapter]]
+id = "ch02"
+part = "I"
+title = "Ways to store a shape"
+able = "Convert between mesh, points, voxels, distance field and splats"
+
+[[chapter]]
+id = "ch03"
+part = "I"
+title = "From messy models to training data"
+able = "Clean, sample, render and check 3D data"
+
+[[part]]
+id = "II"
+title = "The generative core"
+gain = "A tiny 3D latent generator that you built yourself"
+
+[[chapter]]
+id = "ch04"
+part = "II"
+title = "Flow matching from scratch"
+able = "Turn noise into data, and explain why it works"
+
+[[chapter]]
+id = "ch05"
+part = "II"
+title = "Attention and the diffusion transformer"
+able = "Build a guided generator from transformer blocks"
+
+[[chapter]]
+id = "ch06"
+part = "II"
+title = "Autoencoders: squeezing 3D shapes"
+able = "Compress shapes and measure what is lost"
+
+[[chapter]]
+id = "ch07"
+part = "II"
+title = "Your first 3D latent generator"
+able = "Join the autoencoder, flow model and mesh output"
+milestone = "M2"
+
+[[part]]
+id = "III"
+title = "Photo to 3D"
+gain = "Photo to 3D on one graphics card"
+
+[[chapter]]
+id = "ch08"
+part = "III"
+title = "Efficient training on one GPU"
+able = "Train at least 3 times faster and prove it"
+
+[[chapter]]
+id = "ch09"
+part = "III"
+title = "VecSet autoencoder"
+able = "Describe any shape with a small set of vectors"
+
+[[chapter]]
+id = "ch10"
+part = "III"
+title = "VecSet flow transformer"
+able = "Generate real objects from noise"
+
+[[chapter]]
+id = "ch11"
+part = "III"
+title = "Guiding 3D with an image"
+able = "Turn a photo into a shape"
+milestone = "M3"
+
+[[part]]
+id = "IV"
+title = "Detail and materials"
+gain = "Fine detail, colors and materials"
+
+[[chapter]]
+id = "ch12"
+part = "IV"
+title = "Sparse voxels and sparse operations"
+able = "Work only where the surface is"
+
+[[chapter]]
+id = "ch13"
+part = "IV"
+title = "Sparse-voxel autoencoder"
+able = "Store fine detail in few tokens"
+
+[[chapter]]
+id = "ch14"
+part = "IV"
+title = "Structure first, detail second"
+able = "Build a two-stage generator"
+
+[[chapter]]
+id = "ch15"
+part = "IV"
+title = "Materials in 3D"
+able = "Generate color, roughness and metalness"
+
+[[part]]
+id = "V"
+title = "Usable assets"
+gain = "Files that other programs can use"
+
+[[chapter]]
+id = "ch16"
+part = "V"
+title = "From latent to clean mesh"
+able = "Extract, clean, simplify, unwrap and export"
+
+[[chapter]]
+id = "ch17"
+part = "V"
+title = "From latent to Gaussian splats"
+able = "Decode, view and export splats"
+
+[[part]]
+id = "VI"
+title = "Going pro"
+gain = "Judging, scaling, fine-tuning and sharing a model"
+
+[[chapter]]
+id = "ch18"
+part = "VI"
+title = "Evaluation done right"
+able = "Judge a model with numbers and pictures"
+
+[[chapter]]
+id = "ch19"
+part = "VI"
+title = "Fewer steps, faster models"
+able = "Distil a many-step model into a fast one"
+
+[[chapter]]
+id = "ch20"
+part = "VI"
+title = "Scaling up: budgets, data and many GPUs"
+able = "Plan and run larger training"
+
+[[chapter]]
+id = "ch21"
+part = "VI"
+title = "Fine-tuning a large open 3D model"
+able = "Adapt a strong model to their own objects"
+
+[[chapter]]
+id = "ch22"
+part = "VI"
+title = "Serving a photo-to-3D demo"
+able = "Make it small, fast and shareable"
+
+[[chapter]]
+id = "ch23"
+part = "VI"
+title = "Capstone: the 3D speedrun"
+able = "Rebuild the full model with one command"
+milestone = "M4"

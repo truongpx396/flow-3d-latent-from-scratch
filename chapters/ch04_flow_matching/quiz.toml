@@ -1,0 +1,67 @@
+[[question]]
+ask = "A noise point is at (2, 2) and its data point is at (4, 8). What is the velocity target at t = 0.3?"
+choices = ["(0.6, 1.8)", "(2, 6)", "(-2, -6)", "(2.6, 3.8)"]
+answer = 1
+why = [
+    "This is the way covered after 0.3 of the trip, not the arrow.",
+    "The arrow is data minus noise, and it is the same at every time.",
+    "The sign is swapped. This arrow leads from data to noise.",
+    "This is the place at t = 0.3, not the arrow.",
+]
+section = "A straight path from noise to data"
+
+[[question]]
+ask = "Your training loss stopped falling at 1.1, far above zero. What should you do first?"
+choices = [
+    "Stop, because the training failed",
+    "Make samples and look at them",
+    "Raise the learning rate until the loss reaches zero",
+]
+answer = 1
+why = [
+    "The loss cannot reach zero, because many paths cross. A flat loss is normal.",
+    "Only samples show whether the model works.",
+    "No learning rate can remove the part that comes from crossing paths.",
+]
+section = "What the network learns"
+
+[[question]]
+ask = "You may look at the network only 40 times per sample. Which plan follows bends in the path best?"
+choices = ["40 Euler steps", "20 Heun steps", "40 Heun steps"]
+answer = 1
+why = [
+    "This is allowed, but each step uses only the arrow at its start.",
+    "Each Heun step costs two looks, so this uses 40, and its error is much smaller.",
+    "This would cost 80 looks.",
+]
+section = "Walking from noise to data"
+
+[[question]]
+ask = "Why do we hide the label for some training examples?"
+choices = [
+    "To make training faster",
+    "So that the network also knows the arrow without a label, which guidance needs",
+    "To balance chairs, tables and lamps",
+]
+answer = 1
+why = [
+    "Hiding labels does not change the amount of work.",
+    "Guidance compares the arrow with the label to the arrow without it.",
+    "Hiding is random and does not depend on the kind of furniture.",
+]
+section = "Guidance: following the label more strongly"
+
+[[question]]
+ask = "With strength 8, 100% of the dots are inside the chair. Why is the result still bad?"
+choices = [
+    "The dots cover only small parts of the chair",
+    "The network was trained too long",
+    "The sampler used too few steps",
+]
+answer = 0
+why = [
+    "Accuracy went up, but variety went down. One number can hide this.",
+    "The same network gives a good chair at strength 1.",
+    "More steps do not bring the lost variety back.",
+]
+section = "Guidance: following the label more strongly"

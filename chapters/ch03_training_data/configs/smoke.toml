@@ -1,0 +1,12 @@
+# Clean the sample shapes and make a data pack. No GPU needed.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "ch03"
+size = "smoke"
+seed = 0
+
+[data]
+source = "mesh_folder"
+folder = "../../data/samples"
+grid = 32

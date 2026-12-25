@@ -1,0 +1,28 @@
+# Train the first real 3D autoencoder. No GPU needed.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "ch06"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"
+grid = 32
+train_shapes = 4000
+test_shapes = 256
+
+[autoencoder]
+name = "dense"
+latent_tokens = 64
+latent_channels = 8
+width = 32
+
+[train]
+stage = "autoencoder"
+autoencoder_steps = 300
+batch_size = 32
+max_minutes = 15
+
+[optim]
+lr = 2e-3

@@ -1,0 +1,17 @@
+# Teach a small network the shape of a chair. No GPU needed.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "ch01"
+size = "smoke"
+seed = 0
+
+[generator]
+width = 120
+
+[train]
+steps = 1500
+batch_size = 4096
+
+[optim]
+lr = 3e-3

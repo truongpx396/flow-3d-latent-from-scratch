@@ -1,15 +1,15 @@
 """Make every view of a chapter from its one source file, main.py.
 
 Adapted from Omni-from-Scratch (https://github.com/truongpx396/Omni-from-scratch), Apache-2.0.
-Changes: script.py instead of summary.py, the last-verified date and the quiz on each page, and
-quiz.toml as an input.
+Changes: script.py instead of summary.py, and pages that also show the last-verified date, the
+facts from chapter.toml, the quiz, and the recorded outputs.
 
 For each chapters/*/main.py and appendix/*/main.py (Jupytext percent format) this writes:
 
 | Output | What |
 |---|---|
 | main.ipynb | the notebook, without outputs |
-| README.md | the page, also copied to docs/chapters/ for the website |
+| README.md | the page, with outputs recorded by tools/run_chapter.py |
 | script.py | cells tagged `script`, then a call to main() |
 | flow3d/<path>.py | cells tagged `export=flow3d/<path>.py`, in order |
 
@@ -17,13 +17,16 @@ Usage:
     python tools/build_chapters.py              # write everything
     python tools/build_chapters.py ch03         # only chapter 03
     python tools/build_chapters.py --check      # exit code 3 if a generated file is out of date
+    python tools/build_chapters.py --site       # also write docs/chapters/ for the website
 
 Never edit generated files. Edit main.py and run this tool.
 """
 
 import argparse
 import difflib
+import hashlib
 import re
+import shutil
 import sys
 import tomllib
 from pathlib import Path
@@ -35,7 +38,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE_NOTE = "<!-- GENERATED from main.py: edit main.py, not this file -->\n"
 EXPORT = "export="
 KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
-QUIZ_MARK = "<!-- quiz -->"
+QUIZ_MARK, FACTS_MARK = "<!-- quiz -->", "<!-- facts -->"
+REPOSITORY = "https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main"
+TRACK_NAMES = {
+    "laptop": "Laptop",
+    "single_gpu": "Single-GPU",
+    "scale_up": "Scale-up",
+    "practitioner": "Practitioner",
+}
 
 
 def find_chapters(root: Path, ids: list[str] | None = None) -> list[Path]:
@@ -105,23 +115,112 @@ def verified_line(chapter: Path) -> str:
     return line
 
 
-def add_quiz(cells: list[dict], chapter: Path) -> list[dict]:
-    """Put the quiz where the lesson says `<!-- quiz -->`."""
-    text = quiz_markdown(chapter)
-    return [
-        {**c, "source": c["source"].replace(QUIZ_MARK, text)} if c["kind"] == "markdown" else c
-        for c in cells
+def minutes(count: float) -> str:
+    """1 minute, 2 minutes."""
+    return f"{count:g} minute" if count == 1 else f"{count:g} minutes"
+
+
+def facts_table(chapter: Path) -> str:
+    """What the learner needs to know before starting, from chapter.toml."""
+    path = chapter / "chapter.toml"
+    if not path.exists():
+        return ""
+    f = tomllib.loads(path.read_text(encoding="utf-8"))
+    run = f["smoke"]
+    before = ", ".join(
+        f"chapter {c[2:]}" if c.startswith("ch") else f"appendix {c[3:]}"
+        for c in f["needs_chapters"]
+    )
+    tracks = ", ".join(f"{TRACK_NAMES[k]} ({v})" for k, v in f["tracks"].items())
+    cost = "nothing, it runs on your own computer"
+    rows = [
+        ("Read first", before or "nothing"),
+        ("Reading time", f"about {f['reading_minutes']} minutes"),
+        ("Computing time", f"about {minutes(run['minutes'])} on a laptop without a GPU"),
+        ("Memory and disk", f"{run['memory_gb']:g} GB and {run['disk_gb']:g} GB"),
+        ("Cost", cost),
+        ("Tracks", tracks),
     ]
+    goals = "\n".join(f"- {g}" for g in f["goals"])
+    table = "\n".join(f"| {a} | {b} |" for a, b in rows)
+    return f"After this chapter you can:\n\n{goals}\n\n| | |\n|---|---|\n{table}"  # fmt: skip
 
 
-def page(cells: list[dict], verified: str = "") -> str:
-    """The lesson as one page: text as it is, code in blocks."""
-    parts = []
+def fill(cells: list[dict], chapter: Path) -> list[dict]:
+    """Put the facts and the quiz where the lesson asks for them."""
+    makers = {QUIZ_MARK: quiz_markdown, FACTS_MARK: facts_table}
+    out = []
+    for cell in cells:
+        text = cell["source"]
+        if cell["kind"] == "markdown":
+            for mark, make in makers.items():
+                if mark in text:
+                    text = text.replace(mark, make(chapter))
+        out.append({**cell, "source": text})
+    return out
+
+
+def cell_keys(cells: list[dict]) -> list[str]:
+    """One key per code cell. It changes when this cell or any code above it changes."""
+    digest, keys = hashlib.sha256(), []
+    for cell in cells:
+        if cell["kind"] == "code":
+            digest.update(cell["source"].strip().encode() + b"\0")
+            keys.append(digest.hexdigest()[:12])
+    return keys
+
+
+def read_outputs(chapter: Path) -> dict[str, str]:
+    """Recorded output of every code cell, by key."""
+    path = chapter / "expected" / "outputs.md"
+    if not path.exists():
+        return {}
+    parts = re.split(r"<!-- cell ([0-9a-f]{12}) -->\n", path.read_text(encoding="utf-8"))
+    found = {}
+    for key, body in zip(parts[1::2], parts[2::2], strict=True):
+        text = re.search(r"```text\n(.*?)\n```", body, re.S)
+        found[key] = text.group(1) if text else ""
+    return found
+
+
+def output_markdown(text: str) -> str:
+    """Recorded output as the reader sees it: text in a block, pictures as pictures."""
+    parts, plain = [], []
+
+    def flush() -> None:
+        if "\n".join(plain).strip():
+            parts.append("Expected output:\n\n```text\n" + "\n".join(plain) + "\n```")
+        plain.clear()
+
+    for line in text.splitlines():
+        found = re.match(r"\[(picture|3D shape)\] (\S+)\.(?:png|glb): (.*)", line)
+        if not found:
+            plain.append(line)
+            continue
+        flush()
+        kind, name, words = found.groups()
+        image = f"![{words}](expected/images/{name}.png)"
+        if kind == "3D shape":
+            image = f"[{image}](expected/images/{name}.glb)"
+        parts.append(image)
+    flush()
+    return "\n\n".join(parts)
+
+
+def page(cells: list[dict], verified: str = "", outputs: dict[str, str] | None = None) -> str:
+    """The lesson as one page: text as it is, code in blocks, each followed by its output."""
+    parts, keys = [], iter(cell_keys(cells))
     for cell in cells:
         if cell["kind"] == "markdown":
             parts.append(cell["source"])
-        elif cell["source"].strip():
+        else:
+            key = next(keys)
+            if not cell["source"].strip():
+                continue
             parts.append(f"```python\n{cell['source']}\n```")
+            shown = output_markdown((outputs or {}).get(key, ""))
+            if shown:
+                parts.append(shown)
         if len(parts) == 1 and verified:
             title, _, rest = parts[0].partition("\n")
             parts[0] = f"{title}\n\n{verified}\n{rest}"
@@ -163,44 +262,71 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     """Every generated file of one chapter: path -> content."""
     rel = chapter.relative_to(root).as_posix()
     cells = read_cells(chapter / "main.py")
-    shown = add_quiz(cells, chapter)
+    shown = fill(cells, chapter)
     out = {
         chapter / "main.ipynb": notebook(shown),
-        chapter / "README.md": page(shown, verified_line(chapter)),
+        chapter / "README.md": page(shown, verified_line(chapter), read_outputs(chapter)),
     }
     program = script(cells, rel)
     if program is not None:
         out[chapter / "script.py"] = program
     for path, text in exports(cells, rel).items():
         out[root / path] = text
-    out[root / "docs" / "chapters" / f"{chapter.name}.md"] = website_page(
-        out[chapter / "README.md"], rel
-    )
     return out
 
 
 def website_page(text: str, rel: str) -> str:
-    """The same page for docs/chapters/. Links need new paths, because the folder differs."""
+    """The page for docs/chapters/. Links change with the folder, and 3D shapes can be turned."""
+    name = rel.split("/")[-1]
+
+    def shape(match: re.Match) -> str:
+        words, picture, model = (match.group(i) for i in (1, 2, 3))
+        return (
+            f'<model-viewer src="{name}/{Path(model).name}" poster="{name}/{Path(picture).name}" '
+            f'alt="{words}" camera-controls auto-rotate shadow-intensity="0.6"></model-viewer>'
+        )
 
     def fix(match: re.Match) -> str:
         link = match.group(2)
         if re.match(r"(https?:|#|mailto:)", link):
             return match.group(0)
-        if link.startswith("../../docs/"):
-            return f"{match.group(1)}../{link[len('../../docs/') :]})"
-        if link.startswith("../../"):
-            return f"{match.group(1)}{REPOSITORY}/{link[6:]})"
-        other = re.match(r"\.\./((?:ch\d\d|app[A-Z])_\w+)/(?:README\.md)?(#.*)?$", link)
+        other = re.match(
+            r"\.\./(?:\.\./(?:chapters|appendix)/)?((?:ch\d\d|\w)_\w+)/(?:README\.md)?(#.*)?$", link
+        )
         if other:
-            return f"{match.group(1)}{other.group(1)}.md{other.group(2) or ''})"
-        if link.startswith("expected/"):
-            return f"{match.group(1)}../../{rel}/{link})"
-        return f"{match.group(1)}{REPOSITORY}/{rel}/{link})"
+            new = f"{other.group(1)}.md{other.group(2) or ''}"
+        elif link.startswith("../../docs/"):
+            new = "../" + link[len("../../docs/") :]
+        elif link.startswith("../../"):
+            new = f"{REPOSITORY}/{link[6:]}"
+        elif re.match(r"(expected/)?images/", link):
+            new = f"{name}/{Path(link).name}"
+        else:
+            new = f"{REPOSITORY}/{rel}/{link}"
+        return f"{match.group(1)}{new})"  # fmt: skip
 
+    text = re.sub(r"\[!\[([^\]]*)\]\((\S+?)\)\]\((\S+?\.glb)\)", shape, text)
     return re.sub(r"(\]\()([^)\s]+)\)", fix, text)
 
 
-REPOSITORY = "https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main"
+def write_site(root: Path) -> int:
+    """Write docs/chapters/ with pages and pictures. It is made for the website, never saved."""
+    target = root / "docs" / "chapters"
+    chapters = find_chapters(root)
+    target.mkdir(parents=True, exist_ok=True)
+    viewer = root / "flow3d/cli/assets/model-viewer-umd.min.js"
+    if viewer.exists():
+        shutil.copy(viewer, target / "model-viewer.js")
+    for chapter in chapters:
+        rel = chapter.relative_to(root).as_posix()
+        text = render(chapter, root)[chapter / "README.md"]
+        media = target / chapter.name
+        media.mkdir(parents=True, exist_ok=True)
+        (target / f"{chapter.name}.md").write_text(website_page(text, rel), encoding="utf-8")
+        for folder in ("images", "expected/images"):
+            for path in (chapter / folder).glob("*.*"):
+                shutil.copy(path, media / path.name)
+    return len(chapters)
 
 
 def render_all(root: Path, ids: list[str] | None = None) -> dict[Path, str]:
@@ -251,6 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("ids", nargs="*", help="chapters such as ch03 (default: all)")
     parser.add_argument("--check", action="store_true", help="write nothing, exit 3 if outdated")
+    parser.add_argument("--site", action="store_true", help="also write docs/chapters/")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -268,6 +395,8 @@ def main(argv: list[str] | None = None) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     print(f"build_chapters: wrote {len(outputs)} files")
+    if args.site:
+        print(f"build_chapters: wrote {write_site(root)} website pages")
     return 0
 
 

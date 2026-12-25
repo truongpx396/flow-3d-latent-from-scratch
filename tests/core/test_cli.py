@@ -102,8 +102,8 @@ def test_wrong_commands_exit_with_2(command, text, capsys):
 def test_wrong_setting_gets_a_suggestion(config, capsys):
     assert train(config, "train.batchsize=8") == 2
     assert "batch_size" in capsys.readouterr().err
-    assert train(config, "generator.name=dense_flow") == 2
-    assert "chapter 07" in capsys.readouterr().err
+    assert train(config, "generator.name=vecset_flow") == 2
+    assert "chapter 10" in capsys.readouterr().err
 
 
 def test_long_run_without_yes_leaves_no_folder(config, monkeypatch, capsys):

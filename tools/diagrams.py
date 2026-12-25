@@ -22,6 +22,7 @@ KINDS = {
     "noise": ("#e5e7eb", "#4b5563", "2 3", "noise"),
     "loss": ("#fee2e2", "#b91c1c", "10 3", "compare"),
     "file": ("#f3e8ff", "#7e22ce", "", "file"),
+    "step": ("#f8fafc", "#475569", "", "step"),
 }
 INK, PAPER = "#1f2937", "#ffffff"
 FONT = "font-family='system-ui, Helvetica, Arial, sans-serif'"
@@ -116,8 +117,9 @@ class Diagram:
 
 def color_key() -> Diagram:
     """The picture in docs/diagram-style.md: one box of every kind."""
-    d = Diagram(900, 110, "One box of every kind: shape, latent, network, noise, loss and file")
+    d = Diagram(1047, 110, "One box of every kind: shape, latent, network, noise, loss, file, step")
     words = ("A 3D shape", "A small code", "A network", "Random numbers", "A loss", "A saved file")
+    words += ("A step",)
     for i, (kind, text) in enumerate(zip(KINDS, words, strict=True)):
         d.box(kind, 15 + 147 * i, 23, text, kind, width=135)
     return d

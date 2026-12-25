@@ -1,0 +1,29 @@
+# The four ways through the course. Which chapters belong to a track is written in each chapter.toml.
+
+[[track]]
+id = "laptop"
+hardware = "A laptop with 16 GB of memory, no graphics card needed"
+audience = "Everyone who wants to understand how 3D generators work, at no cost"
+study_hours = 80            # estimate
+capstone_size = "smoke"
+
+[[track]]
+id = "single_gpu"
+hardware = "One NVIDIA graphics card with 24 GB, owned or rented"
+audience = "Engineers and researchers who want to train a useful model themselves"
+study_hours = 120           # estimate
+capstone_size = "baseline"
+
+[[track]]
+id = "scale_up"
+hardware = "One machine with up to 8 large NVIDIA graphics cards"
+audience = "Teams that want the best quality this course can reach"
+study_hours = 140           # estimate
+capstone_size = "pro"
+
+[[track]]
+id = "practitioner"
+hardware = "One NVIDIA graphics card with 24 GB, owned or rented"
+audience = "People who know deep learning and want photo-to-3D and fine-tuning quickly"
+study_hours = 50            # estimate
+capstone_size = "none"

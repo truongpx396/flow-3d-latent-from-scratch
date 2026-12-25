@@ -84,8 +84,8 @@ def _normals(grid: torch.Tensor, surface: torch.Tensor, n: int) -> torch.Tensor:
     return F.normalize(torch.stack(ways, dim=-1), dim=-1)
 
 
-def image_sheet(rows: list[tuple[str, np.ndarray]], path: Path | str) -> Path:
-    """Save labelled rows of pictures as one PNG."""
+def make_sheet(rows: list[tuple[str, np.ndarray]]) -> Image.Image:
+    """Labelled rows of pictures in one image."""
     size = rows[0][1].shape[1]
     width = max(len(pictures) for _, pictures in rows) * size
     label = 18
@@ -96,9 +96,14 @@ def image_sheet(rows: list[tuple[str, np.ndarray]], path: Path | str) -> Path:
         draw.text((6, top + 3), text, fill=(40, 40, 48))
         for c, picture in enumerate(pictures):
             sheet.paste(Image.fromarray(picture), (c * size, top + label))
+    return sheet
+
+
+def image_sheet(rows: list[tuple[str, np.ndarray]], path: Path | str) -> Path:
+    """Save labelled rows of pictures as one PNG."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(path)
+    make_sheet(rows).save(path)
     return path
 
 

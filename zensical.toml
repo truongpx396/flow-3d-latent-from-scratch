@@ -1,0 +1,78 @@
+# The website, built with Zensical. Try it on your computer:
+#
+#   uv run python tools/build_chapters.py --site
+#   uv run --only-group docs zensical serve
+#
+# The first command writes docs/chapters/ (pages, pictures and 3D shapes). That folder is not saved.
+# Adapted from Omni-from-Scratch, Apache-2.0.
+
+[project]
+site_name = "Flow-3D-Latent-from-Scratch"
+site_description = "Learn to build a small photo-to-3D model yourself, from zero to pro."
+site_url = "https://truongpx396.github.io/flow-3d-latent-from-scratch/"
+repo_url = "https://github.com/truongpx396/flow-3d-latent-from-scratch"
+docs_dir = "docs"
+extra_css = ["assets/site.css"]
+extra_javascript = [
+  "chapters/model-viewer.js",
+  "assets/math.js",
+  "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js",
+]
+nav = [
+  { "Home" = "index.md" },
+  { "Roadmap" = "roadmap.md" },
+  { "How to use this course" = "how-to-use.md" },
+  { "Chapters" = [
+    { "00 Setup and your first 3D shapes" = "chapters/ch00_first_shapes.md" },
+    { "01 Tensors and the training loop" = "chapters/ch01_training_loop.md" },
+    { "02 Ways to store a shape" = "chapters/ch02_storing_shapes.md" },
+    { "03 From messy models to training data" = "chapters/ch03_training_data.md" },
+    { "04 Flow matching from scratch" = "chapters/ch04_flow_matching.md" },
+    { "05 Attention and the diffusion transformer" = "chapters/ch05_transformer.md" },
+    { "06 Autoencoders" = "chapters/ch06_autoencoder.md" },
+    { "07 Your first 3D latent generator" = "chapters/ch07_latent_generator.md" },
+  ] },
+  { "Refreshers" = [
+    { "A Tensors" = "chapters/A_tensors.md" },
+    { "B Math" = "chapters/B_math.md" },
+  ] },
+  { "Look things up" = [
+    { "Glossary" = "glossary.md" },
+    { "Targets" = "targets.md" },
+    { "Resources" = "resources.md" },
+    { "Diagram style" = "diagram-style.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.superfences = {}

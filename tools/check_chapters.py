@@ -14,10 +14,13 @@ import argparse
 import importlib.util
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_chapters  # noqa: E402
+import build_contents  # noqa: E402
+import chapter_facts  # noqa: E402
 import readability  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +30,7 @@ SECTIONS = ("What you will build", "At a glance", "Before and after", "Pitfalls"
 SECTIONS += ("Recap", "Quiz", "Exercises", "Further reading")
 UNFILLED = "TODO(fill)"
 # Written for contributors or as lists of names, so the reading rules do not fit.
-NOT_LESSONS = {"docs/resources.md"}
+NOT_LESSONS = {"docs/resources.md", "docs/targets.md"}
 
 
 def chapter_folders(root: Path, ids: list[str]) -> list[Path]:
@@ -89,6 +92,18 @@ def check_pictures(chapter: Path) -> list[str]:
     return out
 
 
+def check_outputs(chapter: Path) -> list[str]:
+    """Every code cell has a recorded output that belongs to its current code."""
+    if not (chapter / "main.py").exists():
+        return []
+    keys = build_chapters.cell_keys(build_chapters.read_cells(chapter / "main.py"))
+    missing = set(keys) - set(build_chapters.read_outputs(chapter))
+    if not missing:
+        return []
+    command = f"python tools/run_chapter.py {chapter.name.split('_')[0]}"
+    return [f"{len(missing)} code cell(s) changed after the last recording. Run: {command}"]
+
+
 def check_views(root: Path) -> list[str]:
     """Generated files match their lesson."""
     outputs = build_chapters.render_all(root)
@@ -120,18 +135,21 @@ def other_checks(root: Path) -> dict[str, list[str]]:
 def problems(root: Path, ids: list[str] | None = None) -> list[str]:
     """Every problem in the project, or in some chapters."""
     found = []
+    owners = chapter_facts.check_ownership(chapter_folders(root, []), root)
     for chapter in chapter_folders(root, ids or []):
         name = chapter.relative_to(root).as_posix()
-        own = check_files(chapter)
+        own = check_files(chapter) + owners.get(chapter, [])
         if (chapter / "chapter.toml").exists():
+            facts = tomllib.loads((chapter / "chapter.toml").read_text(encoding="utf-8"))
+            own += [f"chapter.toml: {p}" for p in chapter_facts.check_facts(chapter, facts, root)]
             own += check_sections(chapter)
-        own += check_unfilled(chapter) + check_pictures(chapter)
+        own += check_unfilled(chapter) + check_pictures(chapter) + check_outputs(chapter)
         found += [f"{name}: {p}" for p in own]
         for path in readability.files_of(chapter):
             found += [str(p) for p in readability.check_file(path, root)]
     if ids:
         return found
-    found += check_views(root) + check_docs(root)
+    found += check_views(root) + check_docs(root) + build_contents.problems(root)
     for name, messages in other_checks(root).items():
         found += [f"{name}: {m}" for m in messages]
     return found

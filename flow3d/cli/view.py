@@ -1,7 +1,6 @@
 """flow3d view: turn a 3D file into one web page that works without the internet."""
 
 import argparse
-import base64
 import html
 import io
 import tempfile
@@ -29,11 +28,11 @@ PAGE = """<!doctype html>
 <main>
 <h1>{name}</h1>
 <p>{facts}</p>
-<model-viewer src="data:model/gltf-binary;base64,{model}" alt="3D view of {name}"
+<model-viewer src="{model}" alt="3D view of {name}"
   camera-controls auto-rotate shadow-intensity="0.6" camera-orbit="35deg 65deg auto">
 </model-viewer>
 <p>Drag to turn. Scroll or pinch to zoom. If the box above stays empty, use these pictures:</p>
-<img src="data:image/png;base64,{picture}" alt="{name} from four sides">
+<img src="{picture}" alt="{name} from four sides">
 </main>
 <script>{script}</script>
 </body>
@@ -48,10 +47,25 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--no-open", action="store_true", help="only write the page")
 
 
+def make_page(name: str, model: bytes, mesh) -> str:
+    """The page as text. `model` is the content of a .glb file."""
+    from flow3d.core.pictures import mesh_views
+    from flow3d.core.show import data_uri
+
+    picture = io.BytesIO()
+    mesh_views(mesh).save(picture, "PNG")
+    return PAGE.format(
+        name=html.escape(name),
+        facts=f"{len(mesh.vertices):,} corner points, {len(mesh.faces):,} triangles",
+        model=data_uri(model, "model/gltf-binary"),
+        picture=data_uri(picture.getvalue(), "image/png"),
+        script=VIEWER.read_text(encoding="utf-8"),
+    )
+
+
 def write_page(source: Path, target: Path | None = None) -> Path:
     """Write the page. Everything it needs is inside this one file."""
     from flow3d.core.conventions import read_mesh, write_mesh
-    from flow3d.core.pictures import mesh_views
 
     if not source.exists():
         raise SettingsError(f"no such file: {source}")
@@ -63,17 +77,8 @@ def write_page(source: Path, target: Path | None = None) -> Path:
     else:
         with tempfile.TemporaryDirectory() as folder:
             model = write_mesh(Path(folder) / "model.glb", mesh).read_bytes()
-    picture = io.BytesIO()
-    mesh_views(mesh).save(picture, "PNG")
-    page = PAGE.format(
-        name=html.escape(source.name),
-        facts=f"{len(mesh.vertices):,} corner points, {len(mesh.faces):,} triangles",
-        model=base64.b64encode(model).decode(),
-        picture=base64.b64encode(picture.getvalue()).decode(),
-        script=VIEWER.read_text(encoding="utf-8"),
-    )
     target = target or source.with_suffix(".html")
-    target.write_text(page, encoding="utf-8", newline="\n")
+    target.write_text(make_page(source.name, model, mesh), encoding="utf-8", newline="\n")
     return target
 
 

@@ -1,0 +1,10 @@
+# Turn a mesh into a distance grid and back. No training and no GPU needed.
+# Start it with: python script.py input.glb output.glb --config configs/smoke.toml
+
+[run]
+name = "ch02"
+size = "smoke"
+seed = 0
+
+[data]
+grid = 32

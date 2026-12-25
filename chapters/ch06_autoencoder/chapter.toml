@@ -1,0 +1,29 @@
+id = "ch06"
+title = "Your First 3D Autoencoder"
+part = "II"
+story = [1]
+goals = [
+    "Explain why generators work on compressed shapes",
+    "Build an encoder and a decoder for distance grids",
+    "Measure how well unseen shapes are rebuilt",
+    "Balance good rebuilding against easy generation",
+]
+needs_chapters = ["ch02", "ch05"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "autoencoder"
+reading_minutes = 45
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 3
+memory_gb = 3
+disk_gb = 0.2

@@ -1,0 +1,8 @@
+# Five questions. Every wrong answer gets a reason that helps.
+
+[[question]]
+ask = "TODO(fill)"
+choices = ["TODO(fill)", "TODO(fill)", "TODO(fill)"]
+answer = 0                        # counted from 0
+why = ["TODO(fill)", "TODO(fill)", "TODO(fill)"]
+section = "TODO(fill): the title of the section that explains it"

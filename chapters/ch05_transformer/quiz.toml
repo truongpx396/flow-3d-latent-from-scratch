@@ -1,0 +1,66 @@
+[[question]]
+ask = "What does a key say in attention?"
+choices = ["What a token is looking for", "What a token has to offer", "Where a token is"]
+answer = 1
+why = [
+    "This is the query.",
+    "The query of one token is compared with the keys of all tokens.",
+    "The place is not part of attention. We must add it with a position code.",
+]
+section = "Attention"
+
+[[question]]
+ask = "You shuffle the tokens before a transformer without positions. What happens to the answers?"
+choices = [
+    "They are shuffled in the same way",
+    "They become random",
+    "They all become equal",
+]
+answer = 0
+why = [
+    "Attention does not know any order. This is good for sets, and bad for grids.",
+    "Each token still sees the same other tokens, so its answer stays the same.",
+    "Tokens with different content still get different answers.",
+]
+section = "Positions: where am I?"
+
+[[question]]
+ask = "Why do the gates start at zero?"
+choices = [
+    "To save memory",
+    "To hide the label at the start",
+    "So that a new block changes nothing and training starts calmly",
+]
+answer = 2
+why = [
+    "Zeros need as much memory as other numbers.",
+    "Hiding labels is a different step, and it happens during the whole training.",
+    "The network then learns bit by bit to use each block.",
+]
+section = "The block"
+
+[[question]]
+ask = "You double the number of tokens. How many more pairs must attention compare?"
+choices = ["2 times", "4 times", "8 times"]
+answer = 1
+why = [
+    "Each token also has twice as many partners.",
+    "Twice as many tokens ask twice as many others: 2 · 2 = 4.",
+    "This would be the growth of a dense 3D grid when its side doubles.",
+]
+section = "Several heads"
+
+[[question]]
+ask = "Why is it hard to predict the velocity when a token holds 64 raw distances?"
+choices = [
+    "The velocity contains the noise, and the network must repeat all of it",
+    "The velocity cannot be computed from the clean shape",
+    "The velocity is always larger than 1",
+]
+answer = 0
+why = [
+    "Velocity is data minus noise. Random numbers cannot be compressed.",
+    "It can: velocity = (clean − x) / (1 − t).",
+    "Its size is not the problem.",
+]
+section = "Velocity or clean shape?"
