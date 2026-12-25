@@ -28,7 +28,9 @@ Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume 
 - **Settings**: `--config FILE`, plus changes such as `train.batch_size=8`. Unknown names are errors with a suggestion.
 - **Before a long run**: print estimated time, memory, disk and cost, then ask to continue. `--yes` skips the question.
 - **Output**: `runs/<name>/` holds the final settings, log, checkpoints, images and report.
-- **Resume**: `--resume DIR` continues after the last saved point. Save at least every 15 minutes.
+- **Resume**: `--resume DIR` continues after the last saved point. `--continue` finds the newest run with the same settings, or starts one. Save at least every 15 minutes.
+- **Time-limited machines**: `--stop-after MINUTES` saves and ends the session. Ctrl+C and a shutdown signal finish the current step and save it.
+- **Sudden loss**: a killed program must leave a run folder that can be continued. The checkpoint before the newest one is kept until the run is done.
 - **Device**: `--device {auto,cpu,mps,cuda}`.
 - **Privacy**: the demo listens only on this computer and does not keep uploaded photos.
 

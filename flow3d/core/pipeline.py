@@ -40,6 +40,7 @@ class Pipeline:
         self.generator = stages.build("generator", s.generator.name, s).to(self.device)
         self.decoder = stages.build("decoder", s.decoder.name, s)
         self.reporter = stages.build("reporter", s.reporter.name, s)
+        self.stop_at: float | None = None  # when this session must save and stop
         self._items: dict[str, GridField] = {}
         self._scale: tuple[torch.Tensor, torch.Tensor] | None = None
 
@@ -77,6 +78,7 @@ class Pipeline:
                 steps,
                 self.source.card,
                 self.say,
+                self.stop_at,
             )
         self.autoencoder.eval()
 
@@ -114,6 +116,7 @@ class Pipeline:
             self.settings.train.steps,
             self.source.card,
             self.say,
+            self.stop_at,
         )
         self.generator.eval()
 
@@ -126,15 +129,20 @@ class Pipeline:
         def left(stage: str) -> bool:
             return self.folder is None or not self.folder.finished(stage)
 
+        def done(stage: str) -> int:
+            return 0 if self.folder is None else self.folder.steps_done(stage)
+
         if self.autoencoder.trainable and left("autoencoder"):
             steps = t.autoencoder_steps or t.steps
+            steps = max(0, steps - done("autoencoder"))
             parts.append((self.autoencoder, self._autoencoder_loss, steps))
         if left("generator") and t.stage != "autoencoder":
             one = GridField(shapes.values[:1].to(self.device))
             with torch.no_grad():
                 shape = self.autoencoder.encode(one).tokens.shape[1:]
             fake = Latent(torch.randn(min(t.batch_size, len(shapes)), *shape, device=self.device))
-            parts.append((self.generator, lambda model, step: model.loss(fake), t.steps))
+            steps = max(0, t.steps - done("generator"))
+            parts.append((self.generator, lambda model, step: model.loss(fake), steps))
         for model, loss, steps in parts:
             seconds = seconds_per_step(model, loss)
             size = shapes.values.numel() * 4
@@ -216,6 +224,7 @@ class Pipeline:
             raise
         self.folder.finish("report")
         self.folder.set_state("done")
+        self.folder.drop_older()
         return report
 
 

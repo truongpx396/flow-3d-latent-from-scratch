@@ -65,7 +65,7 @@ extend-exclude = ["*.ipynb", "chapters/*/script.py", "specs", ".specify", ".clau
 # Lesson code is laid out by hand so that it reads well. Library files made from lessons must
 # match their source exactly. The formatter leaves both alone.
 exclude = [
-    "chapters/**", "appendix/**", "templates/**", "labs/**",
+    "chapters/**", "appendix/**", "templates/**", "labs/**", "cloud/**",
     "flow3d/geometry/**", "flow3d/data/**", "flow3d/nn/**", "flow3d/flow/**", "flow3d/train/**",
     "flow3d/models/**", "flow3d/eval/**", "flow3d/distill/**", "flow3d/finetune/**",
     "flow3d/serve/**",
@@ -80,5 +80,6 @@ isort.known-local-folder = ["exercises"]
 # Line width in lessons is checked by tools/readability.py.
 # F811: a lesson first builds a function, then imports it from the library in its script cells.
 "chapters/**/*.py" = ["E402", "E501", "B023", "B905", "F811"]
+"cloud/run.py" = ["E402", "E501"]   # a notebook: text lines are long
 "appendix/**/*.py" = ["E402", "E501", "B023", "B905", "F811"]
 "templates/**/*.py" = ["E402", "E501", "B905", "F811"]

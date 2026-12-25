@@ -6,8 +6,11 @@ Every step gets its own seed, so a resumed run repeats exactly what an unbroken 
 
 import copy
 import math
+import signal
+import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 import torch
 import torch.nn as nn
@@ -18,11 +21,39 @@ from flow3d.core.settings import Settings
 
 
 class TimeIsUp(RuntimeError):
-    """The run reached train.max_minutes. It is saved and can be resumed with a higher limit."""
+    """The run reached a time limit. It is saved and can be continued."""
 
 
 class CannotLearn(RuntimeError):
     """The model could not even learn one tiny batch, so a full run would be a waste."""
+
+
+@contextmanager
+def stop_politely() -> Iterator[Callable[[], bool]]:
+    """Turn a stop signal into a question that the loop asks after each step.
+
+    Ctrl+C, a closed terminal and a cloud machine that shuts down all send a signal. The current
+    step is finished first, so the saved state is exact. A second Ctrl+C stops at once.
+    """
+    asked = []
+
+    def remember(number: int, _frame) -> None:
+        if asked and number == signal.SIGINT:
+            raise KeyboardInterrupt
+        asked.append(number)
+
+    before = {}
+    if threading.current_thread() is threading.main_thread():  # others cannot receive signals
+        for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+            number = getattr(signal, name, None)  # Windows has no SIGHUP
+            # A signal that is ignored on purpose, as with nohup, stays ignored.
+            if number is not None and signal.getsignal(number) not in (signal.SIG_IGN, None):
+                before[number] = signal.signal(number, remember)
+    try:
+        yield lambda: bool(asked)
+    finally:
+        for number, handler in before.items():
+            signal.signal(number, handler)
 
 
 def learning_rate(step: int, steps: int, peak: float, warmup: int) -> float:
@@ -94,21 +125,23 @@ def fit(
     steps: int,
     card: str,
     say: Callable[[str], None] = print,
+    stop_at: float | None = None,
 ) -> nn.Module:
     """Train `model` in place and return it with averaged weights.
 
-    `loss(model, step)` picks a batch and returns one number to make smaller.
+    `loss(model, step)` picks a batch and returns one number to make smaller. `stop_at` is a moment
+    of time.monotonic() at which this session saves and stops, whatever is left to do.
     """
-    if run.finished(stage):
-        tensors, _ = run.load(stage)
-        model.load_state_dict(averaged_weights(tensors))
+    saved = run.newest(stage)
+    if run.finished(stage) and saved and int(saved[1]["step"]) >= steps:
+        model.load_state_dict(averaged_weights(saved[0]))
         say(f"  {stage}: already trained, skipping")
         return model
     o, average = settings.optim, copy.deepcopy(model)
     optimizer = torch.optim.AdamW(model.parameters(), lr=o.lr, weight_decay=o.weight_decay)
     start = 0
-    if run.checkpoint(stage).exists():
-        tensors, facts = run.load(stage)
+    if saved:
+        tensors, facts = saved
         start = int(facts["step"])
         model.load_state_dict(_part(tensors, "model"))
         average.load_state_dict(_part(tensors, "average"))
@@ -117,11 +150,11 @@ def fit(
             index, name = key.split(".", 1)
             state.setdefault(int(index), {})[name] = value
         optimizer.load_state_dict({**optimizer.state_dict(), "state": state})
-        run.cut_log(stage, start)
         say(f"  {stage}: continuing from step {start} of {steps}")
     elif settings.train.overfit_first:
         ratio = check_it_can_learn(model, loss, o.lr)
         say(f"  {stage}: one-batch check passed (loss fell to {ratio:.0%})")
+    run.cut_log(stage, start)  # a killed run may have logged steps that it did not save
 
     watch, last_save, recent = Stopwatch(run, stage), time.monotonic(), []
 
@@ -129,13 +162,16 @@ def fit(
         run.save(stage, step, _pack(model, average, optimizer), card)
         watch.bank()
 
-    step = start
-    try:
+    with stop_politely() as asked_to_stop:
         for step in range(start, steps):
             set_seed(settings.run.seed * 1_000_003 + step)
             for group in optimizer.param_groups:
                 group["lr"] = learning_rate(step, steps, o.lr, o.warmup_steps)
-            value = loss(model, step)
+            try:
+                value = loss(model, step)
+            except KeyboardInterrupt:  # nothing has changed in this step yet
+                save(step)
+                raise
             optimizer.zero_grad()
             value.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -150,7 +186,18 @@ def fit(
                 run.log(stage, step + 1, loss=round(shown, 6), minutes=round(watch.minutes(), 3))
                 say(f"  {stage}: step {step + 1}/{steps}, loss {shown:.4f}")
                 recent = []
-            if watch.minutes() > settings.train.max_minutes and step + 1 < steps:
+            left = step + 1 < steps
+            if left and asked_to_stop():
+                save(step + 1)
+                say(f"  {stage}: saved at step {step + 1} of {steps}")
+                raise KeyboardInterrupt
+            if left and stop_at is not None and time.monotonic() > stop_at:
+                save(step + 1)
+                raise TimeIsUp(
+                    f"this session is over. {stage} is saved at step {step + 1} of {steps}. "
+                    "Start the same command again with --continue."
+                )
+            if left and watch.minutes() > settings.train.max_minutes:
                 save(step + 1)
                 raise TimeIsUp(
                     f"{stage} reached the limit of {settings.train.max_minutes:g} minutes at "
@@ -160,10 +207,9 @@ def fit(
             if time.monotonic() - last_save > settings.train.save_every_minutes * 60:
                 save(step + 1)
                 last_save = time.monotonic()
-    except KeyboardInterrupt:
-        save(step)
-        raise
     save(steps)
     run.finish(stage)
+    if asked_to_stop():  # the signal came during the last step
+        raise KeyboardInterrupt
     model.load_state_dict(average.state_dict())
     return model

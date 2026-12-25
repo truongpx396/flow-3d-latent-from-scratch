@@ -78,7 +78,7 @@ def guarded(run, args: argparse.Namespace) -> int:
     except SettingsError as problem:
         return _say(problem, 2)
     except KeyboardInterrupt:
-        return _say("stopped. Continue later with --resume and the run folder shown above.", 1)
+        return _say("stopped. Start the same command again with --continue to go on.", 1)
     except OSError as problem:
         if not isinstance(problem, urllib.error.URLError):
             raise

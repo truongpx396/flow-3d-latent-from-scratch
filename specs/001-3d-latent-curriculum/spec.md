@@ -295,7 +295,7 @@ A contributor adds a chapter or bonus topic using a template. Automatic checks t
 - **FR-024**: Every chapter's smoke run MUST finish in under 10 minutes on a typical laptop with no GPU. The capstone's smoke size is separate, and has its own 30-minute limit (SC-006).
 - **FR-025**: Every full run MUST show its estimated time, memory, disk space and cost before starting. The learner can stop at that point.
 - **FR-026**: Every full run MUST be repeatable from saved settings, a fixed starting seed and a fixed environment. Expected results MUST be given as ranges, with a known-good training record.
-- **FR-027**: All long runs MUST be able to stop and resume without losing more than 15 minutes of work.
+- **FR-027**: All long runs MUST be able to stop and resume without losing more than 15 minutes of work. This also holds when the machine disappears without warning, as free cloud machines do. Preparing data and scoring count as long runs when they take more than 15 minutes.
 - **FR-028**: Every number promised to learners MUST be listed in one targets page and labelled *estimate* or *measured*. A chapter cannot be marked finished while any of its targets is an estimate.
 - **FR-029**: The baseline capstone budget MUST be proven by a real trial run before the chapters that depend on it (12–15 and 23) are finished. The trial's quality goal is that people pick the correct image at least 60% of the time in the SC-008 test. If the trial misses its budget or its quality goal, these changes MUST be tried one at a time, in this order, and recorded in this specification:
   1. support fewer object categories;

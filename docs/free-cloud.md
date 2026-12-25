@@ -1,0 +1,91 @@
+# Free Cloud Computers
+
+You can do chapters 00 to 07 on your own laptop. A free cloud computer helps when your laptop is slow, or when you want to try a graphics card.
+
+## Which one should I use?
+
+| You want to | Use | Why |
+|---|---|---|
+| Try a chapter in the browser | Google Colab | Fast to start, and your runs stay in your Google Drive |
+| Train for hours | Kaggle | It runs with the browser closed, and gives the most free hours |
+| Test a change to this project | GitHub Actions | It starts by itself for every pull request, on three systems |
+| Edit code without installing anything | GitHub Codespaces | A full editor in the browser, without a graphics card |
+
+## Start
+
+1. Open the notebook [in Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/cloud/run.ipynb) or [in Kaggle](https://www.kaggle.com/kernels/welcome?src=https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/cloud/run.ipynb).
+2. Choose a graphics card if you want one. The first cell says where.
+3. Choose a job in the cell below "Choose what to do". It can train, run a lesson, or run the tests.
+4. Run all cells.
+
+If the session ends early, open the notebook and run all cells again. Training goes on where it was saved.
+
+## What is free
+
+Checked on 2026-12-25. Free offers change often, so look at the service's own page before you plan a long run.
+
+| Service | Free graphics card | Longest session | Where your runs are safe |
+|---|---|---|---|
+| [Google Colab](https://research.google.com/colaboratory/faq.html) | Often a T4 with 16 GB, not guaranteed | At most 12 hours, often less | Your Google Drive |
+| [Kaggle](https://www.kaggle.com/docs/notebooks) | Two T4 with 16 GB each, about 30 hours a week \* | 12 hours \* | The output of a saved version |
+| [GitHub Actions](https://docs.github.com/en/actions/reference/limits) | None | 6 hours per job, no monthly limit for public projects | Files that the job uploads |
+| [GitHub Codespaces](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) | None | 120 hours a month, used up faster by larger machines | Its own disk, 15 GB a month |
+| [Lightning AI](https://lightning.ai/pricing) | Not clear from its page | Restart every 4 hours | Its own disk |
+| [Modal](https://modal.com/pricing) | US$30 of computing a month, at most 55 hours of a T4 | Not stated on its price page | A storage volume that you create |
+
+\* Several independent guides agree on these numbers. We could not read them on Kaggle's own pages.
+
+We tested our notebook on a normal computer, but not yet on Colab or Kaggle. Please tell us if a step fails there.
+
+These do not fit this course:
+
+- **Amazon SageMaker Studio Lab** takes [no new users](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-lab.html).
+- **Hugging Face ZeroGPU** gives [5 minutes a day](https://huggingface.co/docs/hub/spaces-zerogpu). That is made for demos, not for training.
+
+## Rules to respect
+
+- Colab's free machines are for notebooks. Remote control, such as a remote shell, is not allowed there without paid units.
+- Use one account per person. Do not open more accounts to get more hours.
+- Never put passwords or keys into a notebook. Colab and Kaggle both have a place for secrets.
+- Do not upload private photos or 3D files.
+
+## Is a T4 enough?
+
+It is enough for every chapter written so far. Those chapters do not need a graphics card at all.
+
+The full-size runs from chapter 08 on are planned for a card with 24 GB. A T4 has 16 GB and is much slower. Expect smaller settings and more sessions. We will add measured times when those chapters exist.
+
+One warning: PyTorch 2.16 no longer lists older cards, such as the P100, as supported. Choose a T4.
+
+## Long runs in many short sessions
+
+Every training command can stop and go on:
+
+```bash
+uv run flow3d milestone m2 --continue --stop-after 660
+```
+
+| Option | What it does |
+|---|---|
+| `--continue` | Goes on with the newest run that has the same settings, or starts one |
+| `--stop-after 660` | Saves and stops after 660 minutes, before the service ends the session |
+| `--runs FOLDER` | Puts the runs in a safe folder, such as Google Drive |
+| `train.save_every_minutes=5` | How often the run is saved. 5 minutes is the default. |
+
+Start the same command as often as you need. When the run is complete, it only shows the report again.
+
+### What happens when it stops?
+
+| How it stops | What you lose |
+|---|---|
+| Time limit, Ctrl+C, or a normal shutdown | Nothing. The current step is finished and saved. |
+| The machine disappears without warning | At most the last 5 minutes |
+| The newest saved file is damaged | A few more minutes. The run uses the saved file before it. |
+
+On the same computer, a run that was stopped ends with exactly the same weights as one that was not. On another kind of computer, tiny differences are normal.
+
+### Three habits
+
+1. Keep runs outside the cloud computer's own disk. That disk is deleted.
+2. Try a new run for 10 minutes first. Stop it, continue it, and check that it goes on.
+3. Do not change the project's code in the middle of a run.

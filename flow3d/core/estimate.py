@@ -52,7 +52,8 @@ def from_steps(
     minutes = seconds_per_step * steps / 60
     # Weights, gradients, two optimizer values, the average, plus Python and PyTorch themselves.
     memory = (5 * weights + 2 * data_bytes) / 1e9 + 0.7
-    return Estimate(minutes, memory, 4 * weights / 1e9 + 0.01, minutes / 60 * usd_per_hour)
+    # A checkpoint holds four copies of the weights, and the one before it is kept as well.
+    return Estimate(minutes, memory, 8 * weights / 1e9 + 0.01, minutes / 60 * usd_per_hour)
 
 
 def confirm(

@@ -14,6 +14,22 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: does a killed run come back exactly?
+
+- Question: can a run survive a cloud machine that disappears?
+- Setup: `flow3d milestone m2` with small settings on an Apple laptop. The program was killed twice without warning (SIGKILL), and once with a shutdown signal (SIGTERM). After each stop, the same command was started again with `--continue`. All stops fell into the autoencoder stage. A unit test covers the signal in the loop that both stages share.
+- Result: both networks ended with exactly the same weights as an unbroken run. Before the fix, half a line at the end of `log.jsonl` made resuming impossible, and SIGTERM lost everything since the last save.
+- Cost: about 1 minute, free
+- Decision: keep one older checkpoint, forget half a log line, and finish the step on any stop signal.
+
+## 2026-12-25: do Mitsuba and libigl install everywhere?
+
+- Question: does Mitsuba 3 draw on the processor without extra system packages (research R10)?
+- Setup: `.github/workflows/install-check.yml` on GitHub's Linux, macOS and Windows machines, pull request 3
+- Result: both tests pass on all three systems, in about one minute each
+- Cost: free
+- Decision: keep Mitsuba as the renderer for training views. Our own renderer stays as the fallback.
+
 ## 2026-12-25: does latent space help at 32 cells per side?
 
 - Question: is the generator of chapter 07 better than the raw-grid generator of chapter 00?
