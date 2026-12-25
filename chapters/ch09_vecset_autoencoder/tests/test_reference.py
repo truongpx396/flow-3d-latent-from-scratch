@@ -51,6 +51,8 @@ def test_three_points_become_two_vectors_by_hand():
 def test_the_order_of_the_points_does_not_matter():
     model, some = coder(), shapes()
     points, normals = seen_points(some, 512, 128, shuffle=False)
+    # Two corners of a chair can be exactly equally far away. A tiny push avoids such ties.
+    points = points + 1e-3 * torch.randn_like(points)
     order = torch.randperm(points.shape[1])
     a = model.encoder(points, normals, 16)[0]
     b = model.encoder(points[:, order], normals[:, order], 16)[0]

@@ -71,7 +71,7 @@ jobs:
     needs: check
     if: needs.check.outputs.chapters != '[]'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +85,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - name: Smoke run
-        timeout-minutes: 20
+        timeout-minutes: 40  # the free macOS machines need about 4 times as long as a laptop
         run: uv run pytest -m smoke "chapters/${{ matrix.chapter }}"
 
   capstone-smoke:

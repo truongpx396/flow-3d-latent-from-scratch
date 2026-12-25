@@ -14,7 +14,7 @@ CHAPTER = Path(__file__).resolve().parents[1]
 def test_lesson(tmp_path):
     start = time.time()
     lesson, _ = run_chapter.run_lesson(CHAPTER, tmp_path)
-    assert time.time() - start < 20 * 60  # hosted machines are slower than a laptop
+    assert time.time() - start < 30 * 60  # hosted machines are slower than a laptop
     good, whole = lesson["results"]["16, 32, then 64"]
     assert good > 0.6 and whole > 0.6
     assert good > lesson["results"]["64 from the start"][0] - 0.15, "the cheaper way is as good"

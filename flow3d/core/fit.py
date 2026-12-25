@@ -69,7 +69,8 @@ def learning_rate(step: int, steps: int, peak: float, warmup: int) -> float:
 def check_it_can_learn(model: nn.Module, loss: Callable, lr: float, tries: int = 60) -> float:
     """Train a copy on one fixed batch. Returns last loss / first loss."""
     trial = copy.deepcopy(model)
-    optimizer = torch.optim.AdamW(trial.parameters(), lr=lr)
+    # This check always uses AdamW. A rate chosen for Muon would be too high for it.
+    optimizer = torch.optim.AdamW(trial.parameters(), lr=min(lr, 2e-3))
     first = last = None
     for _ in range(tries):
         set_seed(0)  # the same batch and the same noise every time
