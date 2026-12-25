@@ -4,7 +4,7 @@ import torch
 
 STEPS = 500
 BATCH = 1024
-RATE = 0.1
+RATE = 0.3
 
 
 def train(model: torch.nn.Module, points: torch.Tensor, truth: torch.Tensor) -> list[float]:

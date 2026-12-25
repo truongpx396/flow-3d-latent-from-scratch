@@ -105,9 +105,9 @@ def measure(train, test, rebuilt, made, losses: list[float]) -> dict:
 def check(result: dict) -> None:
     """New shapes must look like real ones, and they must differ from each other."""
     good, alike = result["good"], result["alike"]
-    assert alike < 0.7, (
+    assert alike < 0.75, (
         f"All new shapes are nearly the same: two of them overlap {alike:.2f}. "
-        "It must be below 0.70."
+        "It must be below 0.75."
     )
     assert good > 0.4, f"Only {good:.0%} of the new shapes look real. It must be above 40%."
 

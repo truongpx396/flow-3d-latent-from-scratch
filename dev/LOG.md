@@ -14,6 +14,23 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: which learning rate always breaks lab 0?
+
+- Question: lab 0 failed as planned on macOS, but its broken version passed on GitHub's Windows machine. Which rate is broken everywhere?
+- Setup: `labs/lab0_first_win`, 12 random starts for each rate, processor only on an Apple laptop
+- Result: overlap with the true chair
+
+  | Rate | Lowest | Highest |
+  |---|---|---|
+  | 0.003 | 0.71 | 0.85 |
+  | 0.01 | 0.74 | 0.89 |
+  | 0.1 | 0.00 | 0.79 |
+  | 0.3 | 0.00 | 0.34 |
+  | 1.0 | 0.00 | 0.25 |
+
+- Cost: about 1 minute, free
+- Decision: plant 0.3 instead of 0.1, and pass above 0.5. One seed on one computer was not enough to trust a planted fault.
+
 ## 2026-12-25: which mistakes in the latent scale can you see?
 
 - Question: lab 2 needs a wrong latent scale that visibly breaks milestone M2. Is it enough to forget the scale, as the pitfalls of chapter 07 said?

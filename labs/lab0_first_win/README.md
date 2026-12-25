@@ -7,9 +7,9 @@ One thing in this lab is broken on purpose. Find it, repair it, and let the chec
 
 ## What you see
 
-A small network should learn the shape of a chair, as in chapter 01. The training runs to the end, and there is no error message. But instead of a chair, only a few lumps appear.
+A small network should learn the shape of a chair, as in chapter 01. The training runs to the end, and there is no error message. But instead of a chair, only a few crumbs appear.
 
-![The loss jumps up, falls and then wobbles. Below, the grey chair is whole, and the blue one is only lumps](images/symptom.png)
+![The loss jumps up, falls back and then stays high. Below, the grey chair is whole, and the blue one is only crumbs](images/symptom.png)
 
 ## Start
 
@@ -35,7 +35,7 @@ The first value is about 0.09. Then the line shoots up. The scale on the left gr
 
 </details>
 
-**2.** Now look at the end of the curve. Has the loss settled, or does it wobble? What does a healthy loss look like?
+**2.** Now look at the end of the curve. Is the loss at least much lower than at the start? What does a healthy loss look like?
 
 <details><summary>Hint</summary>
 
@@ -81,12 +81,12 @@ git restore labs/lab0_first_win/broken.py
 
 <details><summary>Open this only after the check has passed</summary>
 
-The learning rate is about 30 times too high. Each step jumps over the valley and lands on the other side. The first steps push the loss up to 50. Later the network improves a little, but it can never settle.
+The learning rate is 100 times too high. Each step jumps over the valley and lands on the other side. The first steps push the loss above 1,000. That throws the weights so far away that the network hardly recovers.
 
-Lower the rate from `0.1` to `3e-3`. Any value from about 0.001 to 0.03 passes the check. When a loss jumps, change the learning rate first. See [How large should a step be?](../../chapters/ch01_training_loop/README.md#how-large-should-a-step-be).
+Lower the rate from `0.3` to `3e-3`. Values from about 0.001 to 0.03 work as well. When a loss jumps, change the learning rate first. See [How large should a step be?](../../chapters/ch01_training_loop/README.md#how-large-should-a-step-be).
 
 ```diff
--RATE = 0.1
+-RATE = 0.3
 +RATE = 3e-3
 ```
 

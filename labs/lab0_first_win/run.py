@@ -80,7 +80,7 @@ def draw(losses: list[float], true: torch.Tensor, learned: torch.Tensor) -> Imag
 def check(result: dict) -> None:
     """The network must know the chair."""
     match = result["overlap"]
-    assert match > 0.7, f"The overlap with the true chair is {match:.2f}. It must be above 0.70."
+    assert match > 0.5, f"The overlap with the true chair is {match:.2f}. It must be above 0.50."
 
 
 if __name__ == "__main__":

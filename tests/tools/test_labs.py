@@ -95,8 +95,9 @@ def test_the_page_hides_the_fault_until_the_end(folder):
     assert page.count("<summary>Hint</summary>") == len(lab.steps)
 
 
-def test_the_command_tells_a_learner_what_to_do():
-    """Lab 1 is the fastest, so it stands for all of them."""
+def test_the_command_tells_a_learner_what_to_do(monkeypatch):
+    """Lab 1 is the fastest, so it stands for all of them. The terminal knows only plain signs."""
+    monkeypatch.setenv("PYTHONIOENCODING", "ascii")
     script = ROOT / "labs" / "lab1_speaking_3d" / "run.py"
     broken = subprocess.run([sys.executable, script], capture_output=True, text=True, cwd=ROOT)
     assert broken.returncode == 3, broken.stderr

@@ -104,6 +104,8 @@ def load(folder: Path) -> DebuggingLab:
 def main(folder: Path, argv: list[str] | None = None) -> int:
     """What run.py does: run the experiment, save a picture, and say whether the fault is gone."""
     lab = load(folder)
+    if hasattr(sys.stdout, "reconfigure"):  # some terminals cannot show every sign
+        sys.stdout.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=f"{lab.id}: {lab.title}")
     parser.add_argument("--answer", action="store_true", help="run the repaired version instead")
     args = parser.parse_args(argv)
@@ -128,7 +130,7 @@ def main(folder: Path, argv: list[str] | None = None) -> int:
 def plain(text: str) -> str:
     """Text for the terminal, without link targets and marks."""
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    return " ".join(text.replace("`", "").split())
+    return " ".join(text.replace("`", "").replace("**", "").replace("−", "-").split())
 
 
 # ------------------------------------------------------------------------------ the page
