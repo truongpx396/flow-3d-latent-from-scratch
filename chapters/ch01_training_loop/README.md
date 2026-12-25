@@ -263,6 +263,8 @@ four points in, distances out: (4,)
 
 Never start with a long run. First check that the model can learn one tiny batch by heart. If it cannot, there is a bug, and a long run would only waste your time. This check takes seconds, and it finds most mistakes.
 
+Learning by heart is called **overfitting**. Here we want it. In a real training it is a problem, because the model then knows its examples, but nothing else.
+
 ```python
 def chair_loss(model: nn.Module, points: torch.Tensor) -> torch.Tensor:
     """Average size of the mistake."""
@@ -586,7 +588,7 @@ Answer first, then open the explanation.
 - B is right. Direction 1 has size 100, and it disappears.
 - C is wrong. This would be the result of `dim=0`.
 
-Read again: Tensors: boxes of numbers.
+Read again: [Tensors: boxes of numbers](#tensors-boxes-of-numbers).
 
 </details>
 
@@ -602,7 +604,7 @@ Read again: Tensors: boxes of numbers.
 - B is right. We step against the slope, so the weight goes down.
 - C is wrong. Only a slope of 0 leaves the weight where it is.
 
-Read again: One learning step by hand.
+Read again: [One learning step by hand](#one-learning-step-by-hand).
 
 </details>
 
@@ -618,7 +620,7 @@ Read again: One learning step by hand.
 - B is wrong. The size of the network is not the problem here.
 - C is right. A growing loss is the clearest sign of steps that are too long.
 
-Read again: How large should a step be?.
+Read again: [How large should a step be?](#how-large-should-a-step-be).
 
 </details>
 
@@ -634,7 +636,7 @@ Read again: How large should a step be?.
 - B is right. If a network cannot learn 64 points by heart, something is broken.
 - C is wrong. The long run takes as long as before. But you do not run it in vain.
 
-Read again: Overfit one batch first.
+Read again: [Overfit one batch first](#overfit-one-batch-first).
 
 </details>
 
@@ -650,7 +652,7 @@ Read again: Overfit one batch first.
 - B is wrong. The data can be loaded again, and the loss is only a result.
 - C is wrong. These are in the settings and in git. The optimizer's memory is missing here.
 
-Read again: A loop that survives a crash.
+Read again: [A loop that survives a crash](#a-loop-that-survives-a-crash).
 
 </details>
 

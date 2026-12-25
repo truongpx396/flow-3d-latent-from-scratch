@@ -37,7 +37,16 @@ nav = [
     { "A Tensors" = "chapters/A_tensors.md" },
     { "B Math" = "chapters/B_math.md" },
   ] },
+  { "When something breaks" = [
+    { "Failure gallery" = "chapters/gallery.md" },
+    { "Troubleshooting" = "troubleshooting.md" },
+    { "Debugging labs" = "chapters/labs.md" },
+    { "Lab 0: The chair that never forms" = "chapters/lab0_first_win.md" },
+    { "Lab 1: The shape that turned inside out" = "chapters/lab1_speaking_3d.md" },
+    { "Lab 2: Good parts, bad shapes" = "chapters/lab2_generative_core.md" },
+  ] },
   { "Look things up" = [
+    { "Ten good habits" = "patterns.md" },
     { "Glossary" = "glossary.md" },
     { "Targets" = "targets.md" },
     { "Resources" = "resources.md" },

@@ -55,6 +55,8 @@ Let us follow a tiny latent with only 2 numbers. The noise is (1, −1), the sca
 
 The decoder receives (2.45, 2.2). If we forget step 5, it receives (2.9, 1.1), which means a different shape.
 
+How much this hurts depends on the model. Our small decoder hardly notices a missing scale, because our codes already have a spread near 1. Codes of large models can be many times larger. There, a wrong scale ruins every shape.
+
 ```python
 import torch
 
@@ -373,11 +375,11 @@ def main(argv: list[str] | None = None) -> dict:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| All new shapes are blobs, but rebuilt shapes are fine | The latents were not scaled back before decoding | Use `latent.raw()`, and save the scale with the model |
+| All new shapes are ragged, but rebuilt shapes are fine | The latents were scaled back in a wrong way | Compare the spread of each channel before and after, as in [lab 2](../../labs/lab2_generative_core/README.md) |
 | New shapes are broken, and the loss looks good | The autoencoder was trained again after the flow model | Train the flow model again, because its latents have changed |
-| Every new shape looks the same | Too little training, or the noise has a fixed seed | Change the seed, then train longer |
-| New shapes are nearly equal to training shapes | Too few training shapes | Add shapes, or stop earlier |
-| Good shapes with floating crumbs | Small errors in the latent | Train longer, or keep only the largest piece |
+| Every new shape [looks the same](../../gallery/README.md#all_alike) | Too little training, or the noise has a fixed seed | Change the seed, then train longer |
+| New shapes are [nearly equal to training shapes](../../gallery/README.md#copied) | Too few training shapes | Add shapes, or stop earlier |
+| Good shapes with [floating crumbs](../../gallery/README.md#floating_pieces) | Small errors in the latent | Train longer, or keep only the largest piece |
 
 ## Going bigger
 
@@ -413,7 +415,7 @@ Answer first, then open the explanation.
 - B is wrong. Here both would fit easily.
 - C is wrong. It is the other way round: the flow model needs the autoencoder's latents.
 
-Read again: The recipe.
+Read again: [The recipe](#the-recipe).
 
 </details>
 
@@ -429,7 +431,7 @@ Read again: The recipe.
 - B is right. The test shapes are the yardstick.
 - C is wrong. An overlap this high shows that the shapes look real.
 
-Read again: Creating or copying?.
+Read again: [Creating or copying?](#creating-or-copying).
 
 </details>
 
@@ -445,7 +447,7 @@ Read again: Creating or copying?.
 - B is wrong. The seed only chooses which shape you get.
 - C is right. What the decoder cannot rebuild, no latent can bring back.
 
-Read again: Before and after.
+Read again: [Before and after](#before-and-after).
 
 </details>
 
@@ -461,7 +463,7 @@ Read again: Before and after.
 - B is right. The latents are computed once and kept.
 - C is wrong. The latents are mixed with noise, not the shapes.
 
-Read again: The recipe.
+Read again: [The recipe](#the-recipe).
 
 </details>
 
@@ -477,7 +479,7 @@ Read again: The recipe.
 - B is wrong. The pipeline only knows names. It stays as it is.
 - C is wrong. The other parts do not notice the change.
 
-Read again: The generator.
+Read again: [The generator](#the-generator).
 
 </details>
 

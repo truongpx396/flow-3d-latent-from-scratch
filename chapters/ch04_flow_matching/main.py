@@ -575,10 +575,10 @@ print(f"average overlap with the nearest training shape: {best.mean():.2f}")
 #
 # | Symptom | Likely cause | Fix |
 # |---|---|---|
-# | Samples look like noise, but the loss looks fine | Time runs the wrong way: the sampler goes from 1 to 0, or the target is `noise - data` | Repeat the paper example with your code |
+# | Samples [look like noise](../../gallery/README.md#pure_noise), but the loss looks fine | The arrows point the wrong way: the target is `noise - data`, or the step has the wrong sign | Repeat the paper example with your code |
 # | The loss stops falling early and you think training failed | The best guess is an average, so the loss never reaches 0 | Look at samples, and compare losses only between similar runs |
 # | Samples are too smooth, or miss details | Too few sampling steps | Double the steps. If nothing changes, the network is the problem |
-# | Results are too similar, or colors and shapes look extreme | Guidance is too strong | Lower the strength until variety returns |
+# | Results are [too similar](../../gallery/README.md#all_alike), or colors and shapes look extreme | Guidance is too strong | Lower the strength until variety returns |
 # | Guidance makes everything worse | Labels were never hidden in training | Train with `drop_labels` |
 #
 # ## Going bigger

@@ -152,7 +152,9 @@ report = pipeline.run()
 # %% [markdown]
 # ## Look at your shapes
 #
-# Your model has never seen these shapes. It made them from random numbers. We draw each one above the training shape that is most like it. This is the first question to ask about any generator: does it create, or does it copy?
+# Your model has never seen these shapes. It made them from random numbers. The **seed** decides which random numbers those are: the same seed gives the same shapes again.
+#
+# We draw each one above the training shape that is most like it. This is the first question to ask about any generator: does it create, or does it copy?
 
 # %%
 from flow3d.core.metrics import nearest_training_shape
@@ -167,7 +169,7 @@ show(make_sheet(rows), "samples", "Eight new shapes above their nearest training
 print("overlap with the nearest one:", " ".join(f"{x:.2f}" for x in overlap))
 
 # %% [markdown]
-# An overlap of 1.00 would be a perfect copy. Most of yours should lie between 0.75 and 0.98: close to the family, but not the same.
+# The **overlap** is the volume that two shapes share, divided by the volume of both together. An overlap of 1.00 would be a perfect copy. Most of yours should lie between 0.75 and 0.98: close to the family, but not the same.
 #
 # You may see bumps and dents, or a shape that is half box and half cylinder. That is fine for a model that trained for a few minutes. Making them clean is the goal of the next seven chapters.
 #

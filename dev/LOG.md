@@ -14,6 +14,47 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: which learning rate always breaks lab 0?
+
+- Question: lab 0 failed as planned on macOS, but its broken version passed on GitHub's Windows machine. Which rate is broken everywhere?
+- Setup: `labs/lab0_first_win`, 12 random starts for each rate, processor only on an Apple laptop
+- Result: overlap with the true chair
+
+  | Rate | Lowest | Highest |
+  |---|---|---|
+  | 0.003 | 0.71 | 0.85 |
+  | 0.01 | 0.74 | 0.89 |
+  | 0.1 | 0.00 | 0.79 |
+  | 0.3 | 0.00 | 0.34 |
+  | 1.0 | 0.00 | 0.25 |
+
+- Cost: about 1 minute, free
+- Decision: plant 0.3 instead of 0.1, and pass above 0.5. One seed on one computer was not enough to trust a planted fault.
+
+## 2026-12-25: which mistakes in the latent scale can you see?
+
+- Question: lab 2 needs a wrong latent scale that visibly breaks milestone M2. Is it enough to forget the scale, as the pitfalls of chapter 07 said?
+- Setup: a small M2 (autoencoder width 16, flow width 96, 400 steps), 48 new shapes for each way of undoing the scale. One seed per KL weight, processor only on a busy Apple laptop.
+- Result: "good" means an overlap above 0.8 with the nearest training shape.
+
+  | How the scale is undone | KL weight 0.001 | KL weight 0.000001 |
+  |---|---|---|
+  | Right | 60% | 58% |
+  | Forgotten | 62% | 35% |
+  | Mean added before multiplying | 52% | 0% |
+  | Mean and spread swapped | 0% | 67%, but all shapes are the same block |
+
+- Cost: about 20 minutes, free
+- Decision: lab 2 swaps mean and spread. Its check also compares the new shapes with each other, because the usual score can call equal blocks good. The pitfall in chapter 07 now describes what really happens, and the text says that our small decoder hardly notices a missing scale.
+
+## 2026-12-25: does time in the wrong direction give noise?
+
+- Question: chapter 04 said that a sampler running from time 1 to 0 gives noise. The gallery needs a picture of it.
+- Setup: a small generator that knows six shapes, sampled with the time reversed, and with the arrows reversed
+- Result: Reversed time gives lumpy blobs that look alike, in one piece each. Reversed arrows give noise, with 48 to 63 loose pieces per shape.
+- Cost: about 2 minutes, free
+- Decision: the pitfall and the gallery now name the reversed arrows as the cause.
+
 ## 2026-12-25: does a killed run come back exactly?
 
 - Question: can a run survive a cloud machine that disappears?

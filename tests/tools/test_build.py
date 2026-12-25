@@ -105,6 +105,26 @@ def test_website_shows_a_shape_that_can_be_turned():
     assert '<model-viewer src="ch01_tiny/r.glb" poster="ch01_tiny/r.png"' in page
 
 
+@pytest.mark.parametrize(
+    "folder, link, expected",
+    [
+        ("chapters/ch07_x", "../ch06_auto/README.md#scale", "ch06_auto.md#scale"),
+        ("chapters/ch07_x", "../../gallery/README.md#blob", "gallery.md#blob"),
+        ("chapters/ch07_x", "../../labs/lab2_core/README.md", "lab2_core.md"),
+        ("chapters/ch07_x", "../../appendix/A_tensors/README.md", "A_tensors.md"),
+        ("labs/lab2_core", "../../chapters/ch07_x/README.md", "ch07_x.md"),
+        ("labs/lab2_core", "broken.py", f"{build.REPOSITORY}/labs/lab2_core/broken.py"),
+        ("labs", "lab2_core/README.md", "lab2_core.md"),
+        ("gallery", "../chapters/ch07_x/README.md", "ch07_x.md"),
+        ("gallery", "images/blob.png", "gallery/blob.png"),
+        ("gallery", "scripts", f"{build.REPOSITORY}/gallery/scripts"),
+        ("gallery", "#blob", "#blob"),
+    ],
+)
+def test_links_between_pages_work_on_the_website(folder, link, expected):
+    assert build.website_page(f"[words]({link})", folder) == f"[words]({expected})"
+
+
 def test_check_finds_a_changed_view_and_a_leftover_file(project, capsys):
     run(project)
     assert run(project, "--check") == 0

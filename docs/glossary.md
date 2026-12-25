@@ -20,8 +20,10 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | depth map | A picture that stores the distance to the camera at each pixel. | ch02 |
 | diffusion | A family of models that also turn noise into data, usually along a curved path. A close relative of flow matching. | ch04 |
 | diffusion transformer (DiT) | A transformer that turns noisy tokens into clean ones, steered by the time. | ch05 |
+| distance grid | A grid that stores the signed distance to the surface in every cell. | ch02 |
 | encoder | The half of an autoencoder that turns a shape into a short code. | ch06 |
 | Euler's method | The plainest way to follow arrows: look at the arrow where you are, take a short step, repeat. | ch04 |
+| F-score | How well two surfaces agree: the share of points of each that lie very close to the other. 1 is perfect. | ch06 |
 | faces | The triangles of a mesh. Each one names three vertices by number. | ch02 |
 | farthest point sampling (FPS) | Picking points one by one, each as far as possible from those already chosen. | ch02 |
 | flow matching | Training a network to predict the arrow that leads from noise to data. | ch04 |
@@ -48,12 +50,15 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | noise | Numbers drawn at random from a bell curve. The starting point of every new sample. | ch04 |
 | normal | The direction that points straight out of a surface. | ch02 |
 | optimizer | The part that moves the weights, such as AdamW. | ch01 |
+| overfitting | Learning the training examples by heart. Useful as a first test, and a problem later. | ch01 |
+| overlap | The volume that two shapes share, divided by the volume of both together. 1 means equal. | ch00 |
 | path | The line that joins one noise point to one data point. | ch04 |
 | point cloud | A shape stored as a list of positions on its surface. | ch02 |
 | position code | Numbers added to a token that tell where it belongs. | ch05 |
 | query | What a token is looking for in attention. | ch05 |
 | renderer | A program that turns a 3D shape into a picture. | ch02 |
 | sampling | Making something new with a trained model, by walking from noise to data. | ch04 |
+| seed | A number that fixes all random choices. The same seed gives the same result again. | ch00 |
 | shape | The size of a tensor in each direction, such as `(8, 32, 32, 32)`. In 3D chapters, "a shape" can also mean an object. | ch01 |
 | signed distance | How far a point is from the surface: negative inside, positive outside. | ch00 |
 | signed distance field (SDF) | A rule that gives the distance to the surface at any point, negative inside and positive outside. | ch02 |

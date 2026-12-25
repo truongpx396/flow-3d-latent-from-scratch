@@ -636,7 +636,7 @@ Answer first, then open the explanation.
 - B is right. The query of one token is compared with the keys of all tokens.
 - C is wrong. The place is not part of attention. We must add it with a position code.
 
-Read again: Attention.
+Read again: [Attention](#attention).
 
 </details>
 
@@ -652,7 +652,7 @@ Read again: Attention.
 - B is wrong. Each token still sees the same other tokens, so its answer stays the same.
 - C is wrong. Tokens with different content still get different answers.
 
-Read again: Positions: where am I?.
+Read again: [Positions: where am I?](#positions-where-am-i).
 
 </details>
 
@@ -668,7 +668,7 @@ Read again: Positions: where am I?.
 - B is wrong. Hiding labels is a different step, and it happens during the whole training.
 - C is right. The network then learns bit by bit to use each block.
 
-Read again: The block.
+Read again: [The block](#the-block).
 
 </details>
 
@@ -684,7 +684,7 @@ Read again: The block.
 - B is right. Twice as many tokens ask twice as many others: 2 · 2 = 4.
 - C is wrong. This would be the growth of a dense 3D grid when its side doubles.
 
-Read again: Several heads.
+Read again: [Several heads](#several-heads).
 
 </details>
 
@@ -700,7 +700,7 @@ Read again: Several heads.
 - B is wrong. It can: velocity = (clean − x) / (1 − t).
 - C is wrong. Its size is not the problem.
 
-Read again: Velocity or clean shape?.
+Read again: [Velocity or clean shape?](#velocity-or-clean-shape).
 
 </details>
 

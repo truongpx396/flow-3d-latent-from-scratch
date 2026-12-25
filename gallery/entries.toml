@@ -1,0 +1,95 @@
+# The failure gallery (data model, section 11). The page README.md and the pictures are made from
+# this file: python tools/build_gallery.py
+#
+# The title says what the learner sees. Cause, check and fix have one to three sentences each.
+
+[[entry]]
+id = "blob"
+title = "All rebuilt shapes are the same blob"
+image = "images/blob.png"
+words = "Six real shapes, six equal round blobs, and six shapes that were rebuilt well"
+script = "scripts/blob.py"
+cause = "The weight of the Kullback–Leibler divergence (KL) is too large in the autoencoder. All codes are pushed into the same bell curve, so they carry nothing. The decoder can only answer with the average shape."
+check = "Encode ten different shapes and print the spread of each channel: `tokens.std((0, 1))`. If all numbers are close to 0, the codes are empty."
+fix = "Lower the KL weight by a factor of 10 and train again. Repeat until rebuilt shapes look right."
+chapters = ["ch06"]
+
+[[entry]]
+id = "pure_noise"
+title = "New shapes are pure noise"
+image = "images/pure_noise.png"
+words = "Six cubes full of crumbs above, and six clean shapes from the same noise below"
+script = "scripts/pure_noise.py"
+cause = "The sampler follows the arrows in the wrong direction. Often the velocity was trained as noise minus data, or the step has the wrong sign. The loss looks normal, because the network learns its wrong target well."
+check = "Repeat the paper example of chapter 04 with your code. One step with the true velocity must move from the mixed point toward the data."
+fix = "Use velocity = data − noise in training. Start at time 0, and add `velocity * step` until time 1."
+chapters = ["ch04"]
+
+[[entry]]
+id = "mirrored"
+title = "The shape is mirrored"
+image = "images/mirrored.png"
+words = "A lopsided L from four sides. In the upper row, its short and its medium arm have changed places"
+script = "scripts/mirrored.py"
+cause = "One axis was flipped, or two axes were swapped. Most objects look fine when mirrored, so this mistake often stays hidden for weeks."
+check = "Send the lopsided test shape from `l_shape_mesh()` through your code, and compare the arms. Text or a clock face shows it as well."
+fix = "Turn a shape with a real rotation: swap two axes **and** change one sign. Do not repair the look by turning the faces around."
+chapters = ["ch02"]
+lab = "lab1"
+
+[[entry]]
+id = "holes"
+title = "The surface has holes"
+image = "images/holes.png"
+words = "A thin bowl with many gaps in its wall above, and the same bowl without gaps below"
+script = "scripts/holes.py"
+cause = "The wall is thinner than one cell of the grid. Then many cell centers miss the wall, and the grid does not know that it exists."
+check = "Compare the thickness of the wall with the size of a cell, which is 1 divided by the cells per side. Problems start when the wall is thinner than about two cells."
+fix = "Use a finer grid, or make thin walls thicker before you sample them."
+chapters = ["ch02", "ch06"]
+
+[[entry]]
+id = "inside_out"
+title = "The shape looks hollow or black"
+image = "images/inside_out.png"
+words = "A box, a cylinder and a ring that we look into from outside, and the same three as solid shapes below"
+script = "scripts/inside_out.py"
+cause = "All faces point inward. Viewers hide faces that look away, so you see the inner side of the back. A swap of two axes also turns the faces."
+check = "Print `signed_volume(mesh)`. A negative number means that the faces point inward."
+fix = "Turn them with `mesh.flipped()`. But first check with the lopsided test shape that the mesh is not mirrored as well."
+chapters = ["ch02"]
+lab = "lab1"
+
+[[entry]]
+id = "floating_pieces"
+title = "Small pieces float around the shape"
+image = "images/floating_pieces.png"
+words = "Slim shapes with loose crumbs around them above, and the same shapes without crumbs below"
+script = "scripts/floating_pieces.py"
+cause = "Some tokens of the new latent are wrong, and the decoder turns each of them into a crumb. Usually the flow model has not trained for long enough."
+check = "Count the pieces with `pieces(grid)`. Then rebuild a real shape: if it has no crumbs, the decoder is fine and the flow model is the cause."
+fix = "Train the flow model longer. To clean up a finished shape, keep only its largest piece."
+chapters = ["ch07"]
+
+[[entry]]
+id = "all_alike"
+title = "Every new shape looks the same"
+image = "images/all_alike.png"
+words = "Six equal boxes above, and six different shapes below"
+script = "scripts/all_alike.py"
+cause = "All shapes start from the same noise, because the seed is set again for each of them. Two other causes look alike: guidance that is too strong, and a latent that is scaled back wrongly."
+check = "Print the first three noise numbers for two shapes. If they are equal, the seed is the cause. If they differ, set the guidance to 1, and compare the scale of the latents."
+fix = "Set the seed once, before the first shape. Draw the noise for the whole batch in one call."
+chapters = ["ch04", "ch07"]
+lab = "lab2"
+
+[[entry]]
+id = "copied"
+title = "New shapes are copies of training shapes"
+image = "images/copied.png"
+words = "Six new shapes above. Each one has an equal training shape below it"
+script = "scripts/copied.py"
+cause = "There are too few training shapes for the size of the model. So it knows them by heart, and returns them."
+check = "Compare each new shape with `nearest_training_shape`. Then do the same for unseen test shapes. The model copies when its overlap is clearly higher than that of the test shapes."
+fix = "Add more training shapes. If you have no more, use a smaller model, or stop the training earlier."
+chapters = ["ch07"]
