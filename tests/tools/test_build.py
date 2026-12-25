@@ -77,9 +77,32 @@ def test_page_shows_date_draft_note_and_folded_quiz(project):
 
 
 def test_website_links_point_to_the_right_place(project):
-    run(project)
+    run(project, "--site")
     page = (project / "docs/chapters/ch01_tiny.md").read_text(encoding="utf-8")
     assert "(../resources.md)" in page and "(ch02_next.md#start)" in page
+
+
+def test_recorded_output_appears_until_the_code_changes(project):
+    chapter = project / "chapters/ch01_tiny"
+    keys = build.cell_keys(build.read_cells(chapter / "main.py"))
+    text = f"<!-- cell {keys[1]} -->\n\n```text\nhello\n[picture] a.png: A red ball\n```\n"
+    text += f"\n<!-- cell {keys[0]} -->\n\nNo output.\n"
+    (chapter / "expected").mkdir()
+    (chapter / "expected/outputs.md").write_text(text, encoding="utf-8")
+    run(project)
+    page = (chapter / "README.md").read_text(encoding="utf-8")
+    assert "Expected output:\n\n```text\nhello\n```" in page
+    assert "![A red ball](expected/images/a.png)" in page
+    main = chapter / "main.py"
+    main.write_text(MAIN.replace("2 * x", "x + x"), encoding="utf-8")
+    run(project)
+    assert "Expected output" not in (chapter / "README.md").read_text(encoding="utf-8")
+
+
+def test_website_shows_a_shape_that_can_be_turned():
+    text = "[![A ring](expected/images/r.png)](expected/images/r.glb)"
+    page = build.website_page(text, "chapters/ch01_tiny")
+    assert '<model-viewer src="ch01_tiny/r.glb" poster="ch01_tiny/r.png"' in page
 
 
 def test_check_finds_a_changed_view_and_a_leftover_file(project, capsys):

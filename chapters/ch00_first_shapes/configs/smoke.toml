@@ -1,0 +1,30 @@
+# Milestone M1: your first 3D shapes. Start it with: flow3d milestone m1
+
+[run]
+name = "m1-first-shapes"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"       # shapes made by formulas, so there is nothing to download
+categories = ["box", "cylinder", "sphere"]
+grid = 32                # 32 x 32 x 32 distances per shape
+train_shapes = 4000
+test_shapes = 256
+
+[generator]
+width = 128
+layers = 4
+heads = 4
+
+[train]
+steps = 1200
+batch_size = 64
+max_minutes = 25         # the run saves itself and stops here
+
+[optim]
+lr = 2e-3
+
+[sample]
+steps = 40
+count = 16

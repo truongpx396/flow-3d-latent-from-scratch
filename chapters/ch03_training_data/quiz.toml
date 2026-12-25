@@ -1,0 +1,74 @@
+[[question]]
+ask = "A list of 500,000 links has an MIT license. May you train on all objects behind the links?"
+choices = [
+    "Yes, MIT allows everything",
+    "Only on objects whose own license allows it",
+    "Only if you never publish the model",
+]
+answer = 1
+why = [
+    "MIT covers the list, not the objects.",
+    "Each object keeps the license that its creator gave it.",
+    "The license of each object counts in any case.",
+]
+section = "Where shapes come from, and may you use them?"
+
+[[question]]
+ask = "Two neighboring triangles walk along their shared edge in the same direction. What does that mean?"
+choices = [
+    "One of them looks the wrong way",
+    "There is a hole between them",
+    "They are copies of each other",
+]
+answer = 0
+why = [
+    "When both look outward, they walk in opposite directions.",
+    "At a hole, an edge belongs to only one triangle.",
+    "Copies share all three edges.",
+]
+section = "Turned faces"
+
+[[question]]
+ask = "Why do we not always build the surface again on a grid?"
+choices = [
+    "It needs a graphics card",
+    "It makes holes",
+    "It rounds off sharp edges",
+]
+answer = 2
+why = [
+    "It runs on any processor.",
+    "The new surface has no holes. That is why we use it.",
+    "Marching cubes cannot make a corner inside a cell. So we rebuild only when we must.",
+]
+section = "When parts overlap: build the surface again"
+
+[[question]]
+ask = "Chair A and chair B have an overlap of 0.8. Where do they go?"
+choices = [
+    "One into training and one into the test",
+    "Both into the same split",
+    "Both are removed",
+]
+answer = 1
+why = [
+    "Then the model has nearly seen the test shape. This is a data leak.",
+    "They are different enough to keep, but too similar to separate.",
+    "Only copies above 0.9 are removed, and one of them stays.",
+]
+section = "Copies and the split"
+
+[[question]]
+ask = "Why do most query points lie near the surface?"
+choices = [
+    "Distances are faster to compute there",
+    "The details of the shape are there",
+    "Points far away have no distance",
+]
+answer = 1
+why = [
+    "The cost is the same everywhere.",
+    "Far from the surface, all shapes look nearly the same.",
+    "Every point has a distance. We also keep some far points.",
+]
+section = "Sample what the network will see"

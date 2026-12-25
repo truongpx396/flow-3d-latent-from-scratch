@@ -1,0 +1,65 @@
+# Builds the website on every change that touches it, and publishes it from main (FR-063).
+# Nothing is published until the owner does two things once in the repository settings:
+#   1. Pages > Source: GitHub Actions
+#   2. Secrets and variables > Actions > Variables: PUBLISH_WEBSITE = yes
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "docs/**"
+      - "chapters/**"
+      - "appendix/**"
+      - "tools/build_chapters.py"
+      - "zensical.toml"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Write the chapter pages, with pictures and saved 3D shapes
+        run: uv run --only-group docs python tools/build_chapters.py --site
+      - name: Build
+        run: uv run --only-group docs zensical build --clean
+      - uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: site
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_WEBSITE == 'yes'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,29 @@
+id = "ch03"
+title = "From Messy Models to Training Data"
+part = "I"
+story = [1]
+goals = [
+    "Decide from its license whether a 3D model may be used",
+    "Repair a broken mesh, or give a clear reason to reject it",
+    "Sample points, distances and pictures from a clean mesh",
+    "Split shapes into training and test data without leaks",
+]
+needs_chapters = ["ch01", "ch02"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "shape_source"
+reading_minutes = 55
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 1
+memory_gb = 2
+disk_gb = 0.1

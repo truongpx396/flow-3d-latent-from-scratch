@@ -185,13 +185,15 @@ def l_shape_distance(points: torch.Tensor) -> torch.Tensor:
     return torch.stack([box_distance(points, low, high) for low, high in boxes]).amin(dim=0)
 
 
-def l_shape_mesh() -> Mesh:
-    """The "L" as a closed mesh, built from the faces of its filled cells."""
-    lines = [np.unique(L_BOXES[:, :, axis].ravel()) for axis in range(3)]
+def boxes_mesh(boxes: np.ndarray) -> Mesh:
+    """Boxes (count, 2, 3) joined into one closed mesh without any walls inside."""
+    # Rounding joins sides that differ only by a tiny calculation error.
+    lines = [np.unique(boxes[:, :, axis].round(9).ravel()) for axis in range(3)]
     middle = np.stack(
         np.meshgrid(*[(line[1:] + line[:-1]) / 2 for line in lines], indexing="ij"), axis=-1
     )
-    full = (l_shape_distance(torch.as_tensor(middle)) < 0).numpy()
+    low, high = boxes[:, None, None, None, 0], boxes[:, None, None, None, 1]
+    full = ((middle > low) & (middle < high)).all(axis=-1).any(axis=0)
     vertices: dict[tuple, int] = {}
     faces = []
     for cell in np.argwhere(full):
@@ -213,3 +215,8 @@ def l_shape_mesh() -> Mesh:
                 faces += [[ring[0], ring[1], ring[2]], [ring[0], ring[2], ring[3]]]
     points = np.array([[lines[a][key[a]] for a in range(3)] for key in vertices])
     return Mesh(points, np.array(faces))
+
+
+def l_shape_mesh() -> Mesh:
+    """The "L" as a closed mesh."""
+    return boxes_mesh(L_BOXES)

@@ -1,0 +1,74 @@
+[[question]]
+ask = "Why does an autoencoder trained on chairs fail on trees?"
+choices = [
+    "Trees have too many triangles",
+    "It learned the patterns of chairs, and trees do not follow them",
+    "Its latent has the wrong scale",
+]
+answer = 1
+why = [
+    "It never sees triangles. It sees distances.",
+    "It is like the row (3, 0, 0, −3) on paper: without the pattern, everything is lost.",
+    "The scale is the same for every shape and does not help here.",
+]
+section = "Work it out on paper"
+
+[[question]]
+ask = "What does the KL term do?"
+choices = [
+    "It pulls the codes towards a standard bell curve",
+    "It makes the rebuilt shapes sharper",
+    "It makes the model smaller",
+]
+answer = 0
+why = [
+    "So the codes stay close together, and small errors do little harm.",
+    "It does the opposite: with more KL, details get lost.",
+    "The number of weights does not change.",
+]
+section = "A tidy latent space"
+
+[[question]]
+ask = "Which shapes should you use to judge an autoencoder?"
+choices = [
+    "The training shapes",
+    "Unseen shapes, and only the best results",
+    "Unseen shapes, with the worst results included",
+]
+answer = 2
+why = [
+    "The model may know them by heart.",
+    "The best results hide the problems.",
+    "The worst cases show you what to improve next.",
+]
+section = "Original and rebuilt, side by side"
+
+[[question]]
+ask = "You add more channels to the latent. What usually happens?"
+choices = [
+    "Rebuilding and generation both get easier",
+    "Rebuilding gets better, and generation gets harder",
+    "Rebuilding gets worse, and generation gets easier",
+]
+answer = 1
+why = [
+    "There is no free gain. The generator must now invent more numbers.",
+    "The code has more room for details, but there is more to generate.",
+    "This is what fewer channels do.",
+]
+section = "Good rebuilding or easy generation?"
+
+[[question]]
+ask = "Your decoder makes blobs from generated codes, but works well with encoded shapes. What do you check first?"
+choices = [
+    "Whether the codes were scaled back before decoding",
+    "Whether the learning rate was too small",
+    "Whether marching cubes is broken",
+]
+answer = 0
+why = [
+    "The generator works with scaled codes. The decoder needs the original scale.",
+    "The decoder already works with encoded shapes, so it is trained.",
+    "Then encoded shapes would look bad too.",
+]
+section = "The scale of the latent"

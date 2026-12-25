@@ -1,0 +1,31 @@
+# Flow matching on small 3D grids, on a laptop without a GPU.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "ch04"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"
+categories = ["box"]     # one family, because the run is short
+grid = 16
+train_shapes = 1000
+test_shapes = 64
+
+[generator]
+width = 96
+layers = 3
+heads = 4
+
+[train]
+steps = 700
+batch_size = 64
+max_minutes = 15
+
+[optim]
+lr = 3e-3
+warmup_steps = 30
+
+[sample]
+steps = 20

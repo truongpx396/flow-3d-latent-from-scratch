@@ -1,0 +1,7 @@
+# TODO(fill): what this run shows. No GPU needed.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "@ID@"
+size = "smoke"
+seed = 0

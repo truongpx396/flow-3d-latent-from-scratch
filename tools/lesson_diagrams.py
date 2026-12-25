@@ -1,0 +1,199 @@
+"""The diagrams of all lessons. Run this file after changing one.
+
+python tools/lesson_diagrams.py
+"""
+
+from pathlib import Path
+
+from diagrams import Diagram, color_key
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def ch00_pipeline() -> Diagram:
+    """The five parts of every 3D generator."""
+    d = Diagram(880, 190, "Shapes, autoencoder, generator, decoder and report, joined by arrows")
+    d.box("source", 15, 30, "Shapes", "shape", width=120)
+    d.box("coder", 195, 30, "Autoencoder\nmakes them small", "network", width=150)
+    d.box("maker", 405, 30, "Generator\nnoise to shape", "network", width=140)
+    d.box("decoder", 605, 30, "Decoder\ntriangles", "file", width=110)
+    d.box("report", 755, 30, "Report\nscores", "loss", width=110)
+    for a, b in (
+        ("source", "coder"),
+        ("coder", "maker"),
+        ("maker", "decoder"),
+        ("decoder", "report"),
+    ):
+        d.arrow(a, b)
+    d.box("noise", 415, 130, "Noise", "noise", width=120, height=48)
+    d.arrow("noise", "maker")
+    return d
+
+
+def ch01_loop() -> Diagram:
+    """Guess, compare, slope, step."""
+    d = Diagram(720, 210, "The training loop: guess, compare with the truth, change the weights")
+    d.box("points", 20, 30, "Points\n(batch, 3)", "shape")
+    d.box("net", 210, 30, "Network\nweights", "network")
+    d.box("loss", 420, 30, "Loss\nhow wrong?", "loss")
+    d.box("truth", 580, 130, "Truth\n(batch,)", "shape", width=120)
+    d.arrow("points", "net")
+    d.arrow("net", "loss", "guess")
+    d.line((580, 162), (485, 97))
+    d.add("<path d='M 470 95 C 440 180, 290 180, 276 100' fill='none' stroke='#1f2937' "
+          "stroke-width='1.8' marker-end='url(#tip)'/>")  # fmt: skip
+    d.text(365, 182, "slopes change every weight a little", 12)
+    return d
+
+
+def ch02_forms() -> Diagram:
+    """The five forms and the tools between them."""
+    d = Diagram(780, 300, "A mesh becomes points or distances; distances become blocks or a mesh")
+    d.box("mesh", 20, 110, "Mesh\ntriangles", "shape")
+    d.box("grid", 320, 110, "Distance grid\n(n, n, n)", "shape", width=150)
+    d.box("points", 320, 20, "Points\n(count, 3)", "shape", width=150)
+    d.box("voxels", 620, 110, "Voxels\nfull or empty", "shape", width=140)
+    d.box("splats", 620, 20, "Splats\nsoft blobs", "shape", width=140)
+    d.arrow("mesh", "grid", "distance + side")
+    d.arrow("mesh", "points", "sample")
+    d.arrow("grid", "voxels", "sign")
+    d.arrow("points", "splats", "add size, color")
+    d.add("<path d='M 395 177 C 380 260, 110 260, 90 184' fill='none' stroke='#1f2937' "
+          "stroke-width='1.8' marker-end='url(#tip)'/>")  # fmt: skip
+    d.text(245, 262, "marching cubes", 12)
+    return d
+
+
+def ch02_cubes() -> Diagram:
+    """Two of the 256 cases of marching cubes."""
+    d = Diagram(560, 230, "Marching cubes: one inside corner gives a triangle, four give a square")
+    cases = (
+        (60, "one corner inside", {0}, [(0, 1), (0, 2), (0, 4)]),
+        (340, "four corners inside", {0, 1, 4, 5}, [(0, 2), (1, 3), (5, 7), (4, 6)]),
+    )
+    for left, words, full, cuts in cases:
+        place = {}
+        for i in range(8):
+            x, y, z = i & 1, i >> 1 & 1, i >> 2 & 1
+            place[i] = (left + 100 * x + 45 * (1 - z), 170 - 100 * y - 30 * (1 - z))
+        ends = [(*place[a], *place[b]) for a, b in cuts]
+        middle = [((x0 + x1) / 2, (y0 + y1) / 2) for x0, y0, x1, y1 in ends]
+        outline = " ".join(f"{x:.0f},{y:.0f}" for x, y in middle)
+        d.add(f"<polygon points='{outline}' fill='#93c5fd' fill-opacity='0.8' stroke='#1d4ed8' "
+              "stroke-width='2'/>")  # fmt: skip
+        for a in range(8):
+            for bit in (1, 2, 4):
+                if not a & bit:
+                    (x0, y0), (x1, y1) = place[a], place[a | bit]
+                    d.add(f"<line x1='{x0}' y1='{y0}' x2='{x1}' y2='{y1}' stroke='#6b7280' "
+                          "stroke-width='1.4'/>")  # fmt: skip
+        for i, (x, y) in place.items():
+            paint = "#1f2937" if i in full else "#ffffff"
+            d.add(f"<circle cx='{x}' cy='{y}' r='6' fill='{paint}' stroke='#1f2937' "
+                  "stroke-width='1.6'/>")  # fmt: skip
+        d.text(left + 72, 215, words, 13)
+    return d
+
+
+def ch03_line() -> Diagram:
+    """The cleaning line."""
+    d = Diagram(800, 220, "The cleaning line: license, clean, copies, split, samples")
+    names = ("License\nmay we use it?", "Clean\nrepair", "Copies\ncompare all")
+    names += ("Split\ntrain or test", "Samples\npoints, views")
+    for i, name in enumerate(names):
+        d.box(f"b{i}", 20 + 156 * i, 30, name, "shape" if i == 4 else "step", width=126)
+        if i:
+            d.arrow(f"b{i - 1}", f"b{i}")
+        if i < 3:
+            d.line((83 + 156 * i, 97), (83 + 156 * i, 150))
+    d.text(240, 175, "rejected, always with a reason in the report", 13)
+    return d
+
+
+def ch04_overview() -> Diagram:
+    """Noise, model, small steps, data."""
+    d = Diagram(720, 170, "The model turns noise into data in many small steps")
+    d.box("noise", 20, 50, "Noise\nt = 0", "noise")
+    d.box("model", 250, 50, "Model\nwhich way?", "network")
+    d.box("data", 560, 50, "Data\nt = 1", "shape")
+    d.arrow("noise", "model", "place, time")
+    d.arrow("model", "data", "many small steps")
+    d.text(310, 148, "ask again after every step", 12)
+    d.add("<path d='M 440 88 C 440 150, 400 150, 390 118' fill='none' stroke='#1f2937' "
+          "stroke-width='1.8' marker-end='url(#tip)'/>")  # fmt: skip
+    return d
+
+
+def ch05_overview() -> Diagram:
+    """What goes into a diffusion transformer, and what comes out."""
+    d = Diagram(800, 230, "Noisy tokens pass a stack of blocks that time and label steer")
+    d.box("noisy", 20, 30, "Noisy tokens\n(batch, 64, 64)", "noise", width=150)
+    d.box("place", 20, 140, "Positions\nwhere am I?", "step", width=150)
+    d.box("net", 270, 30, "Blocks: look, think\nrepeated 3 times", "network", width=210)
+    d.box("clean", 610, 30, "Clean tokens\n(batch, 64, 64)", "shape", width=160)
+    d.box("steer", 300, 140, "Time and label\n(batch, width)", "step", width=150)
+    d.arrow("noisy", "net", "widen")
+    d.arrow("net", "clean", "narrow")
+    d.line((170, 160), (268, 88))
+    d.line((375, 138), (375, 98))
+    return d
+
+
+def ch06_overview() -> Diagram:
+    """Shape, encoder, latent, decoder, shape."""
+    d = Diagram(860, 190, "The encoder squeezes a shape, and the decoder rebuilds it")
+    d.box("shape", 15, 30, "Shape\n32,768 numbers", "shape", width=140)
+    d.box("encoder", 190, 30, "Encoder\nsqueeze", "network", width=120)
+    d.box("latent", 345, 30, "Latent\n64 x 8 = 512", "latent", width=130)
+    d.box("decoder", 510, 30, "Decoder\nrebuild", "network", width=120)
+    d.box("back", 665, 30, "Rebuilt shape\n32,768 numbers", "shape", width=150)
+    for a, b in (("shape", "encoder"), ("encoder", "latent"), ("latent", "decoder")):
+        d.arrow(a, b)
+    d.arrow("decoder", "back")
+    d.add("<path d='M 740 97 C 730 165, 100 165, 85 101' fill='none' stroke='#b91c1c' "
+          "stroke-width='1.8' stroke-dasharray='10 3' marker-end='url(#tip)'/>")  # fmt: skip
+    d.text(412, 172, "loss: both must look the same", 13)
+    return d
+
+
+def ch07_overview() -> Diagram:
+    """The two trainings, and the way from noise to a mesh."""
+    d = Diagram(
+        880, 330, "Train: shapes become latents. Generate: noise becomes a latent and a mesh"
+    )
+    d.text(20, 24, "Generate a new shape", 13, bold=True, anchor="start")
+    d.box("noise", 20, 40, "Noise\n64 x 8", "noise", width=110)
+    d.box("flow", 170, 40, "Flow model\n25 steps", "network", width=130)
+    d.box("latent", 340, 40, "Latent\nscaled back", "latent", width=130)
+    d.box("decoder", 510, 40, "Decoder\nrebuild", "network", width=120)
+    d.box("grid", 670, 40, "Distances\n32 x 32 x 32", "shape", width=120)
+    d.box("mesh", 670, 150, "Mesh\nmarching cubes", "file", width=120)
+    for a, b in (("noise", "flow"), ("flow", "latent"), ("latent", "decoder"), ("decoder", "grid")):
+        d.arrow(a, b)
+    d.line((730, 106), (730, 146))
+    d.text(20, 214, "Train, before that", 13, bold=True, anchor="start")
+    d.box("shapes", 20, 230, "Shapes\n4,000 grids", "shape", width=110)
+    d.box("encoder", 170, 230, "Encoder\nsqueeze", "network", width=130)
+    d.box("codes", 340, 230, "Latents\nscaled, kept", "latent", width=130)
+    d.box("loss", 510, 230, "Flow loss\ntrains the model", "loss", width=140)
+    for a, b in (("shapes", "encoder"), ("encoder", "codes"), ("codes", "loss")):
+        d.arrow(a, b)
+    return d
+
+
+DIAGRAMS = {
+    "docs/images/diagram-key.svg": color_key,
+    "chapters/ch00_first_shapes/images/pipeline.svg": ch00_pipeline,
+    "chapters/ch01_training_loop/images/loop.svg": ch01_loop,
+    "chapters/ch02_storing_shapes/images/forms.svg": ch02_forms,
+    "chapters/ch02_storing_shapes/images/cubes.svg": ch02_cubes,
+    "chapters/ch03_training_data/images/line.svg": ch03_line,
+    "chapters/ch07_latent_generator/images/overview.svg": ch07_overview,
+    "chapters/ch06_autoencoder/images/overview.svg": ch06_overview,
+    "chapters/ch05_transformer/images/overview.svg": ch05_overview,
+    "chapters/ch04_flow_matching/images/overview.svg": ch04_overview,
+}
+
+if __name__ == "__main__":
+    for path, draw in DIAGRAMS.items():
+        print(draw().save(ROOT / path))

@@ -1,0 +1,33 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' width='800' height='220' role='img' aria-label='The cleaning line: license, clean, copies, split, samples'>
+<title>The cleaning line: license, clean, copies, split, samples</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='800' height='220' rx='10' fill='#ffffff'/>
+<rect x='20' y='30' width='126' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='83.0' y='43' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='83.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>License</text>
+<text x='83.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>may we use it?</text>
+<line x1='83.0' y1='97.0' x2='83.0' y2='150.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='176' y='30' width='126' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='239.0' y='43' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='239.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Clean</text>
+<text x='239.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>repair</text>
+<line x1='146.0' y1='62.0' x2='173.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='239.0' y1='97.0' x2='239.0' y2='150.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='332' y='30' width='126' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='395.0' y='43' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='395.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Copies</text>
+<text x='395.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>compare all</text>
+<line x1='302.0' y1='62.0' x2='329.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='395.0' y1='97.0' x2='395.0' y2='150.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='488' y='30' width='126' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='551.0' y='43' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='551.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Split</text>
+<text x='551.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>train or test</text>
+<line x1='458.0' y1='62.0' x2='485.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='644' y='30' width='126' height='64' rx='8' fill='#dbeafe' stroke='#1d4ed8' stroke-width='1.8' stroke-dasharray=''/>
+<text x='707.0' y='43' font-size='10' fill='#1d4ed8' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>shape</text>
+<text x='707.0' y='63.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Samples</text>
+<text x='707.0' y='79.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>points, views</text>
+<line x1='614.0' y1='62.0' x2='641.0' y2='62.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<text x='240' y='175' font-size='13' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>rejected, always with a reason in the report</text>
+</svg>

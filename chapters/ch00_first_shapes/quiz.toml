@@ -1,0 +1,56 @@
+[[question]]
+ask = "A cell of a distance grid holds the value -0.2. Where is the cell?"
+choices = ["Outside the shape", "Inside the shape", "Exactly on the surface"]
+answer = 1
+why = [
+    "Outside cells have positive values.",
+    "Negative means inside, here 0.2 away from the surface.",
+    "On the surface the value is 0.",
+]
+section = "Meet the training shapes"
+
+[[question]]
+ask = "What does the generator start from when it makes a new shape?"
+choices = ["A training shape", "Random noise", "An empty grid of zeros", "A photo"]
+answer = 1
+why = [
+    "Then it could only change known shapes.",
+    "It removes noise in small steps until a shape is left.",
+    "Zeros are always the same, so every result would be the same too.",
+    "Photos come in chapter 11.",
+]
+section = "How noise becomes a shape"
+
+[[question]]
+ask = "All new shapes have an overlap of 1.00 with a training shape. What does that mean?"
+choices = ["The model is perfect", "The model copies its training shapes", "Training was too short"]
+answer = 1
+why = [
+    "A perfect generator makes new shapes, not copies.",
+    "An overlap of 1.00 means that both shapes fill exactly the same cells.",
+    "Short training gives rough shapes with a low overlap.",
+]
+section = "Look at your shapes"
+
+[[question]]
+ask = "You double the number of cells along each side of a grid. How many times more cells are there?"
+choices = ["2", "4", "8"]
+answer = 2
+why = [
+    "This is true for a line.",
+    "This is true for a flat picture.",
+    "The grid grows in three directions: 2 x 2 x 2 = 8.",
+]
+section = "Going bigger"
+
+[[question]]
+ask = "Which part turns a grid into triangles that other programs can open?"
+choices = ["The autoencoder", "The generator", "The decoder", "The reporter"]
+answer = 2
+why = [
+    "It makes shapes small and large again, but they stay grids.",
+    "It turns noise into a small shape.",
+    "It finds the surface and writes a mesh file.",
+    "It scores the result.",
+]
+section = "The five parts"

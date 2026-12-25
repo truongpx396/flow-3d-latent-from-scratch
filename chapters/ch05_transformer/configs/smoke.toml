@@ -1,0 +1,36 @@
+# A diffusion transformer that makes the shape you ask for. No GPU needed.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "ch05"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"
+categories = ["sphere", "box", "cylinder", "ring", "capsule"]
+grid = 16
+train_shapes = 4000
+test_shapes = 256
+
+[generator]
+width = 128
+layers = 3
+heads = 4
+predict = "clean"
+time_sampling = "middle"
+
+[condition]
+drop_rate = 0.1
+
+[train]
+steps = 900
+batch_size = 64
+max_minutes = 15
+
+[optim]
+lr = 2e-3
+
+[sample]
+steps = 25
+guidance = 2.0

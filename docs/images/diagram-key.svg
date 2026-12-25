@@ -1,7 +1,7 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 110' width='900' height='110' role='img' aria-label='One box of every kind: shape, latent, network, noise, loss and file'>
-<title>One box of every kind: shape, latent, network, noise, loss and file</title>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1047 110' width='1047' height='110' role='img' aria-label='One box of every kind: shape, latent, network, noise, loss, file, step'>
+<title>One box of every kind: shape, latent, network, noise, loss, file, step</title>
 <defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
-<rect width='900' height='110' rx='10' fill='#ffffff'/>
+<rect width='1047' height='110' rx='10' fill='#ffffff'/>
 <rect x='15' y='23' width='135' height='64' rx='8' fill='#dbeafe' stroke='#1d4ed8' stroke-width='1.8' stroke-dasharray=''/>
 <text x='82.5' y='36' font-size='10' fill='#1d4ed8' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>shape</text>
 <text x='82.5' y='64.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>A 3D shape</text>
@@ -20,4 +20,7 @@
 <rect x='750' y='23' width='135' height='64' rx='8' fill='#f3e8ff' stroke='#7e22ce' stroke-width='1.8' stroke-dasharray=''/>
 <text x='817.5' y='36' font-size='10' fill='#7e22ce' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>file</text>
 <text x='817.5' y='64.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>A saved file</text>
+<rect x='897' y='23' width='135' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='964.5' y='36' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='964.5' y='64.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>A step</text>
 </svg>

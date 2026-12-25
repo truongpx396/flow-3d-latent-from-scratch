@@ -1,0 +1,5 @@
+# Every checkpoint and data pack that `flow3d fetch` can download. Empty until release 2:
+# chapters 00 to 07 make everything they need themselves.
+# The rules are in specs/001-3d-latent-curriculum/contracts/artifact-manifest.md.
+
+artifact = []

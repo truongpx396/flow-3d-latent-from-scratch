@@ -1,0 +1,5 @@
+# Pretrained parts that this project may reuse. Empty until chapter 11.
+# Every entry needs: id, name, revision, url, license, commercial_use, scope, replacement, notes.
+# The rules are in specs/001-3d-latent-curriculum/data-model.md, section 12.
+
+component = []

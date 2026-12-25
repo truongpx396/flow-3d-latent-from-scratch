@@ -1,0 +1,168 @@
+# Every number that the lessons promise. After a change: python tools/check_targets.py --write
+# Low and high are the limits that the smoke tests accept, or a range that we expect.
+
+[[target]]
+id = "ch00.minutes"
+owner = "ch00"
+source = "SC-001"
+what = "Time to run the whole chapter"
+low = 1
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch00_first_shapes/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch00.overlap"
+owner = "ch00"
+source = "US1.1"
+what = "Average overlap of new shapes with their nearest training shape"
+low = 0.75
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch00_first_shapes/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch00.closed_meshes"
+owner = "ch00"
+source = "US1.1"
+what = "New meshes without holes"
+low = 0.9
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch00_first_shapes/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch01.chair_overlap"
+owner = "ch01"
+source = "lesson"
+what = "Overlap of the stored chair with the true chair"
+low = 0.85
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch01_training_loop/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch02.normal_error"
+owner = "ch02"
+source = "lesson"
+what = "Error of surface directions, 64 cells per side, from distances"
+low = 0.5
+high = 2
+unit = "degrees"
+label = "measured"
+run = "chapters/ch02_storing_shapes/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch03.repaired"
+owner = "ch03"
+source = "US1.2"
+what = "Average health score of the broken files after cleaning"
+low = 0.97
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch03_training_data/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch04.inside"
+owner = "ch04"
+source = "US1.3"
+what = "Dots that land inside their own piece of furniture"
+low = 0.75
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch04_flow_matching/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch05.good_shapes"
+owner = "ch05"
+source = "lesson"
+what = "New shapes that are good (overlap above 0.8)"
+low = 0.45
+high = 0.9
+unit = "share"
+label = "measured"
+run = "chapters/ch05_transformer/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch06.rebuilt"
+owner = "ch06"
+source = "US1.4"
+what = "Overlap of unseen shapes with their rebuilt versions"
+low = 0.88
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch06_autoencoder/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch07.good_shapes"
+owner = "ch07"
+source = "US1.5"
+what = "New shapes that are good (overlap above 0.8)"
+low = 0.5
+high = 0.9
+unit = "share"
+label = "measured"
+run = "chapters/ch07_latent_generator/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch07.one_piece"
+owner = "ch07"
+source = "US1.5"
+what = "New shapes that are in one piece"
+low = 0.6
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch07_latent_generator/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch07.minutes"
+owner = "ch07"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch07_latent_generator/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch07.study_hours"
+owner = "ch07"
+source = "SC-002"
+what = "Study time for chapters 00 to 07"
+low = 20
+high = 30
+unit = "hours"
+label = "estimate"

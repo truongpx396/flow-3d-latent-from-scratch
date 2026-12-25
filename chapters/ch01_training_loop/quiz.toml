@@ -1,0 +1,62 @@
+[[question]]
+ask = "`x` has the shape (8, 100, 3). What is the shape of `x.sum(dim=1)`?"
+choices = ["(8, 100)", "(8, 3)", "(100, 3)"]
+answer = 1
+why = [
+    "This would be the result of `dim=2`.",
+    "Direction 1 has size 100, and it disappears.",
+    "This would be the result of `dim=0`.",
+]
+section = "Tensors: boxes of numbers"
+
+[[question]]
+ask = "The slope of the loss for a weight is +4. What should training do with this weight?"
+choices = ["Make it larger", "Make it smaller", "Leave it alone"]
+answer = 1
+why = [
+    "A positive slope means that a larger weight gives a larger loss.",
+    "We step against the slope, so the weight goes down.",
+    "Only a slope of 0 leaves the weight where it is.",
+]
+section = "One learning step by hand"
+
+[[question]]
+ask = "Your loss grows from 0.5 to 80 within 20 steps. What do you try first?"
+choices = ["Train longer", "Use a larger network", "Lower the learning rate"]
+answer = 2
+why = [
+    "The steps jump over the valley. More of them make it worse.",
+    "The size of the network is not the problem here.",
+    "A growing loss is the clearest sign of steps that are too long.",
+]
+section = "How large should a step be?"
+
+[[question]]
+ask = "Why do we overfit one tiny batch before a long run?"
+choices = [
+    "It gives the network a good start",
+    "It finds bugs within seconds",
+    "It makes the long run faster",
+]
+answer = 1
+why = [
+    "We throw this network away and start again.",
+    "If a network cannot learn 64 points by heart, something is broken.",
+    "The long run takes as long as before. But you do not run it in vain.",
+]
+section = "Overfit one batch first"
+
+[[question]]
+ask = "Which three things must be saved to continue a run exactly?"
+choices = [
+    "The weights, the optimizer's memory and the step number",
+    "The weights, the training data and the loss",
+    "The weights, the learning rate and the code",
+]
+answer = 0
+why = [
+    "With these three, the next step is the same as without a break.",
+    "The data can be loaded again, and the loss is only a result.",
+    "These are in the settings and in git. The optimizer's memory is missing here.",
+]
+section = "A loop that survives a crash"

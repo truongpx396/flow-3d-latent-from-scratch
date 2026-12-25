@@ -1,0 +1,59 @@
+<!-- GENERATED from docs/targets.toml by tools/check_targets.py --write -->
+# Targets
+
+Every number that this project promises is listed here. *Measured* means that a real run gave this result. *Estimate* means that nobody has confirmed it yet, so do not rely on it.
+
+A range allows for luck and for different computers. Your result should lie inside it.
+
+## Chapter 00
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Time to run the whole chapter | 1 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| Average overlap of new shapes with their nearest training shape | 75% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| New meshes without holes | 90% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 01
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap of the stored chair with the true chair | 85% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 02
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Error of surface directions, 64 cells per side, from distances | 0.5 to 2 degrees | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 03
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Average health score of the broken files after cleaning | 97% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 04
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Dots that land inside their own piece of furniture | 75% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 05
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| New shapes that are good (overlap above 0.8) | 45% to 90% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 06
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap of unseen shapes with their rebuilt versions | 88% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 07
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| New shapes that are good (overlap above 0.8) | 50% to 90% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| New shapes that are in one piece | 60% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| Study time for chapters 00 to 07 | 20 to 30 hours | estimate | not yet |

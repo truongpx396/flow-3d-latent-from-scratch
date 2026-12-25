@@ -1,0 +1,12 @@
+object_id,title,creator,license,link,changes
+chair,Chair,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+low_chair,Chair with a low back,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+chair_again,"The first chair, three times as large",Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+table,Table,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+shelf,Shelf,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+lamp,Lamp,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+vase,Vase,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+bowling_pin,Bowling pin,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+broken_chair,"Damaged chair, for repair practice",Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+loose_triangles,Loose triangles that nobody can repair,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none
+chair_and_lamp,Two objects in one file,Flow-3D-Latent-from-Scratch,CC0-1.0,https://github.com/truongpx396/flow-3d-latent-from-scratch,none

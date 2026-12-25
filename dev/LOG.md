@@ -14,6 +14,44 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: does latent space help at 32 cells per side?
+
+- Question: is the generator of chapter 07 better than the raw-grid generator of chapter 00?
+- Setup: `chapters/ch07_latent_generator/configs/smoke.toml`, both generators about 1.2 million weights. 256 samples per run, or 128 for the long runs. CPU only on an Apple laptop, with several runs at the same time.
+- Result: "good" means an overlap above 0.8 with the nearest training shape. Two seeds, except for 1,200 steps.
+
+  | Generator steps | Raw grid | Latent |
+  |---|---|---|
+  | 250 | 0%, 0% | 53%, 58% |
+  | 500 | 50%, 46% | 68%, 67% |
+  | 1,200 | 74% | 73% |
+
+- Cost: about 7 minutes, free
+- Decision: the first draft claimed that latent space gives better shapes. That is wrong at this size. It learns faster, and the end result is equal. The lesson now shows a short race of 300 steps, and tells the reader about the tie.
+
+## 2026-12-25: how strong should the KL term be?
+
+- Question: which KL weight gives codes that survive small errors, and still rebuild well?
+- Setup: chapter 06, 300 steps, 256 unseen shapes, one run per value. The noise has half of the usual spread of the codes.
+- Result:
+
+  | KL weight | Exact codes | Disturbed codes |
+  |---|---|---|
+  | 0 | 0.951 | 0.837 |
+  | 0.001 | 0.952 | 0.854 |
+  | 0.1 | 0.926 | 0.896 |
+
+- Cost: about 2 minutes, free
+- Decision: use 0.001, because rebuilding limits everything that follows. Test 0.01 and 0.03 again when shapes get harder.
+
+## 2026-12-25: which parts of the transformer matter?
+
+- Question: what does each choice in chapter 05 bring?
+- Setup: chapter 05, raw-grid tokens, one run per variant. Differences below about 5 points can be luck.
+- Result: 75% good shapes with all parts, 74% with even times, 64% when predicting the velocity, 1% without positions.
+- Cost: about 4 minutes, free
+- Decision: keep all parts. Predict clean data while a token holds 64 numbers. Chapter 07 has 8 numbers per token, so it predicts the velocity.
+
 ## 2026-12-25: settings for the smoke speedrun
 
 - Question: which small settings give good formula shapes in a few minutes on a laptop?

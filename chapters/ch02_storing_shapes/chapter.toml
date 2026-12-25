@@ -1,0 +1,29 @@
+id = "ch02"
+title = "Ways to Store a Shape"
+part = "I"
+story = [1]
+goals = [
+    "Explain meshes, points, voxels, distance fields and splats in one sentence each",
+    "Convert one form into another with code you wrote yourself",
+    "Choose the right form for a job, and name what it loses",
+    "Notice a turned, mirrored or inside-out shape at first glance",
+]
+needs_chapters = ["ch00", "ch01"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 50
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[smoke]
+minutes = 1
+memory_gb = 2
+disk_gb = 0.1

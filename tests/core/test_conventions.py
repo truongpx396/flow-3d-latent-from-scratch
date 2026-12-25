@@ -78,3 +78,13 @@ def test_colors_convert_to_screen_values_and_back():
     linear = torch.linspace(0, 1, 11)
     assert torch.allclose(conv.srgb_to_linear(conv.linear_to_srgb(linear)), linear, atol=1e-6)
     assert conv.linear_to_srgb(torch.tensor(0.5)).item() == pytest.approx(0.7354, abs=1e-3)
+
+
+def test_boxes_with_nearly_equal_sides_make_no_slivers():
+    boxes = np.array([[[-0.25, 0, 0], [-0.25 + 0.08, 1, 1]], [[-0.17, 0, 0], [0.5, 1, 1]]])
+    mesh = conv.boxes_mesh(boxes)
+    corners = mesh.vertices[mesh.faces]
+    area = np.linalg.norm(
+        np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=-1
+    )
+    assert len(mesh.faces) == 20 and area.min() > 0.01

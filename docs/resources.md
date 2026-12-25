@@ -283,7 +283,7 @@ This is a summary, not legal advice. Read the license before shipping anything.
 
 ## 12. Proposed guide outline
 
-> **Superseded:** the current chapter list is the Chapter Map in [the specification](../specs/001-3d-latent-curriculum/spec.md). This table is the early sketch.
+> **Superseded:** the current chapter list is the Chapter Map in [the specification](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/specs/001-3d-latent-curriculum/spec.md). This table is the early sketch.
 
 💡 This whole section is a suggestion. Hardware figures are planning estimates and must be tested before publishing.
 

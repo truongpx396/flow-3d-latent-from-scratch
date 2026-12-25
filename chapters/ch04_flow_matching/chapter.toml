@@ -1,0 +1,30 @@
+id = "ch04"
+title = "Flow Matching from Scratch"
+part = "II"
+story = [1]
+goals = [
+    "Turn random noise into data by following small arrows",
+    "Train a network that predicts those arrows, in about ten lines of code",
+    "Choose a sampler and a number of steps, and measure the error",
+    "Steer the result with a label, and explain what guidance does",
+    "Explain how flow matching and diffusion are related",
+]
+needs_chapters = ["ch00", "ch01"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 45
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 2
+memory_gb = 1
+disk_gb = 0.1

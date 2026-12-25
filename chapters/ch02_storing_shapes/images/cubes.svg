@@ -1,0 +1,49 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 230' width='560' height='230' role='img' aria-label='Marching cubes: one inside corner gives a triangle, four give a square'>
+<title>Marching cubes: one inside corner gives a triangle, four give a square</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='560' height='230' rx='10' fill='#ffffff'/>
+<polygon points='155,140 105,90 82,155' fill='#93c5fd' fill-opacity='0.8' stroke='#1d4ed8' stroke-width='2'/>
+<line x1='105' y1='140' x2='205' y2='140' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='105' y1='140' x2='105' y2='40' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='105' y1='140' x2='60' y2='170' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='205' y1='140' x2='205' y2='40' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='205' y1='140' x2='160' y2='170' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='105' y1='40' x2='205' y2='40' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='105' y1='40' x2='60' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='205' y1='40' x2='160' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='60' y1='170' x2='160' y2='170' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='60' y1='170' x2='60' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='160' y1='170' x2='160' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='60' y1='70' x2='160' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<circle cx='105' cy='140' r='6' fill='#1f2937' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='205' cy='140' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='105' cy='40' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='205' cy='40' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='60' cy='170' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='160' cy='170' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='60' cy='70' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='160' cy='70' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<text x='132' y='215' font-size='13' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>one corner inside</text>
+<polygon points='385,90 485,90 440,120 340,120' fill='#93c5fd' fill-opacity='0.8' stroke='#1d4ed8' stroke-width='2'/>
+<line x1='385' y1='140' x2='485' y2='140' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='385' y1='140' x2='385' y2='40' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='385' y1='140' x2='340' y2='170' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='485' y1='140' x2='485' y2='40' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='485' y1='140' x2='440' y2='170' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='385' y1='40' x2='485' y2='40' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='385' y1='40' x2='340' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='485' y1='40' x2='440' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='340' y1='170' x2='440' y2='170' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='340' y1='170' x2='340' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='440' y1='170' x2='440' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<line x1='340' y1='70' x2='440' y2='70' stroke='#6b7280' stroke-width='1.4'/>
+<circle cx='385' cy='140' r='6' fill='#1f2937' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='485' cy='140' r='6' fill='#1f2937' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='385' cy='40' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='485' cy='40' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='340' cy='170' r='6' fill='#1f2937' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='440' cy='170' r='6' fill='#1f2937' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='340' cy='70' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<circle cx='440' cy='70' r='6' fill='#ffffff' stroke='#1f2937' stroke-width='1.6'/>
+<text x='412' y='215' font-size='13' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>four corners inside</text>
+</svg>
