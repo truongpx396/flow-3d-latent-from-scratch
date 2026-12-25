@@ -10,7 +10,7 @@
 | **A 3D artist or game developer who codes.** You want files for your own tools. | Chapter 00, then chapters 02 and 03 | Chapter 01, if you only want to use models | Chapters 16, 17 and 21 |
 | **A contributor.** You want to fix or add something. | The [chapters folder](https://github.com/truongpx396/flow-3d-latent-from-scratch/tree/main/chapters). Its page explains which file to edit. | Everything that your change does not touch | Your first pull request |
 
-Chapters after 11 are planned, but not written yet. The [roadmap](roadmap.md) shows the whole way.
+Chapters after 15 are planned, but not written yet. The [roadmap](roadmap.md) shows the whole way.
 
 ## Set up once
 
@@ -47,7 +47,7 @@ Run notebooks and programs from inside the chapter's folder.
 4. Change one number and run it again. Broken results teach you the most.
 5. Do the quiz without looking back.
 6. Do the exercises. They are where the learning happens.
-7. After chapters 01, 03 and 07, repair a broken model in a [debugging lab](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/labs/README.md).
+7. After chapters 01, 03, 07, 11 and 15, repair a broken model in a [debugging lab](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/labs/README.md).
 
 A chapter takes two to four hours. Two short evenings are better than one long night.
 

@@ -25,7 +25,7 @@ scale_up = "required"
 practitioner = "optional"
 
 [smoke]
-minutes = 7
+minutes = 4
 memory_gb = 3
 disk_gb = 0.2
 

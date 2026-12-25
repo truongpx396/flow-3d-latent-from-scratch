@@ -37,6 +37,6 @@ So you always have something that runs, and you always see what a chapter change
 
 ## Where the project is now
 
-Chapters 00 to 11 are written as drafts. The full-size runs of chapters 08 to 11 have not happened yet. They run, but no outside reader has tested them. The [front page](https://github.com/truongpx396/flow-3d-latent-from-scratch#contents) shows the state of every chapter.
+Chapters 00 to 15 are written as drafts. The full-size runs of chapters 08 to 15 have not happened yet. They run, but no outside reader has tested them. The [front page](https://github.com/truongpx396/flow-3d-latent-from-scratch#contents) shows the state of every chapter.
 
 Not sure where to begin? Read [how to use this course](how-to-use.md).

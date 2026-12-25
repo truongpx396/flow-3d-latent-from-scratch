@@ -27,7 +27,7 @@ After this chapter you can:
 |---|---|
 | Read first | chapter 02, chapter 03, chapter 06, chapter 12 |
 | Reading time | about 55 minutes |
-| Computing time | about 5 minutes on a laptop without a GPU |
+| Computing time | about 3 minutes on a laptop without a GPU |
 | Memory and disk | 3 GB and 0.1 GB |
 | Cost | nothing, it runs on your own computer |
 | Tracks | Laptop (required), Single-GPU (required), Scale-up (required), Practitioner (optional) |
@@ -169,6 +169,8 @@ def pick(band: Sparse, index) -> Sparse:
 ```
 
 Now the class itself. It has the same methods as a grid.
+
+One limit is good to know. A point between the cells takes its distance from its eight neighbor cells. Some of them can lie in a brick that the band left out. We measured it on 16 toys. For about 5 percent of the points within one cell of the surface, the distance came out too large. The side was right for every point, so the surface itself does not move.
 
 ```python
 class BandField(Field):
@@ -476,7 +478,7 @@ print(f"loss: {sum(losses[:20]) / 20:.2f} -> {sum(losses[-20:]) / 20:.3f}")
 Expected output:
 
 ```text
-1,126,696 weights, 300 steps in 207 s
+1,126,696 weights, 300 steps in 69 s
 loss: 0.38 -> 0.069
 ```
 
@@ -548,7 +550,7 @@ Expected output:
 
 ```text
 model    steps   tokens   overlap   F-score   angle
-dense      520      512      0.89     0.993     16°
+dense      811      512      0.90     0.995     15°
 sparse     300      153      0.91     0.987     14°
 ```
 

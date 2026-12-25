@@ -28,7 +28,7 @@ def test_latent_scaling_can_be_undone():
 
 
 def test_later_stages_name_their_chapter_and_typos_get_a_hint():
-    with pytest.raises(ValueError, match="chapter 13"):
-        stages.find("autoencoder", "sparse")
+    with pytest.raises(ValueError, match="chapter 19"):
+        stages.find("generator", "few_step")
     with pytest.raises(ValueError, match="Did you mean 'simple'"):
         stages.find("autoencoder", "simpel")

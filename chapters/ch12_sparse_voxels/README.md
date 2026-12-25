@@ -60,6 +60,16 @@ for n in (16, 32, 64, 128):
     print(f"{n:14} {n**3:14,} {active[n]:9,.0f} {active[n] / n**3:7.1%}")
 ```
 
+Expected output:
+
+```text
+cells per side      all cells    active   share
+            16          4,096       989   24.1%
+            32         32,768     4,566   13.9%
+            64        262,144    19,004    7.2%
+           128      2,097,152    72,516    3.5%
+```
+
 Look at two neighboring lines. Twice as many cells per side make eight times as many cells. But the active ones grow only about four times, because a surface is flat. It has two directions, not three.
 
 So the share of active cells halves with each step. At 256 cells per side, about 98 of 100 cells are empty. An ordinary network would still work through all of them.
@@ -102,6 +112,13 @@ below = torch.tensor([[1, -1]])
 for width, border in ((4, 0), (6, 1)):
     keys, wanted = flat_keys(places, width, border), flat_keys(below, width, border)[0]
     print(f"width {width}: keys {keys}. The cell below (1, 0) has {wanted}: {wanted in keys}")
+```
+
+Expected output:
+
+```text
+width 4: keys [3, 4, 5, 14]. The cell below (1, 0) has 3: True
+width 6: keys [10, 13, 14, 27]. The cell below (1, 0) has 12: False
 ```
 
 In 3D it works the same way, with one more digit for z and one for the object. A whole batch then fits into one list, and cells of different objects can never be neighbors.
@@ -192,6 +209,14 @@ back = to_dense(x)[:, 0]
 print("the same after a round trip:", torch.equal(back[keep], grids[keep]))
 ```
 
+Expected output:
+
+```text
+24 objects with 109,576 cells, [6818, 3704, 3744, 4962, 5280, 1644] ... in each
+first rows: [[0, 2, 8, 0], [0, 2, 8, 1], [0, 2, 8, 2]]
+the same after a round trip: True
+```
+
 ## Convolution on a list
 
 A convolution updates each cell with a weighted sum of its neighborhood. With a neighborhood of 3 × 3 × 3 cells, that makes 27 places. Every place has its own weights, and these are the same everywhere in the cube.
@@ -254,6 +279,14 @@ gap = (ours.values - theirs.movedim(1, -1)[keep]).abs().max().item()
 print(f"largest difference at active cells: {gap:.1e}")
 print(f"the dense result also has numbers in {(theirs.abs().sum(1) > 1e-6).sum():,} cells")
 print(f"our list still has {len(ours):,} cells")
+```
+
+Expected output:
+
+```text
+largest difference at active cells: 1.4e-06
+the dense result also has numbers in 197,648 cells
+our list still has 109,576 cells
 ```
 
 The numbers agree. But look at the last two lines. The ordinary convolution has spread into empty cells next to the surface. Ours has not: cells that were empty stay empty.
@@ -323,6 +356,15 @@ for name, level in (("32 cells per side", x), ("16 cells", half), ("8 cells", qu
 show(make_sheet(rows), "scales", "Six toys, and their active cells at three scales")
 ```
 
+Expected output:
+
+```text
+cells: 109,576 -> 19,346 -> 3,630
+the finer list came back: True
+```
+
+![Six toys, and their active cells at three scales](expected/images/scales.png)
+
 ## Attention on a list
 
 A convolution sees only its direct neighbors. A signal needs many layers to travel from one chair leg to another. And it cannot jump: where cells are missing, there is no road.
@@ -380,6 +422,13 @@ print(f"largest difference: {gap:.1e}")
 print(f"rows of {rows.shape[1]} tokens, {1 - real.float().mean():.0%} of them are filling")
 ```
 
+Expected output:
+
+```text
+largest difference: 8.9e-08
+rows of 320 tokens, 53% of them are filling
+```
+
 The filling costs time and gives nothing. The buckets from chapter 08 help: they put objects of similar size into one batch.
 
 Attention also has a price of its own. 700 tokens mean 490,000 pairs, and 7,000 tokens mean 49 million. So nobody runs it on the finest cells. The usual plan is this: convolution where cells are fine and many, attention where they are coarse and few.
@@ -423,6 +472,15 @@ with torch.no_grad():
         print(f"{times[0] * 1e3:10.1f} ms {times[1] * 1e3:5.1f} ms")
 ```
 
+Expected output:
+
+```text
+cells per side   memory: cube     list      time: cube     list
+            32       8.4 MB   3.2 MB        4.2 ms   3.5 ms
+            64      67.1 MB  12.8 MB       34.5 ms   7.8 ms
+           128     536.9 MB  51.5 MB     1755.4 ms  25.3 ms
+```
+
 On the coarse grid the list saves little, and it is not even faster. Looking up neighbors has its price. With each step the gap grows, because the cube grows by eight and the list by four.
 
 Do not expect such factors for the time on every computer. Ordinary convolutions are among the best-tuned programs in the world, and graphics cards love regular cubes. Our loop over 27 neighbors is made for reading, not for speed.
@@ -451,6 +509,18 @@ for i in range(6):
     guess, counted = 2 * area * 64**2, touched(fine).sum().item()
     errors.append(guess / counted)
     print(f"{toys[i].names()[0]:8} {area:8.2f} {guess:13,.0f} {counted:9,}")
+```
+
+Expected output:
+
+```text
+object       area   guess at 64   counted
+bed          2.91        23,810    27,168
+sofa         1.97        16,152    15,586
+stool        2.09        17,097    16,896
+bed          2.11        17,279    19,926
+bed          2.33        19,121    21,280
+lamp         0.93         7,589     7,072
 ```
 
 The guess misses by some percent, because cells at an edge or inside a thin board belong to two sides at once. For planning, this is good enough. In the exercises, you turn it into gigabytes.

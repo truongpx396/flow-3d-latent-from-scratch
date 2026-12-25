@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 5.5 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-26 (Darwin arm64, CPU only, 5.1 minutes in total). Your numbers may differ a little.
 
 <!-- cell 63dc3d609d1c -->
 
@@ -60,19 +60,19 @@ No output.
 
 No output.
 
-<!-- cell 297683e51793 -->
+<!-- cell b9b64c0068d7 -->
 
 No output.
 
-<!-- cell ba59d66916c5 -->
+<!-- cell df217e9b4a06 -->
 
 ```text
-autoencoder: 126 s
-photos and generator: 127 s
+autoencoder: 100 s
+photos and generator: 105 s
 loss 1.64 -> 0.48
 ```
 
-<!-- cell 5715569bb39f -->
+<!-- cell 87a4d7601e90 -->
 
 ```text
 [picture] from_photos.png: Unseen photos, the true shapes, and what the model made
@@ -80,7 +80,7 @@ overlap with the shape in the photo: 0.54
 overlap with the shape in another photo: 0.16
 ```
 
-<!-- cell 7aa6ac6620af -->
+<!-- cell 624225d9a654 -->
 
 ```text
 strength   match   variety   in one piece
@@ -92,7 +92,7 @@ strength   match   variety   in one piece
 [picture] strengths.png: The same photos and the same noise with five strengths
 ```
 
-<!-- cell bd8bd3f9a2ae -->
+<!-- cell a400699bbc03 -->
 
 ```text
 outlines from the front: overlap between tries 0.75
@@ -100,7 +100,7 @@ outlines from the side: overlap between tries 0.65
 [picture] hidden.png: Front photos, and three tries for each, seen from the side
 ```
 
-<!-- cell 4a8820fa0037 -->
+<!-- cell ddca32a52a8b -->
 
 ```text
 all steps            match 0.54
@@ -109,12 +109,12 @@ not framed           match 0.11
 [picture] steps.png: The same toys with all steps, and with one step left out
 ```
 
-<!-- cell a32be2191088 -->
+<!-- cell 75d6fcd1d0b9 -->
 
 ```text
 [picture] real_photos.png: Real photos, and what our toy model makes of them
 ```
 
-<!-- cell 4cadab6ed165 -->
+<!-- cell 5311b3e9e4c4 -->
 
 No output.

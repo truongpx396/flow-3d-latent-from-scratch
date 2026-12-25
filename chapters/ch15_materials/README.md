@@ -27,7 +27,7 @@ After this chapter you can:
 |---|---|
 | Read first | chapter 11, chapter 13, chapter 14 |
 | Reading time | about 45 minutes |
-| Computing time | about 7 minutes on a laptop without a GPU |
+| Computing time | about 4 minutes on a laptop without a GPU |
 | Memory and disk | 3 GB and 0.2 GB |
 | Cost | nothing, it runs on your own computer |
 | Tracks | Laptop (required), Single-GPU (optional), Scale-up (required), Practitioner (optional) |
@@ -60,6 +60,13 @@ cloth = torch.tensor([0.50, 0.04, 0.04])
 seen = cloth * math.cos(math.radians(60))
 print("what we see:   ", [round(v, 2) for v in seen.tolist()])
 print("in a file:     ", [round(v, 2) for v in linear_to_srgb(seen).tolist()])
+```
+
+Expected output:
+
+```text
+what we see:    [0.25, 0.02, 0.02]
+in a file:      [0.54, 0.15, 0.15]
 ```
 
 ## Three things to know about a spot
@@ -176,8 +183,10 @@ for name, (*color, metal) in things.items():
         row.append(develop(photo).numpy())
     rows.append((f"{name}, roughness 0.15 to 1", np.stack(row)))
 words = "Two rows of balls: red plastic and brass, from smooth on the left to rough on the right"
-show(make_sheet(rows), "balls", words)
+show(make_sheet(rows), "balls", words, exact=True)
 ```
+
+![Two rows of balls: red plastic and brass, from smooth on the left to rough on the right](expected/images/balls.png)
 
 ## Painted furniture
 
@@ -260,8 +269,16 @@ seconds = time.perf_counter() - start
 print(f"{len(train)} objects with photos {tuple(photos.shape[1:])} in {seconds:.0f} s")
 shown = photos[:7, 0].permute(0, 2, 3, 1).numpy().repeat(2, 1).repeat(2, 2)
 rows = [("photos in random light", shown)]
-show(make_sheet(rows), "photos", "Seven pieces of painted furniture, each in its own light")
+show(make_sheet(rows), "photos", "Seven painted pieces, each in its own light", exact=True)
 ```
+
+Expected output:
+
+```text
+1000 objects with photos (2, 3, 64, 64) in 20 s
+```
+
+![Seven painted pieces, each in its own light](expected/images/photos.png)
 
 ## Paint on the same cells
 
@@ -483,6 +500,12 @@ seconds = fit(coder, steps, peak, lambda: coder.loss(train[torch.randint(0, many
 print(f"autoencoder for shape and materials: {seconds:.0f} s")
 ```
 
+Expected output:
+
+```text
+autoencoder for shape and materials: 204 s
+```
+
 ## How wrong is a color?
 
 We need one number for "these two pictures have different colors". The usual one is called *Delta E*. It is made so that equal steps look equal to our eyes:
@@ -534,6 +557,13 @@ with torch.no_grad():
     rebuilt = coder.decode(known)
 results = {"rebuilt by the autoencoder": compare(rebuilt)}
 table(results)
+```
+
+Expected output:
+
+```text
+                                      noon   evening    studio
+rebuilt by the autoencoder             2.9       2.2       2.9
 ```
 
 ## A flow model that paints
@@ -628,6 +658,16 @@ results["painted from a wrong photo"] = compare(paint(test_photos[:, 0].roll(1, 
 table(results)
 ```
 
+Expected output:
+
+```text
+material stage: 266 s
+                                      noon   evening    studio
+rebuilt by the autoencoder             2.9       2.2       2.9
+painted from the photo                 7.2       5.5       6.9
+painted from a wrong photo            25.3      20.8      25.4
+```
+
 And now with our own eyes. Each object stands next to the true one, in all three lights.
 
 ```python
@@ -647,8 +687,10 @@ for light in ("noon", "evening"):
         row = np.stack([look(of(painted, i), i, light) for i in range(6)])
         rows.append((f"{name}, {light}", row))
 words = "Six photos, and the painted objects next to the true ones at noon and in the evening"
-show(make_sheet(rows), "painted", words)
+show(make_sheet(rows), "painted", words, exact=True)
 ```
+
+![Six photos, and the painted objects next to the true ones at noon and in the evening](expected/images/painted.png)
 
 The model takes most of the light out of the photo. It works from any side, so it must also guess what the photo does not show.
 
@@ -703,8 +745,20 @@ for name, paint_for in (
     row = [look(paint_for(i), i, light) for i in (0, 1) for light in LIGHTS]
     rows.append((name, np.stack(row)))
 words = "Two objects in three lights: true material, our paint, and copies of an evening photo"
-show(make_sheet(rows), "baked", words)
+show(make_sheet(rows), "baked", words, exact=True)
 ```
+
+Expected output:
+
+```text
+                                      noon   evening    studio
+rebuilt by the autoencoder             2.9       2.2       2.9
+painted from the photo                 7.2       5.5       6.9
+painted from a wrong photo            25.3      20.8      25.4
+copied from an evening photo          19.7      13.9      22.8
+```
+
+![Two objects in three lights: true material, our paint, and copies of an evening photo](expected/images/baked.png)
 
 In the last row, both chairs are too dark at noon, and one side looks as if it were in the shade. Even in the evening the copy is wrong. The evening light falls on it twice: once from the lamp, and once from its own color.
 
@@ -775,6 +829,15 @@ for name, part, _ in model.parts():
     print(f"{name:24}{sum(p.numel() for p in part.parameters()) / 1e6:5.1f} million weights")
 ```
 
+Expected output:
+
+```text
+structure_autoencoder     0.2 million weights
+structure_generator       1.0 million weights
+material_generator        1.7 million weights
+generator                 1.7 million weights
+```
+
 ## Before and after
 
 This table compares the generator before and after this chapter. The color errors are from our recorded run, as an average over the three lights.
@@ -792,7 +855,7 @@ Is the paint good enough? There is no single number for all uses. The goals of t
 
 ## The script
 
-`script.py` trains all models with the pipeline, one after another: the autoencoder, both structure models, the material stage and the detail stage. This takes longer than the lesson, about LONG_MINUTES minutes. In the end, `flow3d sample` gives you painted shapes.
+`script.py` trains all models with the pipeline, one after another: the autoencoder, both structure models, the material stage and the detail stage. This takes longer than the lesson, about 9 minutes on our laptop. Then `flow3d sample` draws new painted shapes into the file `painted.png`. The 3D files themselves get their colors in chapter 16.
 
 ```python
 import argparse
@@ -834,7 +897,7 @@ def main(argv: list[str] | None = None) -> Path:
 |---|---|---|---|
 | Spots per side of the cube | 32 | 128 | 256 to 512 |
 | Numbers for each token | 8 for the shape, 8 for the paint | 16 and 16 | 32 and 32 |
-| Weights of the material stage | 1 million | 100 million | 300 million and more |
+| Weights of the material stage | 2 million | 100 million | 300 million and more |
 | Objects with materials | 1,000 toys | Those of our furniture pack with textures | Hundreds of thousands |
 
 The settings for the baseline are in [configs/full.toml](configs/full.toml). Nobody has run them yet. Our capstone at baseline size makes shapes only, so this stage has its own budget.

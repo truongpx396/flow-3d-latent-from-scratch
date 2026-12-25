@@ -27,7 +27,7 @@ After this chapter you can:
 |---|---|
 | Read first | chapter 10, chapter 11, chapter 13 |
 | Reading time | about 50 minutes |
-| Computing time | about 8 minutes on a laptop without a GPU |
+| Computing time | about 5 minutes on a laptop without a GPU |
 | Memory and disk | 3 GB and 0.2 GB |
 | Cost | nothing, it runs on your own computer |
 | Tracks | Laptop (required), Single-GPU (required), Scale-up (required), Practitioner (optional) |
@@ -79,6 +79,20 @@ def paint(structure: torch.Tensor, detail: torch.Tensor) -> torch.Tensor:
 for row in paint(structure, detail).tolist():
     print("".join("#" if pixel else "." for pixel in row))
 print(f"{structure.numel()} answers and {detail.numel()} numbers, instead of 64 numbers")
+```
+
+Expected output:
+
+```text
+..####..
+..##.#..
+..##....
+..##....
+..##....
+..##....
+..##.#..
+..####..
+16 answers and 24 numbers, instead of 64 numbers
 ```
 
 ## The shapes and the photos
@@ -144,6 +158,13 @@ with torch.no_grad():
     rebuilt = coder.decode(test_codes).values
 print(f"shape autoencoder: {seconds:.0f} s, overlap {overlap(rebuilt, test.values).mean():.2f}")
 print(f"tokens for each object: {codes.mask.sum(1).float().mean():.0f} on average")
+```
+
+Expected output:
+
+```text
+shape autoencoder: 71 s, overlap 0.89
+tokens for each object: 136 on average
 ```
 
 ## Stage 1: squeeze the structure
@@ -239,6 +260,12 @@ seconds = fit(
 with torch.no_grad():
     rough_score = agree(rough.decode(rough.encode(test_cubes)) > 0, test_cubes)
 print(f"structure autoencoder: {seconds:.0f} s, unseen structures agree by {rough_score:.1%}")
+```
+
+Expected output:
+
+```text
+structure autoencoder: 12 s, unseen structures agree by 100.0%
 ```
 
 ## Tokens that know their place
@@ -395,6 +422,14 @@ print(f"new structures agree with the object in the photo by {agree(made, test_c
 print(f"with another object: {agree(made, test_cubes.roll(1, 0)):.0%}")
 ```
 
+Expected output:
+
+```text
+stage 1: 82 s
+new structures agree with the object in the photo by 73%
+with another object: 30%
+```
+
 Let us look at the first result. Each blue block has 8 × 8 × 8 cells.
 
 ```python
@@ -423,6 +458,8 @@ show(
     "Seven photos, the structures that stage 1 made from them, and the true ones",
 )
 ```
+
+![Seven photos, the structures that stage 1 made from them, and the true ones](expected/images/stage1.png)
 
 ## Stage 2: fill in the detail
 
@@ -498,6 +535,14 @@ rows = [
 show(make_sheet(rows), "stage2", "Seven photos, the result after each stage, and the true objects")
 ```
 
+Expected output:
+
+```text
+stage 2: 80 s
+```
+
+![Seven photos, the result after each stage, and the true objects](expected/images/stage2.png)
+
 ## Which stage makes the errors?
 
 With two stages, there is a good question to ask: who is to blame? We can find out, because we can replace each stage with the truth.
@@ -520,6 +565,15 @@ blame = {
 print("                               overlap   F-score at 2%")
 for name, (a, b) in blame.items():
     print(f"{name:30} {a:7.2f} {b:12.2f}")
+```
+
+Expected output:
+
+```text
+                               overlap   F-score at 2%
+only the autoencoder              0.89         0.99
+true structure, then stage 2      0.60         0.66
+stage 1, then stage 2             0.45         0.50
 ```
 
 Read the table from top to bottom. Each line replaces one more truth by a model, so each step down belongs to one part.
@@ -625,6 +679,14 @@ print(f"tokens: {tuple(latent.tokens.shape)}, filled up to the longest list")
 print("trained in this order:", ", ".join(name for name, *_ in both.parts()))
 ```
 
+Expected output:
+
+```text
+rough structure: (4, 8, 8, 8), 155 blocks on average
+tokens: (4, 240, 8), filled up to the longest list
+trained in this order: structure_autoencoder, structure_generator, generator
+```
+
 ## Before and after
 
 Milestone M3 from chapter 11 solves the same task in another way. It uses 64 vectors without places. Which one is better? A fair answer needs the same objects, the same photos and about the same training time. You can train both with these two commands:
@@ -650,7 +712,25 @@ for folder in ("runs/m3-image-to-3d", "runs/ch14"):
     )
 ```
 
-COMPARE_TABLE
+We ran it on 2026-12-26. The third column is a second run with nearly twice the steps for both flow models (`train.steps=1800`).
+
+| 48 unseen objects | M3: vector set | Two stages | Two stages, longer |
+|---|---|---|---|
+| Training on our laptop | 8.0 min | 5.3 min | 6.2 min |
+| Numbers that the generator invents | 512 | about 1,600 | about 1,600 |
+| F-score of the autoencoder alone | 0.97 | 0.99 | 0.99 |
+| F-score with the photo | 0.54 | 0.46 | 0.44 |
+| Angle between the surfaces | 31° | 42° | 44° |
+
+The older design wins! The scores are uncertain by about 0.04, so the last two columns are equal, but the first one is better. This is an important lesson. A design that works for large models is not automatically better for small ones.
+
+- The two-stage model must invent three times as many numbers, and one wrong block already hurts.
+- More steps did not help. With only 2,000 toys, more *shapes* are the next thing to try.
+- Its autoencoder is better. So it has the higher ceiling, and it has not reached it.
+
+The pictures show something that the score hides. The two-stage model makes straight shelves and even tries armrests. M3 rounds the boards and leaves the armrests out, but its objects are complete more often.
+
+So why do we go on with sparse voxels? They have places. This allows sharp detail with a large model, and materials on the surface in the next chapter. The page [decision guides](../../docs/decision-guides.md) helps you choose for your own project.
 
 ## The script
 

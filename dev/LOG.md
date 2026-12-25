@@ -14,6 +14,30 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-26: vector sets or sparse voxels, at laptop size?
+
+- Question: does the two-stage sparse model beat M3 on the same objects at a similar training cost (US4.4)?
+- Setup: `flow3d milestone m3` and `chapters/ch14_two_stage/configs/smoke.toml`, both with the same 2,000 toys and one seed. 48 photos of unseen toys. A third run had 1,800 instead of 1,000 steps for the flow models
+- Result: no. The F-score at 2% is 0.54 for M3 (8.0 minutes), 0.46 for two stages (5.3 minutes) and 0.44 for the longer run (6.2 minutes). The uncertainty is about 0.04. The angle between the surfaces is 31, 42 and 44 degrees. The sparse autoencoder alone is a little better than the one of M3 (0.99 against 0.97)
+- Cost: 20 minutes, free
+- Decision: the lesson and the decision guide say so. The comparison at full size stays open until the GPU runs. It must decide which design the capstone uses.
+
+## 2026-12-26: can real furniture give us materials?
+
+- Question: do the files of ABO hold color, roughness and metalness in a form that we can store on our bricks?
+- Setup: `paint_from_web` in `tools/packs/add_bands.py`, three objects (a sofa and two others), 128 cells per side
+- Result: yes. Wood, cloth and painted drawers look right at noon and in the evening. Each object took 25 to 51 seconds with the download, on a busy laptop
+- Cost: free
+- Decision: the tool is ready. The complete pack waits for the owner's approval, like the pack itself.
+
+## 2026-12-26: quickstart check 12
+
+- Question: do sparse and dense answers match, and does sparse use less memory (US4.1)?
+- Setup: `uv run pytest chapters/ch12_sparse_voxels`, on an Apple laptop without an NVIDIA card
+- Result: passed: 12 tests, and one skipped because FlexGEMM needs an NVIDIA card. The largest difference between sparse and dense is 1.4e-06. At 128 cells per side, the list needs 51.5 MB and the cube 536.9 MB
+- Cost: free
+- Decision: chapters 12 to 15 stay drafts until the full-size runs have happened. The independent test of this story needs a published structure checkpoint, so it is not done. With our own checkpoint, `structure.from_run` works: a run took over the structure and trained only the detail.
+
 ## 2026-12-25: quickstart checks 8 to 11
 
 - Question: does release 2 pass its checks?

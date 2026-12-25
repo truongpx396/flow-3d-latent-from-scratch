@@ -64,7 +64,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -n 2 -m "not smoke and not gpu and not multigpu and not net"
 
-  # Hosted machines are slower than laptops, so each lesson gets 20 minutes here.
+  # Hosted machines are slower than laptops, so each lesson has a longer limit in its own test.
   # The official 10-minute limit is measured on a reference laptop.
   smoke:
     name: smoke ${{ matrix.chapter }} (${{ matrix.os }})

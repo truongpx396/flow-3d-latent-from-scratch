@@ -98,10 +98,21 @@ def test_a_field_can_be_split_and_repeated():
     assert len(some) == 3 and some.extra["views"].tolist() == [2, 0, 2]
     assert torch.equal(some.values, field.values[[2, 0, 2]])
     assert torch.equal(field[1].values, field.values[1:2]) and len(field[-2:]) == 2
-    points = torch.rand(4, 50, 3) - 0.5
-    near = GridField(grids).distance(points)
-    chosen = near.abs() < 1 / 32
-    assert torch.allclose(field.distance(points)[chosen], near[chosen], atol=2e-3)
+
+
+def test_between_the_cells_a_band_knows_every_side_and_most_distances():
+    """A point is exact when its eight corners are in the band. Its side is always right."""
+    grids = furniture_grids(random_furniture(4, 0), 32)
+    band = band_of(grids)
+    points = torch.rand(4, 5000, 3, generator=torch.Generator().manual_seed(0)) - 0.5
+    true, ours = GridField(grids).distance(points), BandField(band).distance(points)
+    near = true.abs() < 1 / 32
+    assert torch.equal(ours[near] < 0, true[near] < 0)
+    stored = torch.zeros(4, 8, 8, 8, BRICK**3)
+    stored[tuple(band.cells.T)] = 1.0
+    known = near & (GridField(from_bricks(stored)).distance(points) > 0.999)
+    assert known.sum() > 0.9 * near.sum()
+    assert torch.allclose(ours[known], true[known], atol=1e-4)
 
 
 def test_active_cells_match_the_input():

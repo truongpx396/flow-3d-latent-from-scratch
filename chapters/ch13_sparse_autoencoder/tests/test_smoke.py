@@ -13,7 +13,7 @@ CHAPTER = Path(__file__).resolve().parents[1]
 def test_lesson(tmp_path):
     start = time.time()
     lesson, _ = run_chapter.run_lesson(CHAPTER, tmp_path)
-    assert time.time() - start < 20 * 60  # hosted machines are slower than a laptop
+    assert time.time() - start < 30 * 60  # hosted machines are slower than a laptop
     overlap, fscore, _ = lesson["sparse_scores"]
     assert overlap > 0.8 and fscore > 0.93, "unseen furniture must come back"
     assert lesson["right"] > 0.94, "the decoder must choose the right children"

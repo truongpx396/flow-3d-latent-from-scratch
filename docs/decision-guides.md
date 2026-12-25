@@ -33,7 +33,19 @@ Both are forms of the *latent*: the few numbers that the generator invents.
 
 ### What we measured
 
-COMPARE_TABLE
+We trained both on the same 2,000 pieces of toy furniture, and gave them the same 48 photos of unseen objects.
+
+| | Vector set (M3) | Sparse voxels in two stages |
+|---|---|---|
+| Training on a laptop | 8.0 minutes | 5.3 minutes |
+| Numbers that the generator invents | 512 | About 1,600 |
+| F-score of the autoencoder alone | 0.97 | 0.99 |
+| F-score with the photo | 0.54 | 0.46 |
+| Angle between the surfaces, smaller is better | 31° | 42° |
+
+The vector set wins at this small size, and nearly twice the training steps did not change that. The sparse model keeps more detail in its autoencoder, but its generator is not good enough to use it.
+
+This is one small test with toys. We have not compared both at full size yet. Many large open models with fine detail and materials use sparse voxels: see [resources](resources.md).
 
 ### How to choose
 

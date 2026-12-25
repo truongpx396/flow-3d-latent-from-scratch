@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 7.9 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-26 (Darwin arm64, CPU only, 2.5 minutes in total). Your numbers may differ a little.
 
 <!-- cell bd85ed47979d -->
 
@@ -64,7 +64,7 @@ No output.
 <!-- cell eaafeffe2cca -->
 
 ```text
-1,126,696 weights, 300 steps in 207 s
+1,126,696 weights, 300 steps in 69 s
 loss: 0.38 -> 0.069
 ```
 
@@ -81,7 +81,7 @@ children chosen rightly: 98.6%
 
 ```text
 model    steps   tokens   overlap   F-score   angle
-dense      520      512      0.89     0.993     16°
+dense      811      512      0.90     0.995     15°
 sparse     300      153      0.91     0.987     14°
 ```
 

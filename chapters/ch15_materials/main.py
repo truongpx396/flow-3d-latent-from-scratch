@@ -159,7 +159,7 @@ for name, (*color, metal) in things.items():
         row.append(develop(photo).numpy())
     rows.append((f"{name}, roughness 0.15 to 1", np.stack(row)))
 words = "Two rows of balls: red plastic and brass, from smooth on the left to rough on the right"
-show(make_sheet(rows), "balls", words)
+show(make_sheet(rows), "balls", words, exact=True)
 
 # %% [markdown]
 # ## Painted furniture
@@ -244,7 +244,7 @@ seconds = time.perf_counter() - start
 print(f"{len(train)} objects with photos {tuple(photos.shape[1:])} in {seconds:.0f} s")
 shown = photos[:7, 0].permute(0, 2, 3, 1).numpy().repeat(2, 1).repeat(2, 2)
 rows = [("photos in random light", shown)]
-show(make_sheet(rows), "photos", "Seven pieces of painted furniture, each in its own light")
+show(make_sheet(rows), "photos", "Seven painted pieces, each in its own light", exact=True)
 
 # %% [markdown]
 # ## Paint on the same cells
@@ -633,7 +633,7 @@ for light in ("noon", "evening"):
         row = np.stack([look(of(painted, i), i, light) for i in range(6)])
         rows.append((f"{name}, {light}", row))
 words = "Six photos, and the painted objects next to the true ones at noon and in the evening"
-show(make_sheet(rows), "painted", words)
+show(make_sheet(rows), "painted", words, exact=True)
 
 # %% [markdown]
 # The model takes most of the light out of the photo. It works from any side, so it must also guess what the photo does not show.
@@ -691,7 +691,7 @@ for name, paint_for in (
     row = [look(paint_for(i), i, light) for i in (0, 1) for light in LIGHTS]
     rows.append((name, np.stack(row)))
 words = "Two objects in three lights: true material, our paint, and copies of an evening photo"
-show(make_sheet(rows), "baked", words)
+show(make_sheet(rows), "baked", words, exact=True)
 
 # %% [markdown]
 # In the last row, both chairs are too dark at noon, and one side looks as if it were in the shade. Even in the evening the copy is wrong. The evening light falls on it twice: once from the lamp, and once from its own color.
@@ -780,7 +780,7 @@ for name, part, _ in model.parts():
 #
 # ## The script
 #
-# `script.py` trains all models with the pipeline, one after another: the autoencoder, both structure models, the material stage and the detail stage. This takes longer than the lesson, about LONG_MINUTES minutes. In the end, `flow3d sample` gives you painted shapes.
+# `script.py` trains all models with the pipeline, one after another: the autoencoder, both structure models, the material stage and the detail stage. This takes longer than the lesson, about 9 minutes on our laptop. Then `flow3d sample` draws new painted shapes into the file `painted.png`. The 3D files themselves get their colors in chapter 16.
 
 # %% tags=["script"]
 import argparse
@@ -822,7 +822,7 @@ def main(argv: list[str] | None = None) -> Path:
 # |---|---|---|---|
 # | Spots per side of the cube | 32 | 128 | 256 to 512 |
 # | Numbers for each token | 8 for the shape, 8 for the paint | 16 and 16 | 32 and 32 |
-# | Weights of the material stage | 1 million | 100 million | 300 million and more |
+# | Weights of the material stage | 2 million | 100 million | 300 million and more |
 # | Objects with materials | 1,000 toys | Those of our furniture pack with textures | Hundreds of thousands |
 #
 # The settings for the baseline are in [configs/full.toml](configs/full.toml). Nobody has run them yet. Our capstone at baseline size makes shapes only, so this stage has its own budget.

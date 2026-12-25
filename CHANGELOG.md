@@ -6,6 +6,12 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Chapters 12 to 15** (2026-12-26): added as drafts, with tests, quizzes, exercises and worked solutions. They work only where the surface is, build a rough shape first and its detail second, and paint it with color, roughness and metalness. The full-size runs have not happened yet.
+- **Staged generators** (2026-12-26): one command now trains several models in order. `structure.from_run` takes a finished rough stage from another run. `flow3d sample` also draws the rough shape. So learners can see which stage made a mistake.
+- **Decision guides** (2026-12-26): added a page that helps to choose a way to store shapes, and to choose between vector sets and sparse voxels. It uses our own measurements, also where the newer method loses.
+- **Debugging lab 4** (2026-12-26): added a model whose blocks are right but do not fit together. This mistake hides well, because the training loss stays low.
+- **Failure gallery** (2026-12-26): added four pictures: missing thin parts, a surface like stairs, lumps in empty space, and light that is baked into the color.
+- **Real furniture** (2026-12-26): added a tool that gives a data pack fine distances and materials. We tried the materials with three real objects. The complete pack is not built yet.
 - **Chapters 08 to 11** (2026-12-25): added as drafts, with tests, quizzes, exercises and worked solutions. They make training about three times faster, store shapes as sets of vectors, and turn a photo into a shape. The full-size runs have not happened yet.
 - **Milestone M3** (2026-12-25): added `flow3d milestone m3` and `flow3d sample --image`. A learner can send their own photo to a model that they trained.
 - **Speed-ups** (2026-12-25): the settings under `[speed]` now work, and `flow3d bench` measures each of them on your computer. `train.accumulate` learns from large batches with little memory. `autoencoder.from_run` reuses a trained autoencoder, so nobody trains it twice.

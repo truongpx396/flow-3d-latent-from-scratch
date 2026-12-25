@@ -645,7 +645,25 @@ for folder in ("runs/m3-image-to-3d", "runs/ch14"):
     )
 
 # %% [markdown]
-# COMPARE_TABLE
+# We ran it on 2026-12-26. The third column is a second run with nearly twice the steps for both flow models (`train.steps=1800`).
+#
+# | 48 unseen objects | M3: vector set | Two stages | Two stages, longer |
+# |---|---|---|---|
+# | Training on our laptop | 8.0 min | 5.3 min | 6.2 min |
+# | Numbers that the generator invents | 512 | about 1,600 | about 1,600 |
+# | F-score of the autoencoder alone | 0.97 | 0.99 | 0.99 |
+# | F-score with the photo | 0.54 | 0.46 | 0.44 |
+# | Angle between the surfaces | 31° | 42° | 44° |
+#
+# The older design wins! The scores are uncertain by about 0.04, so the last two columns are equal, but the first one is better. This is an important lesson. A design that works for large models is not automatically better for small ones.
+#
+# - The two-stage model must invent three times as many numbers, and one wrong block already hurts.
+# - More steps did not help. With only 2,000 toys, more *shapes* are the next thing to try.
+# - Its autoencoder is better. So it has the higher ceiling, and it has not reached it.
+#
+# The pictures show something that the score hides. The two-stage model makes straight shelves and even tries armrests. M3 rounds the boards and leaves the armrests out, but its objects are complete more often.
+#
+# So why do we go on with sparse voxels? They have places. This allows sharp detail with a large model, and materials on the surface in the next chapter. The page [decision guides](../../docs/decision-guides.md) helps you choose for your own project.
 #
 # ## The script
 #
