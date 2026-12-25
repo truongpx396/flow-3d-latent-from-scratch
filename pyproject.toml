@@ -1,0 +1,78 @@
+[project]
+name = "flow3d-from-scratch"
+version = "0.1.0"
+description = "Learn to build an efficient photo-to-3D model from scratch: 3D autoencoder, flow matching, and mesh and splat decoders."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-TEXT", "NOTICE"]
+requires-python = ">=3.12,<3.13"
+# Core: everything a laptop lesson needs. Plain PyTorch, no high-level training libraries.
+dependencies = [
+    "torch>=2.14",
+    "numpy>=2.0",
+    "safetensors>=0.5",      # checkpoint format that cannot hide code
+    "trimesh>=4.6",          # read and write mesh files
+    "scikit-image>=0.25",    # trusted marching cubes, used as a reference
+    "pillow>=11",            # save pictures
+    "tomli-w>=1.1",          # save settings files
+    "jsonschema>=4.23",      # check report cards
+]
+
+[dependency-groups]
+# Install more with: uv sync --group <name>
+# Compiled 3D tools. Every one has a plain, slower version in the lessons (research R10).
+geometry = [
+    "point-cloud-utils>=0.34",
+    "libigl>=2.5",
+    "fast-simplification>=0.1.9",
+    "xatlas>=0.0.9",
+    "mitsuba>=3.6",
+]
+hub = ["huggingface-hub>=0.27"]   # downloads only
+demo = ["gradio>=5"]
+gpu = ["gsplat>=1.5.3"]           # NVIDIA only. FlexGEMM is optional and installed by hand.
+docs = ["zensical>=0.1.8", "jupytext>=1.16"]
+dev = ["pytest>=8", "ruff>=0.9", "jupytext>=1.16"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["flow3d"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "chapters", "appendix"]
+addopts = "-ra --import-mode=importlib --strict-markers"
+markers = [
+    "smoke: runs a whole lesson or pipeline on a laptop CPU (under 10 minutes)",
+    "gpu: needs one NVIDIA GPU",
+    "multigpu: needs two or more NVIDIA GPUs",
+    "slow: takes longer than 1 minute",
+    "net: needs the internet",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*.ipynb", "chapters/*/script.py", "specs", ".specify", ".claude"]
+
+[tool.ruff.format]
+# Lesson code is laid out by hand so that it reads well. Library files made from lessons must
+# match their source exactly. The formatter leaves both alone.
+exclude = [
+    "chapters/**", "appendix/**", "templates/**", "labs/**",
+    "flow3d/geometry/**", "flow3d/data/**", "flow3d/nn/**", "flow3d/flow/**", "flow3d/train/**",
+    "flow3d/models/**", "flow3d/eval/**", "flow3d/distill/**", "flow3d/finetune/**",
+    "flow3d/serve/**",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# A lesson is a notebook in plain Python: imports appear in the cell that first needs them.
+# Line width in lessons is checked by tools/readability.py.
+"chapters/**/*.py" = ["E402", "E501", "B023"]
+"appendix/**/*.py" = ["E402", "E501", "B023"]
+"templates/**/*.py" = ["E402", "E501"]

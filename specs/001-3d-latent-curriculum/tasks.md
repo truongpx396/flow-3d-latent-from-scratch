@@ -52,11 +52,11 @@ description: "Task list for the Flow-3D-Latent-from-Scratch curriculum"
 
 **Purpose**: an empty but working project.
 
-- [ ] T001 Create `pyproject.toml` (Python 3.12; core, `geometry`, `hub`, `demo`, `gpu`, `docs` and `dev` groups from plan.md; pytest markers `smoke`, `gpu`, `multigpu`, `slow`, `net`) and lock it in `uv.lock`
-- [ ] T002 Create the folder layout from plan.md with an empty `flow3d/__init__.py`, plus `.gitignore` covering `runs/`, downloads and caches (after T001)
-- [ ] T003 [P] Add Apache-2.0 for code in `LICENSE`, CC BY 4.0 for text in `LICENSE-TEXT`, and credit to Omni-from-Scratch for adapted tools in `NOTICE`
-- [ ] T004 [P] Create `README.md` with the honest promise from the spec and a generated contents block, plus empty `CHANGELOG.md` and `dev/LOG.md` with their entry formats (FR-061)
-- [ ] T005 Create `.github/workflows/ci.yml`: format check, chapter checks, tests and smoke runs on Linux, macOS and Windows, with a 20-minute limit per chapter. Give the capstone smoke size its own job with a 60-minute limit (FR-058, R13) (after T002)
+- [X] T001 Create `pyproject.toml` (Python 3.12; core, `geometry`, `hub`, `demo`, `gpu`, `docs` and `dev` groups from plan.md; pytest markers `smoke`, `gpu`, `multigpu`, `slow`, `net`) and lock it in `uv.lock`
+- [X] T002 Create the folder layout from plan.md with an empty `flow3d/__init__.py`, plus `.gitignore` covering `runs/`, downloads and caches (after T001)
+- [X] T003 [P] Add Apache-2.0 for code in `LICENSE`, CC BY 4.0 for text in `LICENSE-TEXT`, and credit to Omni-from-Scratch for adapted tools in `NOTICE`
+- [X] T004 [P] Create `README.md` with the honest promise from the spec and a generated contents block, plus empty `CHANGELOG.md` and `dev/LOG.md` with their entry formats (FR-061)
+- [X] T005 Create `.github/workflows/ci.yml`: format check, chapter checks, tests and smoke runs on Linux, macOS and Windows, with a 20-minute limit per chapter. Give the capstone smoke size its own job with a 60-minute limit (FR-058, R13) (after T002)
 
 ---
 
