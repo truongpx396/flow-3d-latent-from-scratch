@@ -130,7 +130,7 @@ def fit(
     """Train `model` in place and return it with averaged weights.
 
     `loss(model, step)` picks a batch and returns one number to make smaller. `stop_at` is a moment
-    of time.monotonic() at which this session saves and stops, whatever is left to do.
+    of time.perf_counter() at which this session saves and stops, whatever is left to do.
     """
     saved = run.newest(stage)
     if run.finished(stage) and saved and int(saved[1]["step"]) >= steps:
@@ -156,7 +156,7 @@ def fit(
         say(f"  {stage}: one-batch check passed (loss fell to {ratio:.0%})")
     run.cut_log(stage, start)  # a killed run may have logged steps that it did not save
 
-    watch, last_save, recent = Stopwatch(run, stage), time.monotonic(), []
+    watch, last_save, recent = Stopwatch(run, stage), time.perf_counter(), []
 
     def save(step: int) -> None:
         run.save(stage, step, _pack(model, average, optimizer), card)
@@ -191,7 +191,7 @@ def fit(
                 save(step + 1)
                 say(f"  {stage}: saved at step {step + 1} of {steps}")
                 raise KeyboardInterrupt
-            if left and stop_at is not None and time.monotonic() > stop_at:
+            if left and stop_at is not None and time.perf_counter() > stop_at:
                 save(step + 1)
                 raise TimeIsUp(
                     f"this session is over. {stage} is saved at step {step + 1} of {steps}. "
@@ -204,9 +204,9 @@ def fit(
                     f"step {step + 1} of {steps}. It is saved. Resume with a higher "
                     "train.max_minutes, or use fewer steps."
                 )
-            if time.monotonic() - last_save > settings.train.save_every_minutes * 60:
+            if time.perf_counter() - last_save > settings.train.save_every_minutes * 60:
                 save(step + 1)
-                last_save = time.monotonic()
+                last_save = time.perf_counter()
     save(steps)
     run.finish(stage)
     if asked_to_stop():  # the signal came during the last step

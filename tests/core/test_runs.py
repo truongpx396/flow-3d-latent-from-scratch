@@ -150,7 +150,7 @@ def test_half_a_log_line_is_forgotten(tmp_path):
 def test_a_session_ends_on_time_and_the_next_one_goes_on(tmp_path):
     folder = RunFolder.create(settings(), tmp_path)
     model, quiet = small_model(), lambda _: None
-    now = time.monotonic()
+    now = time.perf_counter()
     with pytest.raises(TimeIsUp, match="--continue"):
         fit(folder, "generator", model, fit_a_sum, folder.settings, STEPS, "card", quiet, now)
     assert folder.steps_done("generator") == 1

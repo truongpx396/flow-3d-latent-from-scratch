@@ -125,7 +125,7 @@ def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict 
 
     if args.stop_after is not None and args.stop_after <= 0:
         raise SettingsError("--stop-after must be more than 0 minutes")
-    stop_at = None if args.stop_after is None else time.monotonic() + args.stop_after * 60
+    stop_at = None if args.stop_after is None else time.perf_counter() + args.stop_after * 60
     if args.go_on:
         continue_or_start(args, config)
     settings, make_folder = open_or_create(args, config)
