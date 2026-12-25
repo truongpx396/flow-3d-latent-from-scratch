@@ -85,7 +85,7 @@ same after swapping the points: True
 
 The vectors need something to ask with. We take some of the points themselves, spread far apart. So the first vector asks from the tip of a lamp, and the next one from its foot. The method is farthest point sampling from chapter 02. This version handles a whole batch at once.
 
-It starts with the point that is farthest from the center. This choice does not depend on the order of the points either.
+It starts with the point that is farthest from the center. This choice does not depend on the order of the points either. Only an exact tie does: when two corners are equally far away, the first one in the list wins.
 
 ```python
 import math
@@ -431,6 +431,14 @@ print(f"{len(losses)} steps in {time.perf_counter() - start:.0f} s")
 print(f"loss: {sum(losses[:20]) / 20:.2f} -> {sum(losses[-20:]) / 20:.3f}")
 ```
 
+Expected output:
+
+```text
+570,257 weights
+1200 steps in 79 s
+loss: 0.47 -> 0.038
+```
+
 Now the test that counts: objects that the model has never seen. We rebuild them, and measure the overlap.
 
 ```python
@@ -446,6 +454,14 @@ rows = [("unseen objects", shade(test.values[:8], 110, color=GREY)),
         ("rebuilt from 64 vectors", shade(rebuilt[:8], 110, color=BLUE))]
 show(make_sheet(rows), "rebuilt", "Eight unseen pieces of furniture, and the rebuilt versions")
 ```
+
+Expected output:
+
+```text
+overlap with unseen objects: 0.85, worst 0.53
+```
+
+![Eight unseen pieces of furniture, and the rebuilt versions](expected/images/rebuilt.png)
 
 ## The same vectors, any grid
 
@@ -464,6 +480,10 @@ show(make_sheet(rows), "any_grid", "The same eight objects, read with 16, 32 and
 mesh = grid_to_mesh(grids[int(scores[:8].argmax())])
 show_mesh(mesh, "fine", "One rebuilt object, read with 64 cells per side")
 ```
+
+![The same eight objects, read with 16, 32 and 64 cells per side](expected/images/any_grid.png)
+
+[![One rebuilt object, read with 64 cells per side](expected/images/fine.png)](expected/images/fine.glb)
 
 The surface gets smoother with more cells. But no new detail appears. The vectors can only tell what they have learned, and our training data had 32 cells per side. More cells show a stored shape better. They do not add knowledge.
 
@@ -497,6 +517,16 @@ for count in (2, 8, 32, 64):
     print(f"{count:7} {numbers:8} {table[count][0]:8.3f} {table[count][1]:11.1f}° {count**2:12,}")
 ```
 
+Expected output:
+
+```text
+vectors  numbers  overlap  angle error  comparisons
+      2       16    0.834        13.0°            4
+      8       64    0.849        12.6°           64
+     32      256    0.848        12.5°        1,024
+     64      512    0.848        12.5°        4,096
+```
+
 Look at the first and the last line. For our toys, more vectors bring almost nothing, and the comparisons grow a thousandfold.
 
 This is no mistake. A toy is a kind of furniture with a few sizes, so 16 numbers nearly describe it. The decoder knows the rest from training. What limits us here is the short training, not the storage. Real objects have carvings, screws and bent legs. For them, large models use 512 to 4,096 vectors.
@@ -525,6 +555,19 @@ print(f"overlap with unseen objects: grid {dense_score:.2f}, vectors {scores.mea
 print("\ncells per side   codes of the grid model   vectors")
 for n in (32, 64, 128, 256):
     print(f"{n:14} {(n // 8) ** 3:25,} {64:9}")
+```
+
+Expected output:
+
+```text
+grid autoencoder: 600 steps in 39 s
+overlap with unseen objects: grid 0.82, vectors 0.85
+
+cells per side   codes of the grid model   vectors
+            32                        64        64
+            64                       512        64
+           128                     4,096        64
+           256                    32,768        64
 ```
 
 At this small size the two are close, and other settings could change the winner. So do not choose vectors because of these scores.

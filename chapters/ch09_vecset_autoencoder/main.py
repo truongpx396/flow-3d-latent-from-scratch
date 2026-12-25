@@ -60,7 +60,7 @@ print("same after swapping the points:", torch.allclose(mixed, swapped))
 #
 # The vectors need something to ask with. We take some of the points themselves, spread far apart. So the first vector asks from the tip of a lamp, and the next one from its foot. The method is farthest point sampling from chapter 02. This version handles a whole batch at once.
 #
-# It starts with the point that is farthest from the center. This choice does not depend on the order of the points either.
+# It starts with the point that is farthest from the center. This choice does not depend on the order of the points either. Only an exact tie does: when two corners are equally far away, the first one in the list wins.
 
 # %% tags=["export=flow3d/models/vecset_autoencoder.py"]
 import math

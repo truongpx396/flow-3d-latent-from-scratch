@@ -22,9 +22,9 @@ Copy this format:
 
   | Check | Result |
   |---|---|
-  | 8 `flow3d bench` on a GPU | **Not run**: no NVIDIA card. On the laptop, every technique gives the same loss as before, and a whole step is about 3 times faster |
+  | 8 `flow3d bench` on a GPU | **Not run**: no NVIDIA card. On the laptop, every technique gives the same loss as before, and a whole step is 3 to 4 times faster |
   | 9 `flow3d fetch ch11/image-to-3d` | **Not run**: no checkpoint is published yet. The download code itself is tested with a local file |
-  | 10 `flow3d sample --image` | Passed with a small model of our own instead of the published one. Unseen toy furniture matches its photo with an overlap of 0.54, and a wrong photo with 0.16. Photos of real chairs give rough shapes, because the small model has only seen toys |
+  | 10 `flow3d sample --image` | Passed with a small model of our own instead of the published one. Unseen toy furniture matches its photo with an overlap of 0.54, and a wrong photo with 0.16. `flow3d milestone m3` finished in 9 minutes on a busy laptop. With three real product photos, a lamp gave a lamp and a sofa gave a sofa in 2 of 3 tries. A photo of two bar stools gave broken shapes, because the model has only seen toys, one at a time |
   | 11 Four-image test with 10 people | **Not run**: needs people, and the full-size model |
 
 - Cost: free

@@ -14,7 +14,7 @@ CHAPTER = Path(__file__).resolve().parents[1]
 def test_lesson(tmp_path):
     start = time.time()
     lesson, _ = run_chapter.run_lesson(CHAPTER, tmp_path)
-    assert time.time() - start < 20 * 60  # hosted machines are slower than a laptop
+    assert time.time() - start < 30 * 60  # hosted machines are slower than a laptop
     assert lesson["right"] > 0.4 and lesson["right"] > lesson["wrong"] + 0.2, "it must look"
     dial = lesson["dial"]
     assert dial[2][0] > dial[0][0] + 0.2, "guidance brings a better match"

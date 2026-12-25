@@ -852,6 +852,23 @@ for row in rows:
 print(f"{sum(r['kept'] for r in rows)} of {len(rows)} files kept, {size:.1f} MB in the pack")
 ```
 
+Expected output:
+
+```text
+bowling_pin      train
+broken_chair     REJECTED: a copy of chair (overlap 1.00)
+chair            train
+chair_again      REJECTED: a copy of chair (overlap 1.00)
+chair_and_lamp   REJECTED: it holds several separate objects
+lamp             train
+loose_triangles  REJECTED: it has almost no inside, so it is not a solid object
+low_chair        train
+shelf            train
+table            test
+vase             test
+7 of 11 files kept, 4.0 MB in the pack
+```
+
 You can use the same line on your own files, without writing any code:
 
 ```bash
@@ -987,6 +1004,16 @@ for kind in ("turned faces", "inside out", "holes", "repeated faces"):
     print(f"{kind:15} before {table[kind][0]:.2f}, after {table[kind][1]:.2f}")
 before, after = np.mean(list(table.values()), axis=0)
 print(f"{'average':15} before {before:.2f}, after {after:.2f}")
+```
+
+Expected output:
+
+```text
+turned faces    before 0.43, after 1.00
+inside out      before 0.00, after 1.00
+holes           before 1.00, after 1.00
+repeated faces  before 0.97, after 1.00
+average         before 0.60, after 1.00
 ```
 
 Look at the holes. Even without a repair, the winding number finds the right inside. But where the surface is missing, we cannot sample any points on it. So we close holes anyway. Turned faces are the real danger, and cleaning cures them completely.

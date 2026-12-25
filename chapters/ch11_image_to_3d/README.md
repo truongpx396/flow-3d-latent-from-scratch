@@ -335,7 +335,7 @@ class DinoBlock(nn.Module):
 
 Two details in the next cell matter.
 
-First, the colors. The network was trained with colors that have an average of zero. If you forget this step, no error appears, but the features are poor. [Lab 3](../../labs/lab3_photo_to_3d/README.md) lets you hunt for this mistake.
+First, the colors. The network was trained with colors that have an average of zero. If you forget this step, no error appears, but the features are poor. In [lab 3](../../labs/lab3_photo_to_3d/README.md) you hunt for another mistake with such a scale.
 
 Second, the size. The network gives 16 × 16 patches. We average each group of 2 × 2 and keep 8 × 8. This makes the saved features four times smaller, and the flow model faster.
 
@@ -534,6 +534,14 @@ log = [e["loss"] for e in pipeline.folder.read_log() if e["stage"] == "generator
 print(f"loss {log[0]:.2f} -> {log[-1]:.2f}")
 ```
 
+Expected output:
+
+```text
+autoencoder: 126 s
+photos and generator: 127 s
+loss 1.64 -> 0.48
+```
+
 ## Look at the results
 
 These photos show toys that the model has never seen. The second row shows the true shapes, and the third row shows what the model made from the photo alone.
@@ -563,6 +571,15 @@ print(f"overlap with the shape in the photo: {right:.2f}")
 print(f"overlap with the shape in another photo: {wrong:.2f}")
 ```
 
+![Unseen photos, the true shapes, and what the model made](expected/images/from_photos.png)
+
+Expected output:
+
+```text
+overlap with the shape in the photo: 0.54
+overlap with the shape in another photo: 0.16
+```
+
 The second number is important. A model that ignores the photo would also reach some overlap by luck. Only the gap between the two numbers proves that it looks.
 
 ## The dial: match against variety
@@ -588,6 +605,19 @@ for strength in (0, 1, 2, 4, 8):
     rows.append((f"strength {strength}", shade(three[0][:8], 110, color=BLUE)))
 show(make_sheet(rows), "strengths", "The same photos and the same noise with five strengths")
 ```
+
+Expected output:
+
+```text
+strength   match   variety   in one piece
+       0    0.11      0.82            88%
+       1    0.51      0.50            92%
+       2    0.54      0.38            94%
+       4    0.56      0.29            94%
+       8    0.56      0.23            92%
+```
+
+![The same photos and the same noise with five strengths](expected/images/strengths.png)
 
 Read the table from top to bottom:
 
@@ -629,6 +659,15 @@ for i, grids in enumerate(tries):
 show(make_sheet(rows), "hidden", "Front photos, and three tries for each, seen from the side")
 ```
 
+Expected output:
+
+```text
+outlines from the front: overlap between tries 0.75
+outlines from the side: overlap between tries 0.65
+```
+
+![Front photos, and three tries for each, seen from the side](expected/images/hidden.png)
+
 Remember this when you show results to others. A mesh looks complete and exact from all sides, and half of it is invented. For a game this is fine. For a spare part or a medical model, it is not.
 
 ## Before and after
@@ -661,6 +700,16 @@ for how in ("all steps", "background left in", "not framed"):
 show(make_sheet(rows), "steps", "The same toys with all steps, and with one step left out")
 ```
 
+Expected output:
+
+```text
+all steps            match 0.54
+background left in   match 0.09
+not framed           match 0.11
+```
+
+![The same toys with all steps, and with one step left out](expected/images/steps.png)
+
 Nothing crashes, and no warning appears. The shapes are wrong, and that is all you see. That is why this mistake is so common.
 
 ## Real photos
@@ -673,6 +722,8 @@ rows = [("real photos", tiles(framed)), ("made from the photo", shade(made_real,
 show(make_sheet(rows), "real_photos", "Real photos, and what our toy model makes of them")
 runs.cleanup()
 ```
+
+![Real photos, and what our toy model makes of them](expected/images/real_photos.png)
 
 Look closely, and be honest. A lamp or a shelf may come out right, but most of the others are wrong. Our toys have straight legs, one flat color and no cushions. The model has never seen leather, wood or a shadow on the floor.
 
@@ -725,7 +776,7 @@ def main(argv: list[str] | None = None) -> dict:
 | Every photo gives [a random good shape](../../gallery/README.md#photo_ignored) | The photo tokens never reach the blocks, or the photo is always hidden | Compare the match with the right and with a wrong photo |
 | Shapes are [swollen or torn](../../gallery/README.md#guidance_too_strong) | The guidance is too strong | Go back to a strength of 2 |
 | [Slabs and walls](../../gallery/README.md#background_as_object) instead of the object | The background was not removed | Look at the framed photo before you blame the model |
-| The back is [flat or missing](../../gallery/README.md#flat_hidden_side) | The training photos show only the front, or the model guesses badly | Train with views from more sides, and try other seeds |
+| The back is [flat or missing](../../gallery/README.md#flat_hidden_side) | With very few steps, the model returns the average of all possible backs | Take about 25 steps, and try other seeds |
 | Good on renders, poor on photos | The domain gap | More variety, and a ready-made image encoder |
 
 ## Going bigger

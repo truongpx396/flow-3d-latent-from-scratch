@@ -118,6 +118,13 @@ print(f"{weights} weights, {kept // 4} kept numbers")
 print(f"together: {4 * weights * 4 + kept} bytes")
 ```
 
+Expected output:
+
+```text
+58 weights, 42 kept numbers
+together: 1096 bytes
+```
+
 ## Measure first
 
 Most people guess what is slow, and most people guess wrong. A **profile** ends the guessing. It is a list of all parts of a step with their times.
@@ -193,6 +200,8 @@ def slow_step(parts: Parts) -> None:
         optimizer.zero_grad()
 ```
 
+![Eight pieces of toy furniture: beds, a sofa, two stools and a lamp](expected/images/furniture.png)
+
 We skip the first step, because it is always slower. Then we measure five of them.
 
 ```python
@@ -203,6 +212,18 @@ for _ in range(5):
 parts.show()
 before_training = parts.share("make grids") + parts.share("encode")
 print(f"\nBefore any training happens: {before_training:.0%} of the time")
+```
+
+Expected output:
+
+```text
+make grids         0.511 s    55%
+backward           0.209 s    22%
+encode             0.089 s    10%
+forward            0.085 s     9%
+optimizer          0.038 s     4%
+
+Before any training happens: 64% of the time
 ```
 
 A large share of the time goes into grids and codes. And they are the same in every step.
@@ -273,6 +294,13 @@ print(f"first call {first:.1f} s, {file.stat().st_size / 1e6:.1f} MB on the disk
 print("saved codes equal live codes:", torch.equal(again, live))
 ```
 
+Expected output:
+
+```text
+first call 0.2 s, 2.1 MB on the disk
+saved codes equal live codes: True
+```
+
 Pictures of the shapes may still change from step to step, for example with random light. Then you store several versions of each picture instead of one.
 
 ## Faster attention
@@ -310,6 +338,13 @@ with sdpa_kernel(SDPBackend.MATH):
 built_in = report("built-in")
 ```
 
+Expected output:
+
+```text
+whole table           0.123 s    293 MB kept
+built-in              0.112 s    193 MB kept
+```
+
 ## Lower precision
 
 Numbers normally have 32 bits. This is called fp32. Half of the bits are often enough:
@@ -328,6 +363,14 @@ The weights stay in fp32. A learning step is often thousands of times smaller th
 for kind in (torch.float32, torch.bfloat16, torch.float16):
     numbers = torch.tensor([1 / 3, 1.001, 100_000.0], dtype=kind)
     print(f"{str(kind)[6:]:9}", [round(v, 6) for v in numbers.tolist()])
+```
+
+Expected output:
+
+```text
+float32   [0.333333, 1.001, 100000.0]
+bfloat16  [0.333984, 1.0, 99840.0]
+float16   [0.333252, 1.000977, inf]
 ```
 
 The third number shows the problem of fp16, and the second one shows why weights stay in fp32. Next come the switches for lower precision, and for two more tools that we explain below.
@@ -385,13 +428,20 @@ with torch.no_grad():
 print(f"the loss differs by {abs(difference):.2%}")
 ```
 
+Expected output:
+
+```text
+kept in fp32: 192.6 MB, in bf16: 129.0 MB
+the loss differs by 0.00%
+```
+
 The memory does not fall to exactly one half. Some parts, such as the layer normalization, stay in fp32 because they need the digits.
 
 ## Trade time for memory
 
 **Gradient checkpointing** goes against our intuition. The forward pass throws the results inside each block away. It keeps only what goes into the block. When the backward pass reaches a block, the block runs once more, and its results appear again.
 
-So the memory falls a lot, and the step takes between a third and a half longer. Use it only when the memory is full. It is not a tool for speed.
+So the memory falls a lot, and the step takes between a fifth and a half longer. Use it only when the memory is full. It is not a tool for speed.
 
 ```python
 import copy
@@ -400,6 +450,14 @@ saving = checkpoint_blocks(copy.deepcopy(large))
 plain = report("keep everything")
 thrifty = report("checkpointing", lambda: saving(x, t).square().mean(), saving)
 print(f"memory divided by {plain[1] / thrifty[1]:.1f}, time times {thrifty[0] / plain[0]:.2f}")
+```
+
+Expected output:
+
+```text
+keep everything       0.088 s    193 MB kept
+checkpointing         0.108 s     13 MB kept
+memory divided by 15.1, time times 1.22
 ```
 
 There is another way to save memory. With **gradient accumulation** we cut a batch into parts, and add up their gradients. Then we take one step. The result equals one step with the large batch, but only one part is in memory at a time.
@@ -442,6 +500,14 @@ print(f"largest difference: {gap:.6%}")
 for count in (10, 4):
     size = kept_bytes(large, lambda: loss_of(torch.arange(count)))
     print(f"{count:2} shapes at a time keep {size / 1e6:4.0f} MB")
+```
+
+Expected output:
+
+```text
+largest difference: 0.000171%
+10 shapes at a time keep  482 MB
+ 4 shapes at a time keep  193 MB
 ```
 
 ## Compile the network
@@ -506,6 +572,14 @@ else:
     print("same answer:", torch.allclose(quick(x, t), large(x, t), atol=1e-4))
 ```
 
+Expected output:
+
+```text
+first step, with compiling: 9.0 s
+compiled              0.087 s    164 MB kept
+same answer: True
+```
+
 ## A better optimizer
 
 All tools so far make a *step* cheaper. A better optimizer needs *fewer steps*.
@@ -538,6 +612,13 @@ torch.manual_seed(0)
 lopsided = torch.randn(32, 8) @ torch.diag(torch.logspace(0, -2, 8))
 for name, matrix in (("before", lopsided / lopsided.norm()), ("after", even_out(lopsided))):
     print(f"{name:7}", [round(v, 2) for v in torch.linalg.svdvals(matrix).tolist()])
+```
+
+Expected output:
+
+```text
+before  [0.79, 0.55, 0.25, 0.11, 0.06, 0.04, 0.02, 0.01]
+after   [1.1, 0.97, 0.94, 0.77, 0.75, 0.72, 0.68, 0.68]
 ```
 
 The strongest direction was about 100 times stronger than the weakest one. Afterwards they are close together. They are not exactly 1, and they do not have to be.
@@ -613,6 +694,13 @@ for name, (losses, took) in results.items():
     print(f"{name:6} {took:4.0f} s  loss:", [round(m, 2) for m in marks])
 ```
 
+Expected output:
+
+```text
+AdamW    18 s  loss: [1.22, 0.82, 0.6, 0.49, 0.43]
+Muon     24 s  loss: [1.32, 0.75, 0.49, 0.37, 0.33]
+```
+
 Muon reaches the final loss of AdamW much earlier. Each of its steps takes a little longer. In a larger network this extra time hardly counts, because the optimizer is a small part of the step.
 
 A lower training loss is a good sign, but it is no proof of better shapes. When you change an optimizer in a real project, compare the shapes too.
@@ -665,6 +753,14 @@ for name, batches in (("16 shapes each", simple), ("similar sizes", sorted_well)
     print(f"{name:15} {len(batches):3} batches, {wasted(batches, sizes):4.0%} padding")
 ```
 
+Expected output:
+
+```text
+cells per shape: 1152 to 9628
+16 shapes each   64 batches,  46% padding
+similar sizes    58 batches,   6% padding
+```
+
 ## More tools for later
 
 Two more tools speed up the finished model instead of its training:
@@ -688,6 +784,20 @@ print_table(rows)
 start_time, end_time = rows[0].seconds, rows[-1].seconds
 print(f"\nThe whole step is {start_time / end_time:.1f} times faster.")
 folder.cleanup()
+```
+
+Expected output:
+
+```text
+                    s per step  speed  MB kept same loss
+simple step              0.131   1.0x      191       yes
+saved codes              0.041   3.2x      191       yes
+built-in attention       0.116   1.1x      174       yes
+compiled blocks          0.118   1.1x      165       yes
+checkpointing            0.142   0.9x       13       yes  saves memory, costs time
+all for speed            0.032   4.0x      165       yes
+
+The whole step is 4.0 times faster.
 ```
 
 Read the table line by line. "Alone" means that only this tool is switched on. The gains do not add up exactly, because a faster part leaves less time to save.
