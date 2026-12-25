@@ -1,0 +1,50 @@
+# Two stages, guided by a photo, for toys with 64 cells per side. No GPU needed.
+# The whole pipeline: flow3d train generator --config chapters/ch14_two_stage/configs/smoke.toml
+
+[run]
+name = "ch14"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 64
+train_shapes = 1000
+test_shapes = 48
+
+[autoencoder]
+name = "sparse"          # chapter 13
+latent_channels = 8
+width = 96
+
+[structure]              # stage 1
+grid = 8                 # blocks per side: data.grid / 8
+latent_grid = 4          # the structure becomes 4 x 4 x 4 tokens
+width = 128
+layers = 4
+heads = 4
+
+[generator]              # stage 2
+name = "two_stage"
+width = 128
+layers = 4
+heads = 4
+
+[condition]
+image_encoder = "scratch:tiny"
+drop_rate = 0.1
+
+[train]
+steps = 700
+autoencoder_steps = 300
+batch_size = 16
+max_minutes = 30
+
+[optim]
+name = "muon"
+lr = 5e-3
+
+[sample]
+steps = 25
+guidance = 2.0
+count = 16

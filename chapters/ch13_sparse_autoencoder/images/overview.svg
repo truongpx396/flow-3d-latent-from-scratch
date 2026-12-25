@@ -1,0 +1,165 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 215' width='800' height='215' role='img' aria-label='Bricks around the surface become a few tokens and come back as bricks'>
+<title>Bricks around the surface become a few tokens and come back as bricks</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='800' height='215' rx='10' fill='#ffffff'/>
+<rect x='15' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='15' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='29' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='29' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='29' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='29' y='77' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='29' y='91' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='29' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='29' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='29' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='43' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='43' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='43' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='43' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='43' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='43' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='43' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='43' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='57' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='57' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='57' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='57' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='57' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='57' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='57' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='57' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='71' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='71' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='71' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='71' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='71' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='71' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='71' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='71' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='85' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='85' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='85' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='85' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='85' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='85' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='85' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='85' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='99' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='99' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='99' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='99' y='77' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='99' y='91' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='99' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='99' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='99' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='113' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<text x='71.0' y='168' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>Bricks at the surface</text>
+<rect x='345' y='35' width='28' height='28' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='345' y='63' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='345' y='91' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='345' y='119' width='28' height='28' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='373' y='35' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='373' y='63' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='373' y='91' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='373' y='119' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='401' y='35' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='401' y='63' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='401' y='91' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='401' y='119' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='429' y='35' width='28' height='28' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='429' y='63' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='429' y='91' width='28' height='28' fill='#ddd6fe' stroke='#94a3b8'/>
+<rect x='429' y='119' width='28' height='28' fill='#ffffff' stroke='#94a3b8'/>
+<text x='401.0' y='168' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>One token for 8 bricks</text>
+<rect x='673' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='673' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='687' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='687' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='687' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='687' y='77' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='687' y='91' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='687' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='687' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='687' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='701' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='701' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='701' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='701' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='701' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='701' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='701' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='701' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='715' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='715' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='715' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='715' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='715' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='715' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='715' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='715' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='729' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='729' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='729' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='729' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='729' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='729' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='729' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='729' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='743' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='743' y='49' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='743' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='743' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='743' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='743' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='743' y='119' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='743' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='757' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='757' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='757' y='63' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='757' y='77' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='757' y='91' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='757' y='105' width='14' height='14' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='757' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='757' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='35' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='49' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='63' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='77' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='91' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='105' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='119' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='771' y='133' width='14' height='14' fill='#ffffff' stroke='#94a3b8'/>
+<text x='729.0' y='168' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>Bricks again</text>
+<rect x='180' y='62' width='125' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='242.5' y='75' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='242.5' y='95.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Encoder:</text>
+<text x='242.5' y='111.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>look around, join</text>
+<rect x='500' y='62' width='135' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='567.5' y='75' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='567.5' y='95.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Decoder:</text>
+<text x='567.5' y='111.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>which bricks exist?</text>
+<path d='M131 91 L176 91' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>
+<path d='M308 91 L341 91' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>
+<path d='M461 91 L496 91' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>
+<path d='M638 91 L669 91' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>
+<text x='400' y='200' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>Air costs nothing: it is not in the list</text>
+</svg>

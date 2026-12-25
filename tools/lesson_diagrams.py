@@ -246,11 +246,63 @@ def ch11_overview() -> Diagram:
     return d
 
 
+def ch12_overview() -> Diagram:
+    """A cube with few full cells becomes a list, and all tools work on the list."""
+    d = Diagram(760, 225, "A cube with few full cells becomes a short list. All tools work on it")
+    full = {(0, 1), (0, 2), (1, 0), (1, 3), (2, 0), (2, 3), (3, 1), (3, 2)}
+    for x in range(5):
+        for y in range(5):
+            color = "#bfdbfe" if (x, y) in full else "#ffffff"
+            d.add(f"<rect x='{30 + 26 * x}' y='{40 + 26 * y}' width='26' height='26' "
+                  f"fill='{color}' stroke='#94a3b8'/>")  # fmt: skip
+    d.text(95, 192, "Cube: mostly empty", 12)
+    d.add("<path d='M166 95 L224 92' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>")
+    d.box("list", 232, 60, "Sorted list\ncells and values", "latent", width=140)
+    d.box("find", 232, 150, "Find neighbors\nby their keys", "step", width=140)
+    d.arrow("list", "find")
+    d.box("result", 625, 82, "New values\nsame cells", "latent", width=115)
+    for i, words in enumerate(("Convolution", "Coarser, finer", "Attention")):
+        d.box(words, 435, 8 + 72 * i, words, "network" if i != 1 else "step", width=130)
+        d.arrow("list", words)
+        d.arrow(words, "result")
+    return d
+
+
+def ch13_overview() -> Diagram:
+    """Bricks around a surface become tokens, and the decoder decides which bricks come back."""
+    d = Diagram(800, 215, "Bricks around the surface become a few tokens and come back as bricks")
+
+    def bricks(left: int, words: str, side: int, count: int, full: set, color: str) -> None:
+        """A small flat picture of a cube with some full bricks."""
+        for x in range(count):
+            for y in range(count):
+                fill = color if (x, y) in full else "#ffffff"
+                d.add(f"<rect x='{left + side * x}' y='{35 + side * y}' width='{side}' "
+                      f"height='{side}' fill='{fill}' stroke='#94a3b8'/>")  # fmt: skip
+        d.text(left + side * count / 2, 168, words, 12)
+
+    fine = {(1, 2), (1, 3), (1, 4), (1, 5), (2, 1), (2, 6), (3, 1), (3, 6), (4, 1), (4, 6)}
+    fine |= {(5, 1), (5, 6), (6, 2), (6, 3), (6, 4), (6, 5), (2, 2), (5, 2), (2, 5), (5, 5)}
+    coarse = {(x // 2, y // 2) for x, y in fine}
+    bricks(15, "Bricks at the surface", 14, 8, fine, "#bfdbfe")
+    bricks(345, "One token for 8 bricks", 28, 4, coarse, "#ddd6fe")
+    bricks(673, "Bricks again", 14, 8, fine, "#bfdbfe")
+    d.box("enc", 180, 62, "Encoder:\nlook around, join", "network", width=125)
+    d.box("dec", 500, 62, "Decoder:\nwhich bricks exist?", "network", width=135)
+    tip = "stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'"
+    for start, end in ((131, 176), (308, 341), (461, 496), (638, 669)):
+        d.add(f"<path d='M{start} 91 L{end} 91' {tip}/>")
+    d.text(400, 200, "Air costs nothing: it is not in the list", 12)
+    return d
+
+
 DIAGRAMS = {
+    "chapters/ch13_sparse_autoencoder/images/overview.svg": ch13_overview,
     "chapters/ch11_image_to_3d/images/overview.svg": ch11_overview,
     "chapters/ch10_vecset_flow/images/overview.svg": ch10_overview,
     "chapters/ch09_vecset_autoencoder/images/overview.svg": ch09_overview,
     "chapters/ch08_efficiency/images/overview.svg": ch08_overview,
+    "chapters/ch12_sparse_voxels/images/overview.svg": ch12_overview,
     "docs/images/diagram-key.svg": color_key,
     "chapters/ch00_first_shapes/images/pipeline.svg": ch00_pipeline,
     "chapters/ch01_training_loop/images/loop.svg": ch01_loop,

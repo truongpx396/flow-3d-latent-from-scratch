@@ -1,0 +1,39 @@
+# The facts of this chapter. Data model, section 1, explains every field.
+id = "ch14"
+title = "Structure first, detail second"                 # at most 60 characters
+part = "IV"
+story = [1]                       # TODO(fill): the user stories it serves, 1 to 9
+goals = [                         # 3 to 6, each starts with a verb
+    "TODO(fill)",
+    "TODO(fill)",
+    "TODO(fill)",
+]
+needs_chapters = []               # earlier chapters, such as "ch02"
+needs_artifacts = []              # ids from artifacts/manifest.toml
+makes_artifacts = []
+changes_stage = "none"            # source, autoencoder, conditioner, generator, decoder or none
+reading_minutes = 45              # TODO(fill): measure it
+reused_parts = []                 # ids from flow3d/components.toml
+status = "drafted"                # planned, drafted, then finished after five learners tested it
+last_verified = 2026-12-25
+# outside_reader = "tester 1"    # needed for "finished": who tried it, as a code, never a name
+# gpu_verified = 2026-12-25         # when the full run last worked
+
+[tracks]                          # required, optional or skip
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[smoke]                           # measured on a laptop without a graphics card
+minutes = 5                       # must stay below 10
+memory_gb = 2
+disk_gb = 0.1
+
+# Only for a chapter with a full-size run. Remove the signs in front, and add configs/full.toml.
+# [full]
+# hardware = "One 24 GB graphics card"
+# hours = 4
+# memory_gb = 20
+# disk_gb = 10
+# cost_usd = 3

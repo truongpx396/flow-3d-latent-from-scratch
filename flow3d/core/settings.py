@@ -75,6 +75,7 @@ class Structure:
     width: int = 512
     layers: int = 12
     heads: int = 8
+    from_run: str = ""  # take both trained structure models of this run folder
 
 
 @dataclass

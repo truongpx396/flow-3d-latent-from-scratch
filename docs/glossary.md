@@ -4,12 +4,14 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 
 | Term | Meaning | First used |
 |---|---|---|
+| active cell | A cell of a grid that is kept because the surface runs through it or close to it. | ch12 |
 | adaptive layer normalization (adaLN) | Steering a block with a scale, a shift and a gate made from the time and the label. | ch05 |
 | attention | A step in which every token looks at all others, and mixes what it finds. | ch05 |
 | autoencoder | Two networks that learn together: one squeezes a shape, the other rebuilds it. | ch06 |
 | automatic differentiation | The way PyTorch finds all gradients: it records every calculation and walks back through it. | ch01 |
 | batch | A group of examples that is processed together. | ch01 |
 | bf16 | A number format with 16 bits. It has few digits, but it can hold very large and very small numbers. | ch08 |
+| brick | A small cube of cells that is stored as one row of a sparse list | ch13 |
 | broadcasting | Stretching a small tensor so that it fits a large one. | ch01 |
 | compiling | Translating a network into fewer, larger steps before it runs. | ch08 |
 | condition | Extra information that steers the result, such as a label or a photo. | ch04 |
@@ -24,6 +26,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | diffusion transformer (DiT) | A transformer that turns noisy tokens into clean ones, steered by the time. | ch05 |
 | distance grid | A grid that stores the signed distance to the surface in every cell. | ch02 |
 | domain gap | The difference between the data a model learned from and the data it meets later | ch11 |
+| dual grid | A way to store a surface by the grid lines that it crosses, with one point for each cell. It needs no inside | ch13 |
 | encoder | The half of an autoencoder that turns a shape into a short code. | ch06 |
 | Euler's method | The plainest way to follow arrows: look at the arrow where you are, take a short step, repeat. | ch04 |
 | F-score | How well two surfaces agree: the share of points of each that lie very close to the other. 1 is perfect. | ch06 |
@@ -58,6 +61,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | neural field | A network that gives a value, such as a distance, for any point in space | ch09 |
 | noise | Numbers drawn at random from a bell curve. The starting point of every new sample. | ch04 |
 | normal | The direction that points straight out of a surface. | ch02 |
+| open surface | A surface without an inside, such as a sheet of paper | ch13 |
 | optimizer | The part that moves the weights, such as AdamW. | ch01 |
 | overfitting | Learning the training examples by heart. Useful as a first test, and a problem later. | ch01 |
 | overlap | The volume that two shapes share, divided by the volume of both together. 1 means equal. | ch00 |
@@ -67,6 +71,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | position code | Numbers added to a token that tell where it belongs. | ch05 |
 | precomputing | Working out something once and storing it, instead of repeating it in every step. | ch08 |
 | profile | A list of the parts of a program with the time that each one takes. | ch08 |
+| pruning | Dropping cells that a decoder does not believe in, before the next finer level | ch13 |
 | query | What a token is looking for in attention. | ch05 |
 | renderer | A program that turns a 3D shape into a picture. | ch02 |
 | sampling | Making something new with a trained model, by walking from noise to data. | ch04 |
@@ -75,7 +80,9 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | signed distance | How far a point is from the surface: negative inside, positive outside. | ch00 |
 | signed distance field (SDF) | A rule that gives the distance to the surface at any point, negative inside and positive outside. | ch02 |
 | softmax | A way to turn any numbers into positive shares that add up to 1. | ch05 |
+| sparse | Mostly empty. Sparse tools store and visit only the cells with content. | ch12 |
 | splat | A soft blob with a position, size, direction, color and opacity. Thousands of them draw a picture. | ch02 |
+| submanifold convolution | A convolution on a list of cells that never adds new cells to the list. | ch12 |
 | tensor | A box of numbers with a fixed form, such as a list, a table or a grid. | ch01 |
 | test split | Shapes put aside to judge a model. The model never trains on them. | ch03 |
 | time | How far along the path we are, from 0 (noise) to 1 (data). Written `t`. | ch04 |

@@ -64,5 +64,10 @@ def run(args: argparse.Namespace) -> int:
     pictures = shade(shapes.values[:8])
     image_sheet([(f"seed {args.seed}", pictures)], folder / "shapes.png")
     print(f"  {folder / 'shapes.png'}")
+    if pipeline.generator.middle is not None:  # a two-stage model: show what the first stage made
+        blocks = pipeline.generator.middle.cpu()[:8].float().mul(-2).add(1)
+        blocks = blocks.repeat_interleave(4, 1).repeat_interleave(4, 2).repeat_interleave(4, 3)
+        image_sheet([("rough structure", shade(blocks / blocks.shape[-1]))], folder / "rough.png")
+        print(f"  {folder / 'rough.png'}")
     print(f"{args.count} shapes in {seconds:.1f} s. Look at one with: flow3d view FILE")
     return 0

@@ -1,0 +1,28 @@
+# Squeeze furniture with 64 cells per side into about 140 tokens. No GPU needed.
+# Start it with: python script.py --config configs/smoke.toml
+
+[run]
+name = "ch13"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 64
+train_shapes = 500
+test_shapes = 32
+
+[autoencoder]
+name = "sparse"
+latent_channels = 8
+width = 96
+
+[train]
+stage = "autoencoder"
+autoencoder_steps = 300
+batch_size = 8
+max_minutes = 15
+
+[optim]
+name = "muon"
+lr = 1e-2
