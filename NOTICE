@@ -7,3 +7,7 @@ Lesson text and pictures are licensed under CC BY 4.0 (see LICENSE-TEXT).
 Parts of tools/ are adapted from Omni-from-Scratch
 (https://github.com/truongpx396/Omni-from-scratch), licensed under Apache-2.0.
 The adapted files say so in their first lines.
+
+flow3d/cli/assets/model-viewer-umd.min.js is model-viewer 4.4.0
+(https://github.com/google/model-viewer), copyright Google LLC, licensed under Apache-2.0.
+Its license is in flow3d/cli/assets/model-viewer.LICENSE. Only the source-map comment was removed.

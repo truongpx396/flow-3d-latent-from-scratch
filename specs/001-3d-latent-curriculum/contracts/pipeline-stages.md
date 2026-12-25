@@ -23,8 +23,9 @@ Convert other conventions only when reading or writing files. An "L"-shaped test
 ShapeSource  .items(split)            -> examples with a shape, optional images and a data card id
 Autoencoder  .encode(shape)           -> Latent
              .decode(latent)          -> Field
+             .loss(shape)             -> one number (only when it learns)
 Generator    .loss(latent, condition) -> one number
-             .sample(condition, seed) -> Latent
+             .sample(condition, seed, count) -> Latent
 Decoder      .export(field, path)     -> a mesh or splat file
 Reporter     .report(run)             -> report.json and an image sheet
 ```

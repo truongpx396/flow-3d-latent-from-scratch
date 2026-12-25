@@ -1,0 +1,226 @@
+"""Joins the five stages: shapes, autoencoder, generator, decoder and report."""
+
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+import torch
+
+from flow3d.core import estimate, stages
+from flow3d.core.device import pick_device, seeded, set_seed
+from flow3d.core.fit import TimeIsUp, averaged_weights, fit, seconds_per_step
+from flow3d.core.runs import RunFolder
+from flow3d.core.settings import Settings, SettingsError
+from flow3d.core.stages import GridField, Latent
+
+
+def choose_device(name: str, settings: Settings) -> torch.device:
+    """Smoke runs use the CPU unless told otherwise, so results match the lessons."""
+    return pick_device("cpu" if name == "auto" and settings.run.size == "smoke" else name)
+
+
+class Pipeline:
+    """One run of the whole project, from shapes to report."""
+
+    def __init__(
+        self,
+        run: RunFolder | Settings,
+        device: str = "auto",
+        model_id: str = "custom",
+        say: Callable[[str], None] = print,
+    ):
+        # Settings alone are enough to estimate a run. Training needs a folder.
+        self.folder = run if isinstance(run, RunFolder) else None
+        self.settings, self.say = getattr(run, "settings", run), say
+        self.device, self.model_id = choose_device(device, self.settings), model_id
+        s = self.settings
+        set_seed(s.run.seed)  # fixes the starting weights
+        self.source = stages.build("shape_source", s.data.source, s)
+        self.autoencoder = stages.build("autoencoder", s.autoencoder.name, s).to(self.device)
+        self.generator = stages.build("generator", s.generator.name, s).to(self.device)
+        self.decoder = stages.build("decoder", s.decoder.name, s)
+        self.reporter = stages.build("reporter", s.reporter.name, s)
+        self._items: dict[str, GridField] = {}
+        self._scale: tuple[torch.Tensor, torch.Tensor] | None = None
+
+    # ------------------------------------------------------------------ data
+
+    def items(self, split: str) -> GridField:
+        """Shapes of a split, made once and kept."""
+        if split not in self._items:
+            self._items[split] = self.source.items(split)
+        return self._items[split]
+
+    def _batch(self, count: int, step: int) -> torch.Tensor:
+        """Which training shapes belong to a step. Depends only on the seed and the step."""
+        source = seeded(self.settings.run.seed, step, 5)
+        size = min(self.settings.train.batch_size, count)
+        return torch.randint(0, count, (size,), generator=source)
+
+    # ------------------------------------------------------------------ training
+
+    def _autoencoder_loss(self, model, step: int) -> torch.Tensor:
+        shapes = self.items("train")
+        picked = shapes.values[self._batch(len(shapes), step)].to(self.device)
+        return model.loss(GridField(picked))
+
+    def train_autoencoder(self) -> None:
+        """Train the autoencoder, if it has anything to learn."""
+        if self.autoencoder.trainable:
+            steps = self.settings.train.autoencoder_steps or self.settings.train.steps
+            fit(
+                self.folder,
+                "autoencoder",
+                self.autoencoder,
+                self._autoencoder_loss,
+                self.settings,
+                steps,
+                self.source.card,
+                self.say,
+            )
+        self.autoencoder.eval()
+
+    @torch.no_grad()
+    def latents(self) -> Latent:
+        """Encode every training shape once. Scale each channel when the autoencoder asks for it."""
+        shapes, parts = self.items("train"), []
+        for start in range(0, len(shapes), 128):
+            part = GridField(shapes.values[start : start + 128].to(self.device))
+            parts.append(self.autoencoder.encode(part).tokens)
+        tokens = torch.cat(parts)
+        if getattr(self.autoencoder, "normalize_latents", True):
+            mean, std = tokens.mean((0, 1)), tokens.std((0, 1)).clamp(min=1e-6)
+            self._scale = (mean, std)
+            return Latent((tokens - mean) / std, mean=mean, std=std)
+        return Latent(tokens)
+
+    def train_generator(self) -> None:
+        """Train the generator on latents that are computed once and kept."""
+        latent = self.latents()
+        if self._scale is not None:
+            named = {"mean": self._scale[0], "std": self._scale[1]}
+            self.folder.save("latent_scale", 0, named, self.source.card)
+
+        def loss(model, step: int) -> torch.Tensor:
+            picked = self._batch(len(latent), step).to(self.device)
+            return model.loss(latent.with_tokens(latent.tokens[picked]))
+
+        fit(
+            self.folder,
+            "generator",
+            self.generator,
+            loss,
+            self.settings,
+            self.settings.train.steps,
+            self.source.card,
+            self.say,
+        )
+        self.generator.eval()
+
+    def estimate(self) -> estimate.Estimate:
+        """Time a few steps of each part, and add up the whole run."""
+        t, shapes = self.settings.train, self.items("train")
+        total = estimate.Estimate(0.0, 0.0, 0.0)
+        parts = []
+
+        def left(stage: str) -> bool:
+            return self.folder is None or not self.folder.finished(stage)
+
+        if self.autoencoder.trainable and left("autoencoder"):
+            steps = t.autoencoder_steps or t.steps
+            parts.append((self.autoencoder, self._autoencoder_loss, steps))
+        if left("generator") and t.stage != "autoencoder":
+            one = GridField(shapes.values[:1].to(self.device))
+            with torch.no_grad():
+                shape = self.autoencoder.encode(one).tokens.shape[1:]
+            fake = Latent(torch.randn(min(t.batch_size, len(shapes)), *shape, device=self.device))
+            parts.append((self.generator, lambda model, step: model.loss(fake), t.steps))
+        for model, loss, steps in parts:
+            seconds = seconds_per_step(model, loss)
+            size = shapes.values.numel() * 4
+            e = estimate.from_steps(seconds, steps, model, size)
+            total.minutes += e.minutes
+            total.memory_gb = max(total.memory_gb, e.memory_gb)
+            total.disk_gb += e.disk_gb
+        total.minutes += 0.5  # shapes, pictures and the report
+        return total
+
+    # ------------------------------------------------------------------ using the result
+
+    def load(self) -> None:
+        """Load the trained parts of a finished run."""
+        if self.folder.state != "done":
+            raise SettingsError(
+                f"{self.folder.path} is not finished ({self.folder.state}). Continue it with "
+                f"flow3d train generator --resume {self.folder.path}"
+            )
+        for name in ("autoencoder", "generator"):
+            model = getattr(self, name)
+            if name == "autoencoder" and not model.trainable:
+                continue
+            tensors, _ = self.folder.load(name)
+            model.load_state_dict(averaged_weights(tensors))
+            model.eval()
+        if self.folder.checkpoint("latent_scale").exists():
+            scale, _ = self.folder.load("latent_scale")
+            self._scale = (scale["mean"].to(self.device), scale["std"].to(self.device))
+
+    @torch.no_grad()
+    def rebuild(self, shapes: GridField) -> GridField:
+        """Squeeze and unpack shapes, to see what the autoencoder loses."""
+        latent = self.autoencoder.encode(GridField(shapes.values.to(self.device)))
+        return GridField(self.autoencoder.decode(latent).values.cpu())
+
+    @torch.no_grad()
+    def sample(self, seed: int, count: int, condition=None) -> tuple[GridField, float]:
+        """New shapes, and the seconds it took to make them."""
+        start = time.perf_counter()
+        latent = self.generator.sample(condition, seed, count)
+        if self._scale is not None:
+            latent.mean, latent.std = self._scale
+        field = GridField(self.autoencoder.decode(latent).values.cpu())
+        return field, time.perf_counter() - start
+
+    def peak_memory_gb(self) -> float:
+        """The most memory used so far: on the GPU if there is one, otherwise by this program."""
+        if self.device.type == "cuda":
+            return round(torch.cuda.max_memory_allocated(self.device) / 1e9, 2)
+        try:
+            import resource
+            import sys
+        except ImportError:  # Windows has no such counter
+            return 0.0
+        used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return round(used / (1e9 if sys.platform == "darwin" else 1e6), 2)
+
+    def run(self) -> dict | None:
+        """Train what is left, then write the report. Finished stages are skipped.
+
+        With train.stage = "autoencoder" the run stops there, ready to be resumed.
+        """
+        self.folder.set_state("running")
+        try:
+            self.train_autoencoder()
+            if self.settings.train.stage == "autoencoder":
+                self.folder.set_state("stopped")
+                self.say(f"  next: flow3d train generator --resume {self.folder.path}")
+                return None
+            self.train_generator()
+            self.say("  report: scoring and drawing")
+            report = self.reporter.report(self)
+        except (KeyboardInterrupt, TimeIsUp):
+            self.folder.set_state("stopped")
+            raise
+        except BaseException:
+            self.folder.set_state("failed")
+            raise
+        self.folder.finish("report")
+        self.folder.set_state("done")
+        return report
+
+
+def open_run(path: Path | str, device: str = "auto") -> Pipeline:
+    """Open a finished run, ready to make new shapes."""
+    pipeline = Pipeline(RunFolder(Path(path)), device)
+    pipeline.load()
+    return pipeline

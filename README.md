@@ -30,7 +30,8 @@ You need [uv](https://docs.astral.sh/uv/) and `git`.
 git clone https://github.com/truongpx396/flow-3d-latent-from-scratch.git
 cd flow-3d-latent-from-scratch
 uv sync
-uv run pytest
+uv run flow3d doctor                  # checks your computer
+uv run flow3d speedrun --size smoke   # shapes to report in a few minutes, no GPU needed
 ```
 
 ## Contents

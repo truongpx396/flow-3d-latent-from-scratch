@@ -18,6 +18,9 @@ dependencies = [
     "jsonschema>=4.23",      # check report cards
 ]
 
+[project.scripts]
+flow3d = "flow3d.cli.main:main"
+
 [dependency-groups]
 # Install more with: uv sync --group <name>
 # Compiled 3D tools. Every one has a plain, slower version in the lessons (research R10).
@@ -32,7 +35,7 @@ hub = ["huggingface-hub>=0.27"]   # downloads only
 demo = ["gradio>=5"]
 gpu = ["gsplat>=1.5.3"]           # NVIDIA only. FlexGEMM is optional and installed by hand.
 docs = ["zensical>=0.1.8", "jupytext>=1.16"]
-dev = ["pytest>=8", "ruff>=0.9", "jupytext>=1.16"]
+dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.9", "jupytext>=1.16"]
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -43,6 +46,7 @@ packages = ["flow3d"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "chapters", "appendix"]
+pythonpath = ["tools"]
 addopts = "-ra --import-mode=importlib --strict-markers"
 markers = [
     "smoke: runs a whole lesson or pipeline on a laptop CPU (under 10 minutes)",

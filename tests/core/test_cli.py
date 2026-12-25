@@ -1,0 +1,157 @@
+"""Commands: exit codes, clear messages, resuming, and a page that works offline."""
+
+import json
+
+import pytest
+
+from flow3d.cli.doctor import suggest_track
+from flow3d.cli.main import COMING, COMMANDS, main
+from flow3d.core.conventions import l_shape_mesh, write_mesh
+from flow3d.core.estimate import Estimate
+
+TINY = """
+[run]
+name = "tiny"
+seed = 0
+[data]
+train_shapes = 16
+test_shapes = 8
+[generator]
+width = 48
+layers = 1
+heads = 4
+[train]
+steps = 4
+batch_size = 4
+overfit_first = false
+[sample]
+steps = 2
+count = 2
+"""
+
+
+@pytest.fixture
+def config(tmp_path):
+    path = tmp_path / "tiny.toml"
+    path.write_text(TINY, encoding="utf-8")
+    return path
+
+
+def train(config, *more):
+    runs = config.parent / "runs"
+    return main(["train", "generator", "--config", str(config), "--runs", str(runs), *more])
+
+
+def test_train_then_sample(config, capsys):
+    assert train(config) == 0
+    run = config.parent / "runs" / "tiny"
+    assert (run / "report.json").exists()
+    code = main(["sample", "--run", str(run), "--seed", "3", "--count", "2"])
+    assert code == 0 and (run / "samples/seed-3/shapes.png").exists()
+
+
+def test_speedrun_writes_a_report_and_a_second_start_changes_nothing(tmp_path, capsys):
+    small = ["train.steps=3", "train.batch_size=4", "data.train_shapes=16", "sample.count=2"]
+    small += ["data.test_shapes=8", "train.overfit_first=false"]
+    assert main(["speedrun", "--size", "smoke", "--runs", str(tmp_path), *small]) == 0
+    run = tmp_path / "speedrun-smoke"
+    before = (run / "report.json").read_bytes()
+    assert json.loads(before)["model"] == "m4"
+    assert main(["speedrun", "--resume", str(run)]) == 0
+    assert "already finished" in capsys.readouterr().out
+    assert (run / "report.json").read_bytes() == before
+
+
+def test_autoencoder_stage_stops_and_the_generator_stage_continues(config):
+    runs = config.parent / "runs"
+    assert main(["train", "autoencoder", "--config", str(config), "--runs", str(runs)]) == 0
+    run = runs / "tiny"
+    assert json.loads((run / "state.json").read_text())["state"] == "stopped"
+    assert main(["train", "generator", "--resume", str(run)]) == 0
+    assert json.loads((run / "state.json").read_text())["state"] == "done"
+
+
+def test_time_limit_then_resume(config, capsys):
+    assert train(config, "train.max_minutes=0.0000001") == 1
+    assert "Resume" in capsys.readouterr().err
+    run = config.parent / "runs" / "tiny"
+    assert main(["train", "generator", "--resume", str(run), "train.steps=9"]) == 2
+    assert "cannot change while resuming" in capsys.readouterr().err
+    assert main(["train", "generator", "--resume", str(run), "train.max_minutes=5"]) == 0
+    assert "continuing from step 1" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("command", "text"),
+    [
+        (["train", "generator"], "--config"),
+        (["train", "generator", "--config", "no.toml"], "no such settings file"),
+        (["train", "generator", "--resume", "nowhere"], "not a run folder"),
+        (["sample", "--run", "nowhere"], "not a run folder"),
+        (["view", "nothing.glb"], "no such file"),
+        (["speedrun", "--size", "pro"], "Chapter 23"),
+        (["export"], "chapter 16"),
+        (["jump"], "invalid choice"),
+    ],
+)
+def test_wrong_commands_exit_with_2(command, text, capsys):
+    assert main(command) == 2
+    assert text in capsys.readouterr().err
+
+
+def test_wrong_setting_gets_a_suggestion(config, capsys):
+    assert train(config, "train.batchsize=8") == 2
+    assert "batch_size" in capsys.readouterr().err
+    assert train(config, "generator.name=dense_flow") == 2
+    assert "chapter 07" in capsys.readouterr().err
+
+
+def test_long_run_without_yes_leaves_no_folder(config, monkeypatch, capsys):
+    from flow3d.core.pipeline import Pipeline
+
+    monkeypatch.setattr(Pipeline, "estimate", lambda self: Estimate(600, 1, 0.01))
+    monkeypatch.setattr("sys.stdin", open(config, encoding="utf-8"))
+    assert train(config) == 2
+    assert "--yes" in capsys.readouterr().err
+    assert not (config.parent / "runs").exists()
+
+
+@pytest.mark.parametrize("problem", [MemoryError(), RuntimeError("MPS backend out of memory")])
+def test_out_of_memory_lists_fixes(config, monkeypatch, capsys, problem):
+    from flow3d.core.pipeline import Pipeline
+
+    def fail(self):
+        raise problem
+
+    monkeypatch.setattr(Pipeline, "estimate", fail)
+    assert train(config) == 4
+    assert "train.batch_size" in capsys.readouterr().err
+
+
+def test_doctor(capsys):
+    assert main(["doctor"]) == 0
+    assert "Suggested track" in capsys.readouterr().out
+
+
+def test_track_suggestions():
+    assert suggest_track([])[0] == "laptop"
+    assert suggest_track([11.8])[0] == "laptop"
+    assert suggest_track([25.4])[0] == "single_gpu"
+    assert suggest_track([79.6] * 8)[0] == "scale_up"
+
+
+@pytest.mark.parametrize("ending", [".glb", ".obj", ".ply"])
+def test_page_needs_no_internet(tmp_path, ending):
+    source = write_mesh(tmp_path / f"l{ending}", l_shape_mesh())
+    assert main(["view", str(source), "--no-open"]) == 0
+    page = source.with_suffix(".html").read_text(encoding="utf-8")
+    markup = page.split("<script>")[0]
+    assert "data:model/gltf-binary;base64," in markup and "data:image/png;base64," in markup
+    assert "http" not in markup and page.count("</script>") == 1
+
+
+def test_every_promised_command_exists_or_names_its_chapter():
+    contract = {"doctor", "fetch", "data", "milestone", "train", "sample", "export", "view"}
+    contract |= {"eval", "bench", "plan", "demo", "speedrun", "submit"}
+    assert set(COMMANDS) | set(COMING) == contract
+    assert not set(COMMANDS) & set(COMING)
