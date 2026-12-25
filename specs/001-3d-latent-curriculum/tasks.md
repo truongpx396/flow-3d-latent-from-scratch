@@ -210,11 +210,11 @@ description: "Task list for the Flow-3D-Latent-from-Scratch curriculum"
 
 **Independent test**: a small group picks the right photo at least 60% of the time, with wrong choices from the same furniture group.
 
-- [ ] T100 [P] [US6] Build the human-test page in `flow3d/core/human_test.py`: one render, four photos, wrong choices from the same furniture group with a fixed seed, results as a range (R12). Tests go in `tests/core/test_human_test.py` (after T002)
-- [ ] T101 [P] [US6] Prepare a rough ABO furniture set in `dev/trials/data.py`: 7 groups from R6, held-out objects, distance bands at 256³, views and masks (after T007, T013)
-- [ ] T102 [US6] Measure real active-cell counts per object at 256³ and 128³ with `dev/trials/tokens.py`, and correct the token estimates in `specs/001-3d-latent-curriculum/research.md` (R7) (after T101)
-- [ ] T103 [US6] Write rough structure and shape autoencoders in `dev/trials/autoencoders.py`, each passing an overfit-one-shape check. Set a reconstruction target for both (after T102)
-- [ ] T104 [US6] Write rough structure and detail flow models with saved DINOv2-small features in `dev/trials/flows.py`, each passing an overfit-one-batch check (after T103)
+- [X] T100 [P] [US6] Build the human-test page in `flow3d/core/human_test.py`: one render, four photos, wrong choices from the same furniture group with a fixed seed, results as a range (R12). Tests go in `tests/core/test_human_test.py` (after T002)
+- [X] T101 [P] [US6] Prepare a rough ABO furniture set in `dev/trials/data.py`: 7 groups from R6, held-out objects, distance bands at 256³, views and masks (after T007, T013)
+- [X] T102 [US6] Measure real active-cell counts per object at 256³ and 128³ with `dev/trials/tokens.py`, and correct the token estimates in `specs/001-3d-latent-curriculum/research.md` (R7) (after T101)
+- [X] T103 [US6] Write rough structure and shape autoencoders in `dev/trials/autoencoders.py`, each passing an overfit-one-shape check. Set a reconstruction target for both (after T102)
+- [X] T104 [US6] Write rough structure and detail flow models with saved DINOv2-small features in `dev/trials/flows.py`, each passing an overfit-one-batch check (after T103)
 - [ ] T105 [US6] **[Owner]** Choose a GPU provider, approve a spending limit for the trial, and record both in `dev/LOG.md` (after T104)
 - [ ] T106 [US6] **[GPU]** Run stages S1–S5 within the R8 hours. Train each flow model only after its autoencoder meets its target. Log time, memory, cost, samples seen and pictures in `dev/LOG.md` (after T105)
 - [ ] T107 [US6] **[Owner]** Run the small human test on trial outputs with `flow3d/core/human_test.py`, and record pass or miss against 60% in `dev/LOG.md` (after T100, T106)

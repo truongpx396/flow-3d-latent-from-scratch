@@ -89,7 +89,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 
 ### R6. Baseline categories
 
-- **Decision**: home furniture in 7 groups. ABO counts ✅ are: chairs 1,184; sofas and benches 898; tables and desks 729; stools and ottomans 628; lamps 345; cabinets, shelves and dressers 305; beds 192. Total: **4,281**. Objaverse adds up to about 15,000 more after filtering ⚠️.
+- **Decision**: home furniture in 7 groups. ABO counts ✅ are: chairs 1,184; sofas and benches 898; tables and desks 729; stools and ottomans 628; lamps 345; cabinets, shelves and dressers 305; beds 192. Total: **4,281**. Many are one shape in several colors: only **3,087** differ in size ✅. Color variants must share a split, and must not appear together in a human test. Objaverse adds up to about 15,000 more after filtering ⚠️.
 - **Rationale**: one coherent domain makes a small model useful. It also has clean files, real materials and shapes that are easy to judge.
 - **Known gap**: ABO shows catalogue products, so real photos will be harder. The Objaverse share and varied lighting reduce this. The demo states the limit.
 - **Alternatives**: many categories from Objaverse-LVIS (its largest, chairs, has only 453 objects); animals or characters (harder, more rights concerns).
@@ -104,10 +104,24 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
   | Structure autoencoder | 32³ occupancy → 8³ latent (512 tokens) | 64³ → 16³ latent, patched to 512 tokens |
   | Shape autoencoder | Tokens on active 32³ cells, 8 times smaller per side | Tokens on active 64³ cells |
   | Structure flow model | ~60M parameters | ~300M |
-  | Detail flow model | ~60M, ~2,000 tokens ⚠️ | ~300M, up to ~4,000 tokens after 2³ packing ⚠️ |
+  | Detail flow model | ~60M, ~3,000 tokens ✅ | ~300M, up to ~4,000 tokens after 2³ packing ⚠️ |
   | Image features | DINOv2-small | DINOv2-base |
   | Materials | Optional | Included: color, roughness and metalness on the same cells |
 
+- **Real token counts** ✅ (T102, `dev/trials/tokens.py`): active cells of 280 ABO objects, 40 from each group.
+
+  | Group | Middle at 256³ | 9 of 10 are below | Middle at 128³ | 9 of 10 are below |
+  |---|---|---|---|---|
+  | Chairs | 3,544 | 5,966 | 876 | 1,378 |
+  | Sofas and benches | 2,646 | 3,795 | 608 | 872 |
+  | Tables and desks | 2,393 | 5,651 | 596 | 1,219 |
+  | Stools and ottomans | 2,136 | 4,005 | 553 | 953 |
+  | Lamps | 1,793 | 2,618 | 464 | 634 |
+  | Cabinets, shelves and dressers | 2,512 | 5,495 | 675 | 997 |
+  | Beds | 3,398 | 4,336 | 698 | 1,041 |
+  | **Average, weighted by group size** | **3,007** | | **709** | |
+
+  The first estimate for 256³ was 2,000, which is 50% too low. At 256³, 18% of the objects have more than 4,096 tokens, and 1% have more than 8,192. Lower detail saves a factor of 4.2.
 - **Flow convention**: `t = 0` is noise, `t = 1` is data, and velocity is `data − noise`. Start with timesteps weighted toward the middle, and compare with uniform sampling in chapter 05.
 - **Sparse operations**: written in plain PyTorch, using sorted cell coordinates and neighbor lookup. FlexGEMM (MIT) is an optional faster version.
 - **Open surfaces**: chapter 13 builds a small dual-grid version that handles thin and open shapes, and compares it. The capstone keeps distance fields, because they are simpler and furniture is mostly solid.
@@ -132,8 +146,8 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 
 - **Estimated training volume** ⚠️: training cost per sample is roughly 6 × parameters × tokens. We assume 20–30 useful TFLOP/s on the 24 GB GPU.
   - Structure flow: about 2.3–3.5 million samples.
-  - Detail flow: about 0.8–1.2 million samples.
-  - ✅ TRELLIS used 400,000 steps with a batch size of 256, or about 100 million samples. Ours is roughly 30–130 times less. A narrow domain has to make up the difference. **This is the largest risk in the project.**
+  - Detail flow: about 0.5–0.8 million samples at 256³, or 2.1–3.2 million at 128³. The first estimate was 0.8–1.2 million, before the token counts were measured (R7).
+  - ✅ TRELLIS used 400,000 steps with a batch size of 256, or about 100 million samples. Ours is roughly 30–200 times less. A narrow domain has to make up the difference. **This is the largest risk in the project.**
 - **Trial gate** (FR-029): run a rough version of S1–S5 early, before and during the first release. Pass if people pick the right input image at least 60% of the time in a small internal test. The final goal stays 80%.
 - **If it misses, change one thing at a time in this order**:
   1. Cut to 3 groups: chairs, sofas and tables.
@@ -234,6 +248,6 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 | Baseline trial passes, or fallback applied | R8 | Chapters 12–15 and 23 finished |
 | Chapters 00 and 07 fit their time on a slower laptop | R4 | Release 1 |
 | Usable Objaverse furniture count and pack size | R5 | Release 2 |
-| Real token counts per object | R7 | Baseline trial |
+| Real token counts per object: done, see R7 | R7 | Baseline trial |
 | Mitsuba and `gsplat` install cleanly | R10 | Release 2 and chapter 17 |
 | TripoSG LoRA fits in 24 GB | R11 | Chapter 21 |

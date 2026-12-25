@@ -14,6 +14,32 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: do the trial autoencoders work on unseen furniture?
+
+- Question: is the design of the budget trial sound enough to pay for a GPU?
+- Setup: `dev/trials/autoencoders.py` at 256 cells per side, trained on 255 ABO objects and scored on 25 unseen ones. Apple laptop with its built-in graphics. One run each, seed 0.
+- Result:
+
+  | Autoencoder | Training | Score | Target |
+  |---|---|---|---|
+  | Structure | 5 minutes, 416 steps | 0.93 overlap, 3% of the cells lost | 0.95, **missed** |
+  | Shape | 11 minutes, 1,059 steps | F-score 0.999 at 2%, and 0.995 at 0.5% | 0.95 and 0.90, met |
+
+  For comparison, solid blocks in the right cells score 0.52 at 2% and 0.03 at 0.5%. The surface directions of the rebuilt shapes are still 11 degrees off on average, so they look slightly rough.
+- Checks: both autoencoders learn one object, and both flow models learn one batch of four objects from their photos (errors 0.11 and 0.08, limit 0.3). Our DINOv2 gives exactly the same numbers as the version in `transformers`.
+- Not tested: the flow models at full size, any NVIDIA card, and the real speed. Only the paid run can answer these.
+- Cost: about 20 minutes, free
+- Decision: the design is ready for the paid run. Five hours for the shape autoencoder look generous. If the first GPU run confirms this, move some of them to the detail flow model, which needs them more.
+
+## 2026-12-25: how many tokens does real furniture need?
+
+- Question: the budget assumed about 2,000 tokens per object for the detail model. Is that right?
+- Setup: `dev/trials/data.py --per-group 40 --views 0`, then `dev/trials/tokens.py`. 280 ABO objects, each with a different size.
+- Result: 3,007 tokens on average at 256 cells per side, and 709 at 128. The table for each group is in research R7. 18% of the objects need more than 4,096.
+- Also found: 4,281 objects have only 3,087 different sizes. The others are color variants, which would have leaked from the training set into the test set.
+- Cost: 17 minutes on 4 processor cores, free
+- Decision: correct the estimates in R7 and R8. Eight hours now buy about 0.5–0.8 million samples for the detail model, not 0.8–1.2 million. This makes a miss more likely. The second fallback step, 128 cells per side, buys about four times more samples, and its shapes still look good.
+
 ## 2026-12-25: which learning rate always breaks lab 0?
 
 - Question: lab 0 failed as planned on macOS, but its broken version passed on GitHub's Windows machine. Which rate is broken everywhere?
