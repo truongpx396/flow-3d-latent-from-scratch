@@ -14,6 +14,22 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: making chapter 07 lighter
+
+- Question: chapter 07 took 15 minutes on GitHub's Linux machine, 20 on Windows, and more than its 20-minute limit on macOS. Can it be shorter without worse shapes?
+- Setup: 256 samples per run, processor only on an Apple laptop, four runs at the same time
+- Result:
+
+  | Autoencoder steps | Flow steps | Seed | Rebuilt | Good shapes |
+  |---|---|---|---|---|
+  | 300 | 1,200 | 1 | 0.954 | 81% |
+  | 300 | 900 | 0 | 0.953 | 72% |
+  | 200 | 900 | 0 | 0.940 | 75% |
+  | 200 | 900 | 1 | 0.945 | 75% |
+
+- Cost: about 4 minutes, free
+- Decision: use 200 autoencoder steps, and keep 1,200 flow steps. With 900, the finished model was no better than after 300 steps in one recording (65% and 66%), which would confuse learners. Most of the time is saved elsewhere: the short race borrows the trained autoencoder, and the slow mesh check looks at 32 shapes. The lesson now takes 2.4 minutes instead of 4.0 on our laptop. The limit stays where it is.
+
 ## 2026-12-25: does latent space help at 32 cells per side?
 
 - Question: is the generator of chapter 07 better than the raw-grid generator of chapter 00?

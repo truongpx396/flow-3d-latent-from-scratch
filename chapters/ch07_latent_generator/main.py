@@ -125,6 +125,7 @@ class DenseFlow(Generator):
 # The pipeline trains both parts, saves them, and writes a report.
 
 # %%
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -135,10 +136,14 @@ from flow3d.core.settings import load
 runs = tempfile.TemporaryDirectory()
 
 
-def run(changes: list[str]) -> Pipeline:
-    """Train the whole project with some changed settings."""
+def run(changes: list[str], borrow: Pipeline | None = None) -> Pipeline:
+    """Train the whole project with some changed settings. It can borrow an autoencoder."""
     settings = load("configs/smoke.toml", changes)
-    pipeline = Pipeline(RunFolder.create(settings, Path(runs.name)), say=lambda text: None)
+    folder = RunFolder.create(settings, Path(runs.name))
+    if borrow is not None:
+        shutil.copy(borrow.folder.checkpoint("autoencoder"), folder.checkpoint("autoencoder"))
+        folder.finish("autoencoder")
+    pipeline = Pipeline(folder, say=lambda text: None)
     pipeline.run()
     return pipeline
 
@@ -206,6 +211,8 @@ print(f"test shapes: overlap {test_close.mean():.2f}, almost equal {test_copies:
 # Is latent space really better? We compare with the generator of chapter 00, on the same five kinds of shapes. It works on 4,096 raw numbers, and our new one works on 512 latent numbers. Both networks have about 1.2 million weights.
 #
 # We stop both after only 300 steps. A short race shows who learns faster. The last column is the finished model from above.
+#
+# The autoencoder is trained already, so the latent racer borrows it. This is normal practice: train the autoencoder once, and use it for many flow models.
 
 # %%
 from flow3d.core.metrics import mesh_is_closed, pieces
@@ -213,20 +220,20 @@ from flow3d.core.surface import grid_to_mesh
 
 
 def judge(pipeline: Pipeline) -> dict[str, float]:
-    """Score 128 new shapes of a finished run."""
-    grids = pipeline.sample(seed=0, count=128)[0].values
+    """Score 256 new shapes of a finished run."""
+    grids = pipeline.sample(seed=0, count=256)[0].values
     near, _ = nearest_training_shape(grids, train_grids)
     return {
         "good": (near > 0.8).float().mean().item(),
         "one piece": sum(pieces(g) == 1 for g in grids) / len(grids),
-        "closed": sum(mesh_is_closed(grid_to_mesh(g)) for g in grids) / len(grids),
+        "closed": sum(mesh_is_closed(grid_to_mesh(g)) for g in grids[:32]) / 32,  # slow, so few
     }
 
 
 simple = ["autoencoder.name=simple", "autoencoder.latent_channels=64"]
 simple += ["generator.name=simple", "generator.predict=clean", "sample.steps=40"]
-short = ["train.steps=300"]
-before, early = judge(run(simple + short)), judge(run(short))
+short = ["train.steps=300", "train.overfit_first=false"]
+before, early = judge(run(simple + short)), judge(run(short, borrow=latent_run))
 after = judge(latent_run)
 print("              raw, 300   latent, 300   latent, 1200")
 for name in before:
@@ -241,7 +248,7 @@ for name in before:
 # - **No boring numbers.** The autoencoder has already removed what is always the same.
 # - **A helpful decoder.** It knows how shapes look, so it repairs small mistakes.
 #
-# Now the honest part. Give both models 1,200 steps, and the raw one catches up: we measured 74% good shapes for it, and 73% for the latent one. Our shapes are simple and our grid is small, so raw numbers still work.
+# Now the honest part. Give the raw model 1,200 steps as well, and it catches up. In our test it then made 74% good shapes. A gap of a few points to the last column can be luck. Our shapes are simple and our grid is small, so raw numbers still work.
 #
 # This changes with size. At 256 cells per side, the same raw method has 2 million numbers per shape. Then a head start like this decides whether training takes days or months.
 #
