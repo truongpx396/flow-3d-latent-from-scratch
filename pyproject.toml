@@ -46,7 +46,7 @@ packages = ["flow3d"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "chapters", "appendix"]
-pythonpath = ["tools"]
+pythonpath = ["tools", "."]
 addopts = "-ra --import-mode=importlib --strict-markers"
 markers = [
     "smoke: runs a whole lesson or pipeline on a laptop CPU (under 10 minutes)",
@@ -83,3 +83,6 @@ isort.known-local-folder = ["exercises"]
 "cloud/run.py" = ["E402", "E501"]   # a notebook: text lines are long
 "appendix/**/*.py" = ["E402", "E501", "B023", "B905", "F811"]
 "templates/**/*.py" = ["E402", "E501", "B905", "F811"]
+# E402: a lab adds the project folder to the path first. E501: labs/common.py holds page text.
+"labs/*/run.py" = ["E402"]
+"labs/common.py" = ["E501"]

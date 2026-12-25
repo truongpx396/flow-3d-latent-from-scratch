@@ -1,0 +1,44 @@
+# Lab 2. The page README.md is made from this file: python labs/common.py
+title = "Good Parts, Bad Shapes"
+part = "II"
+chapters = ["ch06", "ch07"]
+minutes = 2
+
+symptom = """
+This is a small version of milestone M2. The autoencoder rebuilds unseen shapes well, and the loss of the flow model falls nicely. Both parts seem fine. But every new shape is the same ragged block, whatever the noise was.
+"""
+picture = "Three rows: seven real shapes, the same shapes rebuilt well, and seven new shapes that are all the same ragged block"
+
+fault = """
+The scale is undone with the wrong numbers. `unscale` expects the mean first and the spread second, but it receives them the other way round. So each channel is multiplied by its mean, which is close to zero. That wipes out almost everything the flow model has made. Then the spread is added, and it is the same for every shape. No error appears, because both have the same form: one number per channel.
+"""
+fix = """
+Pass the two in the right order. Even better, use names, as in `unscale(tokens, mean=mean, std=std)`. Then a swap cannot happen. Our library stores both numbers inside `Latent`, so that nobody has to pass them around. See [The scale of the latent](../../chapters/ch06_autoencoder/README.md#the-scale-of-the-latent).
+"""
+
+[[step]]
+ask = "Which of the three rows in the picture are good? Which part of the model does each row test?"
+hint = "The second row uses the encoder and the decoder. The third row uses the flow model and the decoder. So the decoder works, at least with latents that come from the encoder."
+
+[[step]]
+ask = "Is the flow model the problem? Look at its loss. What would you expect to see if it had learned nothing?"
+hint = "The loss falls from about 1.8 to about 0.2. A model that has learned nothing would stay near its first value. So the flow model has learned something."
+
+[[step]]
+ask = "Both parts work alone. What lies between them, on the way from the flow model to the decoder?"
+hint = "Follow `make_shapes` in `broken.py`, line by line. Chapter 07 calls this step \"scale back\"."
+
+[[step]]
+ask = "What does the decoder know, and what does it get? Print the mean and the spread of every channel for the latents of the encoder. Then do the same for `raw`. Do they agree?"
+hint = """
+Add this line to `make_shapes`, after `raw` is made:
+
+```python
+print("decoder gets:", raw.mean((0, 1)), raw.std((0, 1)))
+```
+
+Print `mean` and `std` in the same function. They describe what the encoder made."""
+
+[[step]]
+ask = "The numbers do not agree. But do you find the same numbers somewhere else? What must have happened to them?"
+hint = "Compare the *means* that the decoder gets with the *spreads* that the encoder made."

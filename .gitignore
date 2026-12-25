@@ -36,3 +36,4 @@ Thumbs.db
 # Pictures made while running a lesson
 /chapters/*/output/
 /appendix/*/output/
+/labs/*/output/
