@@ -14,7 +14,7 @@ You start with basic Python. You end with a small model that turns one photo int
 
 The hours are estimates for reading and exercises. No learner has confirmed them yet. Waiting for training runs comes on top.
 
-Every chapter also has a small run for a laptop without a graphics card. So you can read and try the whole course for free. Only the full-size results need the hardware in the table.
+Every chapter also has a small run for a laptop without a graphics card. So you can read and try the whole course for free. Only the full-size results need the hardware in the table. [Hardware and cost](hardware-and-cost.md) has the details.
 
 ## Four ways through
 
@@ -37,6 +37,6 @@ So you always have something that runs, and you always see what a chapter change
 
 ## Where the project is now
 
-Chapters 00 to 07 are written as drafts. They run, but no outside reader has tested them. The [front page](https://github.com/truongpx396/flow-3d-latent-from-scratch#contents) shows the state of every chapter.
+Chapters 00 to 11 are written as drafts. The full-size runs of chapters 08 to 11 have not happened yet. They run, but no outside reader has tested them. The [front page](https://github.com/truongpx396/flow-3d-latent-from-scratch#contents) shows the state of every chapter.
 
 Not sure where to begin? Read [how to use this course](how-to-use.md).

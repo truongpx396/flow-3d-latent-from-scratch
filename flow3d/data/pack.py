@@ -1,10 +1,13 @@
 # GENERATED from chapters/ch03_training_data/main.py: edit the chapter, not this file.
 """Library code from chapters/ch03_training_data. Its page explains every line."""
 
+import io
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
+from PIL import Image
 from safetensors.torch import load_file, save_file
 
 from flow3d.core.conventions import read_mesh, write_mesh
@@ -86,6 +89,23 @@ def prepare(source: Path, out: Path, grid: int = 32, views: int = 0, pack: bool 
     return rows
 
 
+EXTRAS = ("surface_points", "surface_normals", "sharp_points", "query_points")
+EXTRAS += ("query_distance", "views")
+
+
+def complete(shape: dict) -> dict[str, torch.Tensor]:
+    """The tensors of one stored object, in the form that training expects."""
+    out = {n: v.float() if v.is_floating_point() else v for n, v in shape.items()}
+    if "sharp_points" in out and len(out["sharp_points"]) == 0:  # round objects have no edges
+        out["sharp_points"] = out["surface_points"][:1024]
+    if "views_webp" in out:  # photos as compressed files, one after the other
+        ends = out["views_ends"].tolist()
+        files = [out["views_webp"][a:b].numpy() for a, b in zip([0, *ends], ends, strict=False)]
+        photos = [np.array(Image.open(io.BytesIO(f.tobytes())).convert("RGBA")) for f in files]
+        out["views"] = torch.from_numpy(np.stack(photos))
+    return out
+
+
 @register("shape_source", "pack")
 class PackShapes(ShapeSource):
     """Shapes from a data pack made by `prepare`."""
@@ -98,11 +118,14 @@ class PackShapes(ShapeSource):
         self.card = self.folder.name
 
     def items(self, split: str) -> GridField:
-        """The distance grids of one split."""
+        """The distance grids of one split, with points and photos if the pack has them."""
         if self.report["grid"] != self.grid:
             raise SettingsError(f"this pack has data.grid={self.report['grid']}, not {self.grid}")
         names = [r["id"] for r in self.report["shapes"] if r["kept"] and r["split"] == split]
         if not names:
             raise SettingsError(f"the pack {self.folder} has no shapes in the {split} split")
         files = [str(self.folder / "shapes" / f"{name}.safetensors") for name in names]
-        return GridField(torch.stack([load_file(file)["grid"] for file in files]))
+        shapes = [complete(load_file(file)) for file in files]
+        shared = [n for n in EXTRAS if all(n in s for s in shapes)]
+        extra = {n: torch.stack([s[n] for s in shapes]) for n in shared}
+        return GridField(torch.stack([s["grid"].float() for s in shapes]), extra)

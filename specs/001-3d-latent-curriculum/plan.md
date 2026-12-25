@@ -44,7 +44,7 @@ The capstone is a two-stage sparse model for home furniture. It first generates 
 - Bundled samples total at most 20 MB.
 - Default capstone reuses only an image encoder and a background remover.
 
-**Scale/Scope**: 24 chapters, 8 appendices, 7 debugging labs, at least 20 failure entries, 4 milestones, 4 tracks. Baseline data has about 4,300 ABO objects plus up to 15,000 from Objaverse (estimate).
+**Scale/Scope**: 24 chapters, 8 appendices, 7 debugging labs, at least 20 failure entries, 4 milestones, 4 tracks. Baseline data has about 4,300 ABO objects plus 3,420 from Objaverse.
 
 No open clarifications remain. Items marked ⚠️ in [research.md](./research.md) are estimates, each with a planned check.
 

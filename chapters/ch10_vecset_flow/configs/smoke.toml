@@ -1,0 +1,42 @@
+# New toy furniture from sets of vectors
+
+[run]
+name = "vecset-flow"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 32
+train_shapes = 2000
+test_shapes = 64
+
+[autoencoder]
+name = "vecset"          # chapter 09
+latent_tokens = 64       # how many vectors
+latent_channels = 8      # numbers in each of them
+width = 96
+layers = 3               # blocks in the decoder
+points = 512             # surface points that the encoder sees
+
+[generator]
+name = "vecset_flow"     # this chapter
+grow_from = 16           # vectors at the start. 0 means all of them from the start
+width = 128
+layers = 4
+heads = 4
+predict = "velocity"
+
+[train]
+steps = 1000
+autoencoder_steps = 1200
+batch_size = 32
+max_minutes = 25         # the run saves itself and stops here
+
+[optim]
+name = "muon"            # chapter 08
+lr = 5e-3
+
+[sample]
+steps = 25
+count = 16

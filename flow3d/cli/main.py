@@ -20,19 +20,23 @@ COMMANDS = {
     "data": ("flow3d.cli.data", "clean 3D files, and say what was repaired or rejected"),
     "fetch": ("flow3d.cli.fetch", "download a checkpoint or data pack"),
     "milestone": ("flow3d.cli.milestone", "train a milestone model and make its gallery"),
+    "bench": ("flow3d.cli.bench", "measure each way to train faster on this computer"),
     "speedrun": ("flow3d.cli.speedrun", "run the whole project with one command"),
 }
 
 # Promised by the command contract, and built in a later chapter.
-COMING = {"export": 16, "eval": 18, "bench": 8}
+COMING = {"export": 16, "eval": 18}
 COMING |= {"plan": 23, "demo": 20, "submit": 23}
 
 MEMORY_FIXES = """Try these in order, and stop at the first one that works:
   1. Close other programs that use the same memory.
   2. Halve the batch:          train.batch_size=16
-  3. Use a smaller network:    generator.width=96
-  4. Use a coarser grid:       data.grid=16 (the dense autoencoder needs latent_tokens=8 then)
-Half precision and recomputing save memory too. They arrive with chapter 08."""
+                               Add train.accumulate=2 to learn from as many shapes as before
+  3. Recompute, do not store:  speed.grad_checkpointing=true (slower, same result)
+  4. On a GPU, half precision: speed.precision=bf16
+  5. Use a smaller network:    generator.width=96
+  6. Use a coarser grid:       data.grid=16 (the dense autoencoder needs latent_tokens=8 then)
+Chapter 08 explains steps 2 to 4."""
 
 
 class WrongCommand(Exception):

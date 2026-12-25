@@ -81,15 +81,15 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 - **Evidence** ✅:
   - ABO states CC BY 4.0. It has 7,953 models, with real material textures and a median of 18,240 faces. Files can be downloaded one by one.
   - In a sample of 40,000 Objaverse records (8 of 160 files), 88.4% were CC BY or CC0. The rest had non-commercial or share-alike terms.
-  - That sample held 2,505 usable "furniture-home" objects, which suggests about 50,000 in total ⚠️ before quality filtering.
+  - That sample held 2,505 usable "furniture-home" objects, which suggested about 50,000 in total. Counting all 798,759 records on 2026-12-25 left only **3,420** ✅: with an allowed license, a name or tag of our 7 groups, and also in TexVerse. The card `objaverse-furniture` has every step.
 - **Opt-outs**: the sampled Objaverse records contained no "NoAI" tag, so that metadata cannot show opt-outs. Use only objects that also appear in [TexVerse](https://arxiv.org/abs/2508.10868), whose authors removed NoAI items. Check again when building the pack, and remove objects on request.
 - **Credits**: a generated `CREDITS` file lists every object, creator, license and link.
-- **Delivery**: publish processed packs, so learners do not need raw files. Target at most 20 GB for baseline ⚠️.
+- **Delivery**: publish processed packs, so learners do not need raw files. Target at most 20 GB for baseline. A sample of 28 objects needs 1.04 MB each ✅, so 6,507 objects would need about 6.8 GB ⚠️.
 - **Alternatives rejected**: HY3D-Bench (license excludes the EU, UK and South Korea); ShapeNet (restricted terms); HSSD (non-commercial); GitHub-sourced Objaverse-XL objects (unclear licenses).
 
 ### R6. Baseline categories
 
-- **Decision**: home furniture in 7 groups. ABO counts ✅ are: chairs 1,184; sofas and benches 898; tables and desks 729; stools and ottomans 628; lamps 345; cabinets, shelves and dressers 305; beds 192. Total: **4,281**. Many are one shape in several colors: only **3,087** differ in size ✅. Color variants must share a split, and must not appear together in a human test. Objaverse adds up to about 15,000 more after filtering ⚠️.
+- **Decision**: home furniture in 7 groups. ABO counts ✅ are: chairs 1,184; sofas and benches 898; tables and desks 729; stools and ottomans 628; lamps 345; cabinets, shelves and dressers 305; beds 192. Total: **4,281**. Many are one shape in several colors: only **3,087** differ in size ✅. Color variants must share a split, and must not appear together in a human test. Objaverse adds **3,420** more after filtering ✅.
 - **Rationale**: one coherent domain makes a small model useful. It also has clean files, real materials and shapes that are easy to judge.
 - **Known gap**: ABO shows catalogue products, so real photos will be harder. The Objaverse share and varied lighting reduce this. The demo states the limit.
 - **Alternatives**: many categories from Objaverse-LVIS (its largest, chairs, has only 453 objects); animals or characters (harder, more rights concerns).
@@ -247,7 +247,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 |---|---|---|
 | Baseline trial passes, or fallback applied | R8 | Chapters 12–15 and 23 finished |
 | Chapters 00 and 07 fit their time on a slower laptop | R4 | Release 1 |
-| Usable Objaverse furniture count and pack size | R5 | Release 2 |
+| Usable Objaverse furniture count (done: 3,420) and pack size (about 6.8 GB from a sample) | R5 | Release 2 |
 | Real token counts per object: done, see R7 | R7 | Baseline trial |
 | Mitsuba and `gsplat` install cleanly | R10 | Release 2 and chapter 17 |
 | TripoSG LoRA fits in 24 GB | R11 | Chapter 21 |

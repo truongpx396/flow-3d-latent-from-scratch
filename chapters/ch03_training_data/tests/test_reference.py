@@ -1,5 +1,6 @@
 """Hand-worked areas, repairs with a known answer, and splits without leaks."""
 
+import io
 import json
 import shutil
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+from PIL import Image
 
 from flow3d.core.conventions import (
     Mesh,
@@ -22,7 +24,7 @@ from flow3d.core.settings import SettingsError, from_dict
 from flow3d.core.stages import build
 from flow3d.data.clean import clean, distance_grid
 from flow3d.data.credits import card_problems, license_problem, read_card
-from flow3d.data.pack import prepare
+from flow3d.data.pack import complete, prepare
 from flow3d.data.render_views import render_views
 from flow3d.data.sample import areas, describe, narrow_band, query_points, sharp_edges
 from flow3d.data.split import groups, split
@@ -199,6 +201,29 @@ def test_prepare_reports_every_file(tmp_path):
     wrong = from_dict({"run": CUSTOM, "data": {"pack": str(tmp_path), "grid": 16}})
     with pytest.raises(SettingsError, match="32"):
         build("shape_source", "pack", wrong).items("train")
+
+
+def test_a_pack_hands_over_points_and_photos(tmp_path):
+    prepare(SAMPLES, tmp_path, grid=32, views=2, pack=True)
+    settings = from_dict({"run": CUSTOM, "data": {"source": "pack", "pack": str(tmp_path)}})
+    shapes = build("shape_source", "pack", settings).items("train")
+    extra = shapes.extra
+    assert extra["surface_points"].shape == (len(shapes), 4096, 3)
+    assert extra["sharp_points"].shape == (len(shapes), 1024, 3), "also for round objects"
+    assert extra["views"].shape[:2] == (len(shapes), 2) and extra["views"].dtype == torch.uint8
+
+
+def test_compressed_photos_come_back():
+    photos = torch.zeros(2, 32, 32, 4, dtype=torch.uint8)
+    photos[0, 8:24, 8:24], photos[1, :16] = 200, 255
+    files = []
+    for photo in photos:
+        out = io.BytesIO()
+        Image.fromarray(photo.numpy(), "RGBA").save(out, "WEBP", lossless=True, exact=True)
+        files.append(np.frombuffer(out.getvalue(), dtype=np.uint8))
+    ends = torch.tensor(np.cumsum([len(f) for f in files]))
+    stored = {"views_webp": torch.from_numpy(np.concatenate(files)), "views_ends": ends}
+    assert torch.equal(complete(stored)["views"], photos)
 
 
 def test_shapes_without_a_license_never_enter_a_pack(tmp_path):

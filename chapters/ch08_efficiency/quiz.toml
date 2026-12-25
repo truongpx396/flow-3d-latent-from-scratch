@@ -1,0 +1,70 @@
+[[question]]
+ask = "A step takes 1 second: 0.6 s to encode shapes, 0.4 s to train. A friend makes the training part twice as fast. How long does a step take now?"
+choices = ["0.5 s", "0.8 s", "0.7 s"]
+answer = 1
+why = [
+    "Only the training part got faster, not the whole step.",
+    "0.6 + 0.2 = 0.8. Work on the largest part first: saved codes would bring 0.4 s.",
+    "Half of 0.4 is 0.2, and the 0.6 stay.",
+]
+section = "Measure first"
+
+[[question]]
+ask = "Your memory is full, and the step is fast enough. What helps, without any other change to the result?"
+choices = [
+    "A larger batch",
+    "Muon instead of AdamW",
+    "Gradient checkpointing, or accumulation in smaller parts",
+]
+answer = 2
+why = [
+    "This needs even more memory.",
+    "Muon saves steps, not much memory, and it changes the path of the training.",
+    "Both keep fewer results at a time, and the gradients stay the same.",
+]
+section = "Trade time for memory"
+
+[[question]]
+ask = "Why do the weights stay in fp32 when the calculations use bf16?"
+choices = [
+    "Small learning steps would round to nothing in bf16",
+    "bf16 cannot hold large numbers",
+    "Graphics cards cannot store bf16",
+]
+answer = 0
+why = [
+    "bf16 has 2 to 3 correct digits, and one step often changes only the fourth digit.",
+    "It can hold numbers as large as fp32. That is the weak point of fp16.",
+    "They can, and the kept results are stored this way.",
+]
+section = "Lower precision"
+
+[[question]]
+ask = "You measure a step on a graphics card without waiting for it. What does the clock show?"
+choices = [
+    "The true time, a little too long",
+    "Nothing: the program crashes",
+    "Mostly the time that Python needs to give its orders",
+]
+answer = 2
+why = [
+    "It is far too short, because the card is still working.",
+    "It runs without any warning. That is what makes this mistake dangerous.",
+    "The card works on its own, so the clock stops too early.",
+]
+section = "Measure first"
+
+[[question]]
+ask = "Why do we shuffle before we sort shapes by size?"
+choices = [
+    "So that every batch has the same number of shapes",
+    "So that the training does not see all small shapes first and all large ones last",
+    "So that there is no padding at all",
+]
+answer = 1
+why = [
+    "The number of shapes differs. The number of tokens is what we limit.",
+    "We sort only inside random groups, and shuffle the batches again.",
+    "A little padding always stays, unless all sizes are equal.",
+]
+section = "Batches of similar size"

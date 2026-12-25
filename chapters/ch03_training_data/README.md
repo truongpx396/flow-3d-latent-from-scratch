@@ -743,10 +743,13 @@ Why do we use the name, and not a random number? Because the data will grow. Wit
 Now we connect everything. `prepare` takes a folder and works through all files. One bad file must never stop the line, so problems are written down and not raised.
 
 ```python
+import io
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
+from PIL import Image
 from safetensors.torch import load_file, save_file
 
 from flow3d.core.conventions import read_mesh, write_mesh
@@ -849,23 +852,6 @@ for row in rows:
 print(f"{sum(r['kept'] for r in rows)} of {len(rows)} files kept, {size:.1f} MB in the pack")
 ```
 
-Expected output:
-
-```text
-bowling_pin      train
-broken_chair     REJECTED: a copy of chair (overlap 1.00)
-chair            train
-chair_again      REJECTED: a copy of chair (overlap 1.00)
-chair_and_lamp   REJECTED: it holds several separate objects
-lamp             train
-loose_triangles  REJECTED: it has almost no inside, so it is not a solid object
-low_chair        train
-shelf            train
-table            test
-vase             test
-7 of 11 files kept, 4.0 MB in the pack
-```
-
 You can use the same line on your own files, without writing any code:
 
 ```bash
@@ -878,6 +864,28 @@ The first command only cleans and reports. The second one makes a data pack, so 
 ### Two new shape sources
 
 In chapter 00, the shapes came from formulas. The project chooses its source by name, in the settings file. We now add two names. `mesh_folder` cleans a folder at the start of each run, which is fine for a few files. `pack` reads a finished pack, which is much faster.
+
+A pack also holds points and photos. Later chapters need them, so we hand them over as extra facts about each shape. Two small repairs come first. A round object has no sharp edges, so it gets surface points instead. And large packs store photos as compressed files, so we unpack them.
+
+```python
+EXTRAS = ("surface_points", "surface_normals", "sharp_points", "query_points")
+EXTRAS += ("query_distance", "views")
+
+
+def complete(shape: dict) -> dict[str, torch.Tensor]:
+    """The tensors of one stored object, in the form that training expects."""
+    out = {n: v.float() if v.is_floating_point() else v for n, v in shape.items()}
+    if "sharp_points" in out and len(out["sharp_points"]) == 0:  # round objects have no edges
+        out["sharp_points"] = out["surface_points"][:1024]
+    if "views_webp" in out:  # photos as compressed files, one after the other
+        ends = out["views_ends"].tolist()
+        files = [out["views_webp"][a:b].numpy() for a, b in zip([0, *ends], ends, strict=False)]
+        photos = [np.array(Image.open(io.BytesIO(f.tobytes())).convert("RGBA")) for f in files]
+        out["views"] = torch.from_numpy(np.stack(photos))
+    return out
+```
+
+The source itself reads the files of one split and stacks them.
 
 ```python
 @register("shape_source", "pack")
@@ -892,14 +900,17 @@ class PackShapes(ShapeSource):
         self.card = self.folder.name
 
     def items(self, split: str) -> GridField:
-        """The distance grids of one split."""
+        """The distance grids of one split, with points and photos if the pack has them."""
         if self.report["grid"] != self.grid:
             raise SettingsError(f"this pack has data.grid={self.report['grid']}, not {self.grid}")
         names = [r["id"] for r in self.report["shapes"] if r["kept"] and r["split"] == split]
         if not names:
             raise SettingsError(f"the pack {self.folder} has no shapes in the {split} split")
         files = [str(self.folder / "shapes" / f"{name}.safetensors") for name in names]
-        return GridField(torch.stack([load_file(file)["grid"] for file in files]))
+        shapes = [complete(load_file(file)) for file in files]
+        shared = [n for n in EXTRAS if all(n in s for s in shapes)]
+        extra = {n: torch.stack([s[n] for s in shapes]) for n in shared}
+        return GridField(torch.stack([s["grid"].float() for s in shapes]), extra)
 ```
 
 The other source uses the same two functions, but keeps everything in memory.
@@ -976,16 +987,6 @@ for kind in ("turned faces", "inside out", "holes", "repeated faces"):
     print(f"{kind:15} before {table[kind][0]:.2f}, after {table[kind][1]:.2f}")
 before, after = np.mean(list(table.values()), axis=0)
 print(f"{'average':15} before {before:.2f}, after {after:.2f}")
-```
-
-Expected output:
-
-```text
-turned faces    before 0.43, after 1.00
-inside out      before 0.00, after 1.00
-holes           before 1.00, after 1.00
-repeated faces  before 0.97, after 1.00
-average         before 0.60, after 1.00
 ```
 
 Look at the holes. Even without a repair, the winding number finds the right inside. But where the surface is missing, we cannot sample any points on it. So we close holes anyway. Turned faces are the real danger, and cleaning cures them completely.

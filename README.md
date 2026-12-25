@@ -2,7 +2,7 @@
 
 Learn to build a small photo-to-3D model yourself. Start with basic Python. Finish with a model that turns one photo into one 3D object.
 
-> **Status: early construction.** Chapters 00 to 07 are drafts that run from start to end. No outside reader has tested them yet. The contents below link only to finished chapters.
+> **Status: early construction.** Chapters 00 to 11 are drafts that run from start to end. No outside reader has tested them yet. The contents below link only to finished chapters.
 
 ## How the finished model works
 
@@ -20,7 +20,7 @@ Published general-purpose models used from tens to thousands of days of GPU time
 
 - Basic Python. No deep learning or 3D graphics.
 - A laptop with 16 GB of memory. Every lesson has a small run that needs no GPU.
-- Later, one 24 GB NVIDIA GPU for the full-size runs. Renting one is fine.
+- Later, one 24 GB NVIDIA GPU for the full-size runs. Renting one is fine: see [hardware and cost](docs/hardware-and-cost.md).
 
 ## Set up
 
@@ -39,11 +39,12 @@ uv run flow3d speedrun --size smoke   # shapes to report in a few minutes, no GP
 ```bash
 uv run flow3d milestone m1   # chapter 00: a few new shapes, in about 2 minutes
 uv run flow3d milestone m2   # chapter 07: your own 3D latent generator, in about 3 minutes
+uv run flow3d milestone m3   # chapter 11: a photo of toy furniture becomes a shape, in about 4 minutes
 ```
 
 Each command trains a model on your computer. Then it lists pages where you can turn the new shapes with the mouse. A long run was stopped? Start the same command again with `--continue`.
 
-No good computer at hand? Run the course on a [free cloud computer](docs/free-cloud.md), such as Google Colab or Kaggle. Something broken? Look at the [failure gallery](gallery/README.md) and at [troubleshooting](docs/troubleshooting.md). New here? Read [how to use this course](docs/how-to-use.md), or look at the [roadmap](docs/roadmap.md) first.
+No good computer at hand? Run the course on a [free cloud computer](docs/free-cloud.md), such as Google Colab or Kaggle. Something broken? Look at the [failure gallery](gallery/README.md) and at [troubleshooting](docs/troubleshooting.md). New here? Read [how to use this course](docs/how-to-use.md), or look at the [roadmap](docs/roadmap.md) first. Before you share a model or a shape, read about [responsible use](docs/responsible-use.md).
 
 ## Contents
 

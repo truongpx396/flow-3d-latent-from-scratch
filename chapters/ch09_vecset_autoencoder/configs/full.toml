@@ -1,0 +1,38 @@
+# Full size: an autoencoder for real furniture. For one graphics card with 24 GB.
+# Nobody has run this file yet. It needs the data pack "furniture-baseline", which is not
+# published yet. Steps and learning rates are starting values from smaller tests.
+
+[run]
+name = "vecset-full"
+size = "baseline"
+seed = 0
+
+[data]
+source = "pack"
+pack = "downloads/furniture-baseline"
+grid = 64                # only for scores and pictures: training uses points
+
+[autoencoder]
+name = "vecset"
+latent_tokens = 512      # the smoke run uses 64
+latent_channels = 32
+width = 512
+layers = 8               # about 30 million weights
+points = 4096
+
+[train]
+stage = "autoencoder"
+steps = 60000
+autoencoder_steps = 60000
+batch_size = 32
+max_minutes = 360        # the run saves itself and stops here
+save_every_minutes = 10
+
+[optim]
+name = "muon"
+lr = 1e-3
+warmup_steps = 1000
+
+[speed]
+precision = "bf16"
+compile = true

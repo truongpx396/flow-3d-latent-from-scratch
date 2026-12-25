@@ -10,13 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = {
     "m1": "chapters/ch00_first_shapes/configs/smoke.toml",
     "m2": "chapters/ch07_latent_generator/configs/smoke.toml",
+    "m3": "chapters/ch11_image_to_3d/configs/smoke.toml",
 }
-COMING = {"m3": "chapter 11 adds milestone m3, photo to 3D"}
 
 
 def add_options(parser: argparse.ArgumentParser) -> None:
     """Command line options."""
-    parser.add_argument("name", choices=("m1", "m2", "m3"), help="which milestone model")
+    parser.add_argument("name", choices=tuple(CONFIGS), help="which milestone model")
     add_run_options(parser)
 
 
@@ -41,8 +41,6 @@ def make_gallery(folder: Path, count: int = 4) -> list[Path]:
 
 def run(args: argparse.Namespace) -> int:
     """Train, report, and write the gallery."""
-    if args.name in COMING:
-        raise SettingsError(COMING[args.name])
     config = ROOT / CONFIGS[args.name]
     if not config.exists():
         raise SettingsError(f"{CONFIGS[args.name]} was not found. Run this in the project folder.")

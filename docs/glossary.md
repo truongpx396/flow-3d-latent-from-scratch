@@ -9,7 +9,9 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | autoencoder | Two networks that learn together: one squeezes a shape, the other rebuilds it. | ch06 |
 | automatic differentiation | The way PyTorch finds all gradients: it records every calculation and walks back through it. | ch01 |
 | batch | A group of examples that is processed together. | ch01 |
+| bf16 | A number format with 16 bits. It has few digits, but it can hold very large and very small numbers. | ch08 |
 | broadcasting | Stretching a small tensor so that it fits a large one. | ch01 |
+| compiling | Translating a network into fewer, larger steps before it runs. | ch08 |
 | condition | Extra information that steers the result, such as a label or a photo. | ch04 |
 | convolution | A small window that slides over a grid and mixes the cells below it. | ch06 |
 | cross-attention | Attention from one list of tokens to another, such as from a shape to a photo. | ch05 |
@@ -21,14 +23,18 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | diffusion | A family of models that also turn noise into data, usually along a curved path. A close relative of flow matching. | ch04 |
 | diffusion transformer (DiT) | A transformer that turns noisy tokens into clean ones, steered by the time. | ch05 |
 | distance grid | A grid that stores the signed distance to the surface in every cell. | ch02 |
+| domain gap | The difference between the data a model learned from and the data it meets later | ch11 |
 | encoder | The half of an autoencoder that turns a shape into a short code. | ch06 |
 | Euler's method | The plainest way to follow arrows: look at the arrow where you are, take a short step, repeat. | ch04 |
 | F-score | How well two surfaces agree: the share of points of each that lie very close to the other. 1 is perfect. | ch06 |
 | faces | The triangles of a mesh. Each one names three vertices by number. | ch02 |
 | farthest point sampling (FPS) | Picking points one by one, each as far as possible from those already chosen. | ch02 |
+| fingerprint | A short text that changes when the data or weights behind it change. | ch08 |
 | flow matching | Training a network to predict the arrow that leads from noise to data. | ch04 |
 | generator | The part that turns noise into a new shape. | ch00 |
 | gradient | How fast the loss changes when a weight grows. Also called the slope. | ch01 |
+| gradient accumulation | Adding up the gradients of several small batches before one step. | ch08 |
+| gradient checkpointing | Throwing away the results inside a block, and calculating them again in the backward pass. It saves memory and costs time. | ch08 |
 | grid | A block of cells, like stacked boxes, with one number per cell. | ch00 |
 | guidance | Asking the network with and without the condition, and exaggerating the difference. | ch04 |
 | head | One of several groups of numbers that do attention on their own. | ch05 |
@@ -44,17 +50,23 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | mesh | A shape stored as a list of points in space and a list of triangles that join them. | ch02 |
 | milestone | One of the four models you build in this course, from M1 to M4. | ch00 |
 | Mitsuba | A free renderer that follows light as in the real world. | ch03 |
+| mixed precision | Calculating with 16 bits, while the weights keep 32 bits. | ch08 |
+| Muon | An optimizer for matrices that pushes about equally in all directions. | ch08 |
 | narrow band | Only those cells of a grid that lie near the surface. | ch03 |
 | nearest training shape | The training shape with the highest overlap with a new shape. It shows whether a model copies. | ch07 |
 | network | A model with many weights in layers, with a bend after each layer. | ch01 |
+| neural field | A network that gives a value, such as a distance, for any point in space | ch09 |
 | noise | Numbers drawn at random from a bell curve. The starting point of every new sample. | ch04 |
 | normal | The direction that points straight out of a surface. | ch02 |
 | optimizer | The part that moves the weights, such as AdamW. | ch01 |
 | overfitting | Learning the training examples by heart. Useful as a first test, and a problem later. | ch01 |
 | overlap | The volume that two shapes share, divided by the volume of both together. 1 means equal. | ch00 |
+| padding | Empty tokens that fill up a short shape, so that a batch is a full block of numbers. | ch08 |
 | path | The line that joins one noise point to one data point. | ch04 |
 | point cloud | A shape stored as a list of positions on its surface. | ch02 |
 | position code | Numbers added to a token that tell where it belongs. | ch05 |
+| precomputing | Working out something once and storing it, instead of repeating it in every step. | ch08 |
+| profile | A list of the parts of a program with the time that each one takes. | ch08 |
 | query | What a token is looking for in attention. | ch05 |
 | renderer | A program that turns a 3D shape into a picture. | ch02 |
 | sampling | Making something new with a trained model, by walking from noise to data. | ch04 |
@@ -73,6 +85,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | transformer | A network made of equal blocks: tokens look at each other, then each one thinks alone. | ch05 |
 | value | What a token passes on when another token listens to it. | ch05 |
 | variational autoencoder (VAE) | An autoencoder whose codes wobble a little in training and are kept near a bell curve. | ch06 |
+| vector set (VecSet) | A shape stored as a list of short vectors without order or place | ch09 |
 | velocity | The arrow along the path: data minus noise. | ch04 |
 | vertices | The corner points of a mesh. | ch02 |
 | voxel | One small cell of a 3D grid, like a pixel with depth. | ch02 |

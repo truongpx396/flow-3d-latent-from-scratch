@@ -10,27 +10,48 @@ from flow3d.core.settings import SettingsError
 def add_options(parser: argparse.ArgumentParser) -> None:
     """Command line options."""
     parser.add_argument("--run", type=Path, required=True, metavar="DIR", help="a finished run")
-    parser.add_argument("--image", type=Path, metavar="FILE", help="a photo to follow (chapter 11)")
+    parser.add_argument(
+        "--image", type=Path, metavar="FILE", help="a photo to follow, for models like milestone m3"
+    )
     parser.add_argument("--seed", type=int, default=0, help="another seed gives other shapes")
     parser.add_argument("--count", type=int, default=4, help="how many shapes to make")
     add_device(parser)
 
 
+def photo_condition(pipeline, image: Path):
+    """Clean a photo, and turn it into what this model looks at."""
+    if pipeline.settings.condition.image_encoder == "none":
+        raise SettingsError(
+            "this run was trained without photos, so it cannot follow one. "
+            "Train one that can: flow3d milestone m3"
+        )
+    from flow3d.models.image_guidance import condition_from_file
+
+    try:
+        return condition_from_file(image, pipeline.settings, pipeline.device)
+    except ValueError as problem:  # no object found, or a tool is missing
+        raise SettingsError(f"{image}: {problem}") from problem
+
+
 def run(args: argparse.Namespace) -> int:
     """Write one mesh file per shape, and one picture of all of them."""
-    if args.image is not None:
-        raise SettingsError("making a shape from a photo arrives with chapter 11")
     if args.count < 1:
         raise SettingsError("--count must be at least 1")
     if not (args.run / "state.json").exists():
         raise SettingsError(f"{args.run} is not a run folder: it has no state.json")
+    if args.image is not None and not args.image.is_file():
+        raise SettingsError(f"the photo {args.image} was not found")
 
     from flow3d.core.pictures import image_sheet, shade
     from flow3d.core.pipeline import open_run
 
     pipeline = open_run(args.run, args.device)
-    shapes, seconds = pipeline.sample(args.seed, args.count)
-    folder = args.run / "samples" / f"seed-{args.seed}"
+    condition, name = None, f"seed-{args.seed}"
+    if args.image is not None:
+        condition = photo_condition(pipeline, args.image)
+        name = f"{args.image.stem}-seed-{args.seed}"
+    shapes, seconds = pipeline.sample(args.seed, args.count, condition)
+    folder = args.run / "samples" / name
     folder.mkdir(parents=True, exist_ok=True)
     for i in range(args.count):
         path = folder / f"shape-{i:02d}.glb"

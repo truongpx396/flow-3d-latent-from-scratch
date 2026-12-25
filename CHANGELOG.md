@@ -6,6 +6,15 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Chapters 08 to 11** (2026-12-25): added as drafts, with tests, quizzes, exercises and worked solutions. They make training about three times faster, store shapes as sets of vectors, and turn a photo into a shape. The full-size runs have not happened yet.
+- **Milestone M3** (2026-12-25): added `flow3d milestone m3` and `flow3d sample --image`. A learner can send their own photo to a model that they trained.
+- **Speed-ups** (2026-12-25): the settings under `[speed]` now work, and `flow3d bench` measures each of them on your computer. `train.accumulate` learns from large batches with little memory. `autoencoder.from_run` reuses a trained autoencoder, so nobody trains it twice.
+- **Debugging lab 3** (2026-12-25): added a photo model that works with many photos and fails with one. Tests with batches hide this fault, so learners should meet it once.
+- **Failure gallery** (2026-12-25): added four pictures of photo problems: an ignored photo, too much guidance, a background that becomes a shape, and a flat hidden side.
+- **Responsible use** (2026-12-25): added a page about artists' rights, removal requests and labels for generated shapes. Learners now work with other people's objects.
+- **Hardware and cost** (2026-12-25): added a page with measured times, goals for the full runs, and a list for memory problems. Nobody should rent a machine without these numbers.
+- **Real furniture** (2026-12-25): added the tools that choose and prepare 6,507 openly licensed objects, and cards that describe them. The data pack itself is not built or published yet.
+- **ch03** (2026-12-25): a data pack now also hands over surface points, sharp points and photos. Chapters 09 and 11 need them.
 - **Four-photo test** (2026-12-25): added a page that asks people which photo a generated shape was made from, and a command that counts the answers. Automatic scores judge shapes badly, so people decide the main quality claim.
 - **Capstone budget** (2026-12-25): added the trial code, and measured how many tokens real furniture needs. It is about 3,000 per object, not 2,000. The one-day budget must be proven before chapters 12 to 15 depend on it.
 - **Debugging labs** (2026-12-25): added three broken models with guiding questions, hints and an automatic check. Learners can practice finding a fault before they meet one in their own work.

@@ -99,6 +99,36 @@ def seconds_per_step(model: nn.Module, loss: Callable, tries: int = 3) -> float:
     return (time.perf_counter() - start) / tries * 1.1  # 10% for the optimizer
 
 
+def make_optimizer(model: nn.Module, settings: Settings) -> torch.optim.Optimizer:
+    """AdamW, or the faster Muon from chapter 08."""
+    o = settings.optim
+    if o.name == "muon":
+        from flow3d.train.optim import Muon
+
+        return Muon(model.parameters(), lr=o.lr, weight_decay=o.weight_decay)
+    return torch.optim.AdamW(model.parameters(), lr=o.lr, weight_decay=o.weight_decay)
+
+
+def speed_up(loss: Callable, settings: Settings) -> Callable:
+    """The same loss with the speed-ups that the settings ask for. Chapter 08 explains them."""
+    speed = settings.speed
+    if speed.precision == "fp32" and not speed.compile and not speed.grad_checkpointing:
+        return loss  # nothing to do, and nothing to import
+    from flow3d.train.precision import with_speed
+
+    return with_speed(loss, speed)
+
+
+def add_gradients(model: nn.Module, loss: Callable, step: int, parts: int) -> float:
+    """The gradients of one step, worked out in one or more smaller batches. Returns the loss."""
+    total = 0.0
+    for part in range(parts):
+        value = loss(model, step * parts + part) / parts
+        value.backward()
+        total += value.item()
+    return total
+
+
 def _pack(model: nn.Module, average: nn.Module, optimizer: torch.optim.Optimizer) -> dict:
     out = {f"model.{k}": v for k, v in model.state_dict().items()}
     out |= {f"average.{k}": v for k, v in average.state_dict().items()}
@@ -138,7 +168,8 @@ def fit(
         say(f"  {stage}: already trained, skipping")
         return model
     o, average = settings.optim, copy.deepcopy(model)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=o.lr, weight_decay=o.weight_decay)
+    optimizer = make_optimizer(model, settings)
+    loss, parts = speed_up(loss, settings), settings.train.accumulate
     start = 0
     if saved:
         tensors, facts = saved
@@ -167,20 +198,19 @@ def fit(
             set_seed(settings.run.seed * 1_000_003 + step)
             for group in optimizer.param_groups:
                 group["lr"] = learning_rate(step, steps, o.lr, o.warmup_steps)
+            optimizer.zero_grad()
             try:
-                value = loss(model, step)
+                value = add_gradients(model, loss, step, parts)
             except KeyboardInterrupt:  # nothing has changed in this step yet
                 save(step)
                 raise
-            optimizer.zero_grad()
-            value.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
             with torch.no_grad():
                 keep = min(0.99, (step + 1) / (step + 10))  # follow quickly at first
                 for a, b in zip(average.parameters(), model.parameters(), strict=True):
                     a.lerp_(b, 1 - keep)
-            recent.append(value.item())
+            recent.append(value)
             if (step + 1) % max(1, steps // 20) == 0 or step + 1 == steps:
                 shown = sum(recent) / len(recent)
                 run.log(stage, step + 1, loss=round(shown, 6), minutes=round(watch.minutes(), 3))

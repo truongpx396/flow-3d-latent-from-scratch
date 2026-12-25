@@ -1,0 +1,70 @@
+[[question]]
+ask = "Without a photo, the arrow for one number is 1. With the photo, it is −1. What do you get with a guidance strength of 2?"
+choices = ["−3", "−2", "3"]
+answer = 0
+why = [
+    "The photo adds −2. So 1 + 2 · (−2) = −3.",
+    "This is only 2 · (−1). The strength multiplies the difference, not the arrow.",
+    "Watch the sign: the photo pulls the arrow down, not up.",
+]
+section = "The problem"
+
+[[question]]
+ask = "Why do we hide the photo in 10% of the training steps?"
+choices = [
+    "To save time, because these steps need no image encoder",
+    "To teach the model what to do without a photo, because guidance compares both cases",
+    "To make the model robust against damaged photos",
+]
+answer = 1
+why = [
+    "The saving is tiny, and it is not the reason.",
+    "Without this, the arrow \"without a photo\" would be meaningless, and so would the difference.",
+    "A hidden photo is not a damaged one. The model learns a separate sign for \"no photo\".",
+]
+section = "The problem"
+
+[[question]]
+ask = "Your model makes good shapes, and the overlap with the shape in the photo is 0.3. With a wrong photo, it is also 0.3. What do you conclude?"
+choices = [
+    "The match is fair, and more training will help",
+    "The guidance is too strong",
+    "The model ignores the photo",
+]
+answer = 2
+why = [
+    "The second number shows that this overlap is only luck.",
+    "Too much guidance distorts shapes, but the right photo would still win.",
+    "If the photo made any difference, the right one would score higher.",
+]
+section = "Look at the results"
+
+[[question]]
+ask = "The model works well on your renders and poorly on photos from your phone. What do you check first?"
+choices = [
+    "Look at the phone photos after they are cut out and framed",
+    "Make the flow model larger",
+    "Turn up the guidance",
+]
+answer = 0
+why = [
+    "If the object is not alone, centered and complete, the rest cannot work. It takes one minute to check.",
+    "A larger model trained on the same photos has the same gap.",
+    "This forces the model to follow what it sees, even if it sees a wall.",
+]
+section = "Only the object, please"
+
+[[question]]
+ask = "Why can we save the tokens of DINOv2, but not those of our tiny image encoder?"
+choices = [
+    "The tiny encoder makes too many tokens",
+    "DINOv2 stays fixed, while the tiny encoder changes in every training step",
+    "The license of DINOv2 requires it",
+]
+answer = 1
+why = [
+    "Both make about the same number, 64 and 65.",
+    "Saved tokens of a changing network would be out of date after one step.",
+    "The license, Apache 2.0, says nothing about this.",
+]
+section = "A ready-made eye"

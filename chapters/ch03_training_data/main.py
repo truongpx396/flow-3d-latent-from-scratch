@@ -667,10 +667,13 @@ def split(names: list[str], group: list[int], test_share: float = 0.2) -> list[s
 # Now we connect everything. `prepare` takes a folder and works through all files. One bad file must never stop the line, so problems are written down and not raised.
 
 # %% tags=["export=flow3d/data/pack.py"]
+import io
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
+from PIL import Image
 from safetensors.torch import load_file, save_file
 
 from flow3d.core.conventions import read_mesh, write_mesh
@@ -786,6 +789,29 @@ print(f"{sum(r['kept'] for r in rows)} of {len(rows)} files kept, {size:.1f} MB 
 #
 # In chapter 00, the shapes came from formulas. The project chooses its source by name, in the settings file. We now add two names. `mesh_folder` cleans a folder at the start of each run, which is fine for a few files. `pack` reads a finished pack, which is much faster.
 
+# %% [markdown]
+# A pack also holds points and photos. Later chapters need them, so we hand them over as extra facts about each shape. Two small repairs come first. A round object has no sharp edges, so it gets surface points instead. And large packs store photos as compressed files, so we unpack them.
+
+# %% tags=["export=flow3d/data/pack.py"]
+EXTRAS = ("surface_points", "surface_normals", "sharp_points", "query_points")
+EXTRAS += ("query_distance", "views")
+
+
+def complete(shape: dict) -> dict[str, torch.Tensor]:
+    """The tensors of one stored object, in the form that training expects."""
+    out = {n: v.float() if v.is_floating_point() else v for n, v in shape.items()}
+    if "sharp_points" in out and len(out["sharp_points"]) == 0:  # round objects have no edges
+        out["sharp_points"] = out["surface_points"][:1024]
+    if "views_webp" in out:  # photos as compressed files, one after the other
+        ends = out["views_ends"].tolist()
+        files = [out["views_webp"][a:b].numpy() for a, b in zip([0, *ends], ends, strict=False)]
+        photos = [np.array(Image.open(io.BytesIO(f.tobytes())).convert("RGBA")) for f in files]
+        out["views"] = torch.from_numpy(np.stack(photos))
+    return out
+
+# %% [markdown]
+# The source itself reads the files of one split and stacks them.
+
 # %% tags=["export=flow3d/data/pack.py"]
 @register("shape_source", "pack")
 class PackShapes(ShapeSource):
@@ -799,14 +825,17 @@ class PackShapes(ShapeSource):
         self.card = self.folder.name
 
     def items(self, split: str) -> GridField:
-        """The distance grids of one split."""
+        """The distance grids of one split, with points and photos if the pack has them."""
         if self.report["grid"] != self.grid:
             raise SettingsError(f"this pack has data.grid={self.report['grid']}, not {self.grid}")
         names = [r["id"] for r in self.report["shapes"] if r["kept"] and r["split"] == split]
         if not names:
             raise SettingsError(f"the pack {self.folder} has no shapes in the {split} split")
         files = [str(self.folder / "shapes" / f"{name}.safetensors") for name in names]
-        return GridField(torch.stack([load_file(file)["grid"] for file in files]))
+        shapes = [complete(load_file(file)) for file in files]
+        shared = [n for n in EXTRAS if all(n in s for s in shapes)]
+        extra = {n: torch.stack([s[n] for s in shapes]) for n in shared}
+        return GridField(torch.stack([s["grid"].float() for s in shapes]), extra)
 
 # %% [markdown]
 # The other source uses the same two functions, but keeps everything in memory.

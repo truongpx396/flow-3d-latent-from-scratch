@@ -32,6 +32,7 @@ geometry = [
     "mitsuba>=3.6",
 ]
 hub = ["huggingface-hub>=0.27"]   # downloads only
+photo = ["onnxruntime>=1.20"]      # removes the background of real photos (chapter 11)
 demo = ["gradio>=5"]
 gpu = ["gsplat>=1.5.3"]           # NVIDIA only. FlexGEMM is optional and installed by hand.
 docs = ["zensical>=0.1.8", "jupytext>=1.16"]

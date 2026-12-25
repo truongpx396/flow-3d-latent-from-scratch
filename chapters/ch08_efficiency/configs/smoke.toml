@@ -1,0 +1,28 @@
+# The small flow model that chapter 08 measures and speeds up
+
+[run]
+name = "efficiency"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"  # chairs, tables, shelves and more, made from boxes and cylinders
+grid = 32
+train_shapes = 1024
+test_shapes = 64
+
+[autoencoder]
+name = "dense"           # chapter 06
+latent_tokens = 64
+latent_channels = 8
+width = 32
+
+[generator]
+name = "dense_flow"      # chapter 07
+width = 128
+layers = 4
+heads = 4
+predict = "velocity"
+
+[train]
+batch_size = 64

@@ -5,8 +5,14 @@ from functools import cache
 import torch
 
 import flow3d.models.dense_autoencoder  # noqa: F401  (makes the name "dense" known)
+import flow3d.simple  # noqa: F401  (makes the name "simple" known)
+from flow3d.core.pictures import BLUE, shade
 from flow3d.core.settings import from_dict
-from flow3d.core.stages import GridField, build
+from flow3d.core.stages import GridField, Latent, build
+from flow3d.flow.paths import flow_loss, velocity_from_clean
+from flow3d.flow.sampler import euler
+from flow3d.models.image_guidance import follow
+from flow3d.nn.set_transformer import SetTransformer
 from flow3d.simple.shapes import distance_grids, random_shapes
 
 SIZE = 110  # pixels per shape
@@ -79,3 +85,60 @@ class PerfectMemory:
 def noise(count: int, cells: int, seed: int) -> torch.Tensor:
     """Starting points for the generator, one row of numbers for each shape."""
     return torch.randn(count, cells**3, generator=torch.Generator().manual_seed(seed))
+
+
+class PhotoModel(torch.nn.Module):
+    """A small model that turns photos into shapes. It works on blocks of the distance grid."""
+
+    def __init__(self):
+        super().__init__()
+        self.place, self.where = (torch.nn.Parameter(0.5 * torch.randn(1, 64, 128)) for _ in "ab")
+        self.enter, self.net = torch.nn.Linear(16, 128), SetTransformer(64, 128, 3, 4, other=128)
+        self.nothing = torch.nn.Parameter(torch.zeros(1, 64, 16))  # means "no photo"
+        self.coder = build(
+            "autoencoder", "simple", from_dict({"run": {"seed": 0}, "data": {"grid": 32}})
+        )
+
+    def forward(self, x: torch.Tensor, t: torch.Tensor, photo: torch.Tensor) -> torch.Tensor:
+        """The arrow from noise to data, for tokens of a photo."""
+        clean = self.net(x, t, self.enter(photo) + self.where, place=self.place)
+        return velocity_from_clean(x, clean, t)
+
+    def shapes(self, photos: torch.Tensor, seed: int, strength: float = 1.5) -> torch.Tensor:
+        """One shape for each photo (count, 32, 32, 3), as distance grids."""
+        noise = torch.randn(len(photos), 64, 64, generator=torch.Generator().manual_seed(seed))
+        seen, nothing = photo_tokens(photos), self.nothing.expand(len(photos), -1, -1)
+
+        def arrow(x: torch.Tensor, t: torch.Tensor, _=None) -> torch.Tensor:
+            """The arrow without a photo, plus what the photo adds."""
+            return follow(self(x, t, nothing), self(x, t, seen), strength)
+
+        return self.coder.decode(Latent(euler(arrow, noise, 25))).values
+
+
+def photo_tokens(photos: torch.Tensor) -> torch.Tensor:
+    """64 tokens for each photo (count, 32, 32, 3), one for each part of 4 x 4 pixels."""
+    grey = photos.float().mean(dim=-1)[:, None] / 127.5 - 1
+    return torch.nn.functional.unfold(grey, kernel_size=4, stride=4).transpose(1, 2)
+
+
+def photograph(grids: torch.Tensor) -> torch.Tensor:
+    """One small photo of each shape."""
+    return torch.from_numpy(shade(grids, 32, color=BLUE))
+
+
+@cache
+def photo_model() -> PhotoModel:
+    """The model above, trained on photos of simple shapes. One photo in ten is hidden."""
+    torch.manual_seed(0)
+    model, data = PhotoModel(), shapes(1200, 0)
+    latents, photos = model.coder.encode(GridField(data)).tokens, photo_tokens(photograph(data))
+
+    def loss() -> torch.Tensor:
+        """How wrong the arrows of a random batch are."""
+        pick = torch.randint(0, len(data), (32,))
+        hide = torch.rand(32, 1, 1) < 0.1
+        return flow_loss(model, latents[pick], torch.where(hide, model.nothing, photos[pick]))
+
+    train(model, loss, 700, 2e-3)
+    return model

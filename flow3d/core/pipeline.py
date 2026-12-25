@@ -2,9 +2,11 @@
 
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
 
 from flow3d.core import estimate, stages
 from flow3d.core.device import pick_device, seeded, set_seed
@@ -12,6 +14,20 @@ from flow3d.core.fit import TimeIsUp, averaged_weights, fit, seconds_per_step
 from flow3d.core.runs import RunFolder
 from flow3d.core.settings import Settings, SettingsError
 from flow3d.core.stages import GridField, Latent
+
+
+def join(parts: list[Latent]) -> Latent:
+    """One batch from several. Shapes with fewer tokens are filled up, and the mask says so."""
+    most = max(p.tokens.shape[1] for p in parts)
+
+    def grow(name: str) -> torch.Tensor | None:
+        """One tensor of all parts, filled up with zeros to the same length."""
+        values = [getattr(p, name) for p in parts]
+        if values[0] is None:
+            return None
+        return torch.cat([F.pad(v, (0, 0) * (v.ndim - 2) + (0, most - v.shape[1])) for v in values])
+
+    return Latent(grow("tokens"), grow("coords"), grow("mask"))
 
 
 def choose_device(name: str, settings: Settings) -> torch.device:
@@ -43,6 +59,7 @@ class Pipeline:
         self.stop_at: float | None = None  # when this session must save and stop
         self._items: dict[str, GridField] = {}
         self._scale: tuple[torch.Tensor, torch.Tensor] | None = None
+        self._photos: dict[str, torch.Tensor] = {}
 
     # ------------------------------------------------------------------ data
 
@@ -58,16 +75,28 @@ class Pipeline:
         size = min(self.settings.train.batch_size, count)
         return torch.randint(0, count, (size,), generator=source)
 
+    def photos(self, split: str) -> torch.Tensor | None:
+        """What a photo-guided generator looks at: (shapes, photos, ...). None without photos."""
+        if self.settings.condition.image_encoder == "none":
+            return None
+        if split not in self._photos:
+            from flow3d.models.image_guidance import conditions  # built in chapter 11
+
+            shapes = self.items(split)
+            self._photos[split] = conditions(self.source, shapes, split, self.settings, self.device)
+        return self._photos[split]
+
     # ------------------------------------------------------------------ training
 
     def _autoencoder_loss(self, model, step: int) -> torch.Tensor:
         shapes = self.items("train")
-        picked = shapes.values[self._batch(len(shapes), step)].to(self.device)
-        return model.loss(GridField(picked))
+        return model.loss(shapes[self._batch(len(shapes), step)].to(self.device))
 
     def train_autoencoder(self) -> None:
-        """Train the autoencoder, if it has anything to learn."""
-        if self.autoencoder.trainable:
+        """Train the autoencoder, if it has anything to learn and no other run has done it."""
+        if self.autoencoder.trainable and self.settings.autoencoder.from_run:
+            self._take_autoencoder(RunFolder(Path(self.settings.autoencoder.from_run)))
+        elif self.autoencoder.trainable:
             steps = self.settings.train.autoencoder_steps or self.settings.train.steps
             fit(
                 self.folder,
@@ -82,30 +111,56 @@ class Pipeline:
             )
         self.autoencoder.eval()
 
+    def _take_autoencoder(self, other: RunFolder) -> None:
+        """Copy the trained autoencoder of another run into this one."""
+        if not self.folder.finished("autoencoder"):
+            if not other.finished("autoencoder"):
+                raise SettingsError(f"{other.path} has no finished autoencoder")
+            theirs, ours = other.settings.autoencoder, self.settings.autoencoder
+            if replace(theirs, from_run="") != replace(ours, from_run=""):
+                raise SettingsError(
+                    f"[autoencoder] must be the same as in {other.path / 'settings.toml'}"
+                )
+            tensors, facts = other.load("autoencoder")
+            kept = {k: v for k, v in tensors.items() if k.startswith("average.")}
+            self.folder.save("autoencoder", int(facts["step"]), kept, self.source.card)
+            self.folder.finish("autoencoder")
+        self.autoencoder.load_state_dict(averaged_weights(self.folder.load("autoencoder")[0]))
+        self.say(f"  autoencoder: taken from {other.path}")
+
     @torch.no_grad()
     def latents(self) -> Latent:
         """Encode every training shape once. Scale each channel when the autoencoder asks for it."""
         shapes, parts = self.items("train"), []
         for start in range(0, len(shapes), 128):
-            part = GridField(shapes.values[start : start + 128].to(self.device))
-            parts.append(self.autoencoder.encode(part).tokens)
-        tokens = torch.cat(parts)
+            chosen = shapes[slice(start, start + 128)].to(self.device)
+            parts.append(self.autoencoder.encode(chosen))
+        latent = join(parts)
         if getattr(self.autoencoder, "normalize_latents", True):
-            mean, std = tokens.mean((0, 1)), tokens.std((0, 1)).clamp(min=1e-6)
+            real = (
+                latent.tokens.flatten(0, 1) if latent.mask is None else latent.tokens[latent.mask]
+            )
+            mean, std = real.mean(0), real.std(0).clamp(min=1e-6)
             self._scale = (mean, std)
-            return Latent((tokens - mean) / std, mean=mean, std=std)
-        return Latent(tokens)
+            latent = replace(latent, tokens=(latent.tokens - mean) / std, mean=mean, std=std)
+        return latent
 
     def train_generator(self) -> None:
         """Train the generator on latents that are computed once and kept."""
-        latent = self.latents()
+        latent, photos = self.latents(), self.photos("train")
         if self._scale is not None:
             named = {"mean": self._scale[0], "std": self._scale[1]}
             self.folder.save("latent_scale", 0, named, self.source.card)
 
         def loss(model, step: int) -> torch.Tensor:
             picked = self._batch(len(latent), step).to(self.device)
-            return model.loss(latent.with_tokens(latent.tokens[picked]))
+            train = self.settings.train
+            model.progress = step / (train.steps * train.accumulate)
+            seen = None
+            if photos is not None:  # one random photo of each shape
+                which = torch.randint(0, photos.shape[1], (len(picked),), device=self.device)
+                seen = photos[picked, which]
+            return model.loss(latent[picked], seen)
 
         fit(
             self.folder,
@@ -132,17 +187,21 @@ class Pipeline:
         def done(stage: str) -> int:
             return 0 if self.folder is None else self.folder.steps_done(stage)
 
-        if self.autoencoder.trainable and left("autoencoder"):
+        ready = not self.autoencoder.trainable or self.settings.autoencoder.from_run
+        if not ready and left("autoencoder"):
             steps = t.autoencoder_steps or t.steps
             steps = max(0, steps - done("autoencoder"))
             parts.append((self.autoencoder, self._autoencoder_loss, steps))
         if left("generator") and t.stage != "autoencoder":
-            one = GridField(shapes.values[:1].to(self.device))
+            some = shapes[slice(0, 8)].to(self.device)
             with torch.no_grad():
-                shape = self.autoencoder.encode(one).tokens.shape[1:]
-            fake = Latent(torch.randn(min(t.batch_size, len(shapes)), *shape, device=self.device))
+                known = self.autoencoder.encode(some)
+            repeat = torch.arange(min(t.batch_size, len(shapes)), device=self.device) % len(some)
+            fake = known[repeat].with_tokens(torch.randn_like(known.tokens[repeat]))
+            seen = self.photos("train")
+            seen = None if seen is None else seen[repeat, 0]
             steps = max(0, t.steps - done("generator"))
-            parts.append((self.generator, lambda model, step: model.loss(fake), steps))
+            parts.append((self.generator, lambda model, step: model.loss(fake, seen), steps))
         for model, loss, steps in parts:
             seconds = seconds_per_step(model, loss)
             size = shapes.values.numel() * 4
@@ -176,12 +235,18 @@ class Pipeline:
     @torch.no_grad()
     def rebuild(self, shapes: GridField) -> GridField:
         """Squeeze and unpack shapes, to see what the autoencoder loses."""
-        latent = self.autoencoder.encode(GridField(shapes.values.to(self.device)))
+        latent = self.autoencoder.encode(shapes.to(self.device))
         return GridField(self.autoencoder.decode(latent).values.cpu())
 
     @torch.no_grad()
     def sample(self, seed: int, count: int, condition=None) -> tuple[GridField, float]:
-        """New shapes, and the seconds it took to make them."""
+        """New shapes, and the seconds it took to make them.
+
+        A photo-guided generator gets the first photos of the test shapes, unless it is told more.
+        """
+        if condition is None and self.photos("test") is not None:
+            photos = self.photos("test")
+            condition = photos[torch.arange(count) % len(photos), 0]
         start = time.perf_counter()
         latent = self.generator.sample(condition, seed, count)
         if self._scale is not None:

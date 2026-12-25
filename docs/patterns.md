@@ -29,22 +29,22 @@ Lines marked *planned* name a chapter that is not written yet.
 
 - **Why:** the decoder makes every shape. No generator can be better than its decoder.
 - **How:** rebuild unseen shapes first. Only when they look good, look at new shapes.
-- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L177) squeezes and unpacks real shapes.
+- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L236) squeezes and unpacks real shapes.
 - **Learn it in:** chapter 06, chapter 07
 
 ## 5. Change one thing at a time
 
 - **Why:** if you change two things and the result moves, you do not know which one did it.
 - **How:** keep the seed and all other settings. Change one value on the command line, and compare.
-- **See the code:** [`parse_change`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/settings.py#L306) reads a single change such as `train.steps=300`.
+- **See the code:** [`parse_change`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/settings.py#L312) reads a single change such as `train.steps=300`.
 - **Learn it in:** chapter 07, chapter 18 (planned)
 
 ## 6. Precompute what does not change
 
 - **Why:** a fixed encoder gives the same latents every time. Computing them again in each step wastes hours.
 - **How:** encode all training shapes once, keep the result, and train on that.
-- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L86) encodes every training shape a single time.
-- **Learn it in:** chapter 07, chapter 08 (planned)
+- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L132) encodes every training shape a single time.
+- **Learn it in:** chapter 07, chapter 08
 
 ## 7. Start small and grow
 
@@ -58,18 +58,18 @@ Lines marked *planned* name a chapter that is not written yet.
 - **Why:** a run that cannot finish in time wastes hours or money.
 - **How:** time a few steps, and multiply. Compare time, memory and disk with what you have.
 - **See the code:** [`from_steps`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/estimate.py#L47) turns the seconds of one step into the cost of a whole run.
-- **Learn it in:** chapter 08 (planned)
+- **Learn it in:** chapter 08
 
 ## 9. Write simple code first, then speed up what you measured
 
 - **Why:** fast code that is wrong is worse than slow code that is right. And the slow part is rarely where you expect it.
 - **How:** write the readable version and test it. Measure which part takes the time. Speed up only that part, and test that both versions agree.
-- **See the code:** [`test_fast_grid_agrees_with_the_slow_one`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch03_training_data/tests/test_reference.py#L99) compares the two versions of one step.
-- **Learn it in:** chapter 03, chapter 08 (planned)
+- **See the code:** [`test_fast_grid_agrees_with_the_slow_one`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch03_training_data/tests/test_reference.py#L101) compares the two versions of one step.
+- **Learn it in:** chapter 03, chapter 08
 
 ## 10. Record data, settings and results together
 
 - **Why:** a good result that nobody can repeat is only a nice memory.
 - **How:** save the settings, the seed, the version of the code, the data card and the scores in one folder.
-- **See the code:** [`settings_sha256`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/report.py#L83) is a fingerprint of all settings inside each report.
+- **See the code:** [`settings_sha256`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/report.py#L93) is a fingerprint of all settings inside each report.
 - **Learn it in:** chapter 00, chapter 18 (planned)

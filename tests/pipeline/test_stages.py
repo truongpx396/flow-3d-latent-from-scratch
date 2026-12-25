@@ -17,6 +17,7 @@ from flow3d.core.stages import GridField, Latent
 
 
 def settings(**names):
+    """Tiny settings. Parts that need more than a name get it here."""
     sections = {
         "run": {"seed": 1, "name": "check"},
         "data": {"grid": 32, "train_shapes": 24, "test_shapes": 8},
@@ -26,6 +27,8 @@ def settings(**names):
     }
     for kind, name in names.items():
         sections.setdefault(kind, {})["name"] = name
+    if names.get("generator") == "photo_flow":
+        sections["condition"] = {"image_encoder": "scratch:tiny"}
     return from_dict(sections)
 
 
@@ -42,7 +45,7 @@ def same_weights(a, b):
 
 @each("shape_source")
 def test_shape_source(name):
-    if name != "formula":
+    if name not in ("formula", "toy_furniture"):
         pytest.skip("needs files: tested with its own chapter")
     source, again = (stages.build("shape_source", name, settings()) for _ in range(2))
     train, test = source.items("train"), source.items("test")
@@ -181,3 +184,26 @@ def test_whole_pipeline_is_repeatable(finished_run, tmp_path):
     old, _ = RunFolder(finished_run[0]).load("generator")
     new, _ = folder.load("generator")
     assert same_weights(old, new)
+
+
+def test_a_run_can_take_the_autoencoder_of_another_run(tmp_path):
+    from dataclasses import replace
+
+    from flow3d.core.pipeline import Pipeline, open_run
+    from flow3d.core.settings import SettingsError
+
+    s = settings(autoencoder="dense", generator="dense_flow")
+    s.autoencoder.latent_channels = 8
+    first = RunFolder.create(s, tmp_path)
+    Pipeline(first, "cpu", say=lambda _: None).run()
+    again = replace(s, autoencoder=replace(s.autoencoder, from_run=str(first.path)))
+    second = RunFolder.create(replace(again, run=replace(s.run, name="second")), tmp_path)
+    Pipeline(second, "cpu", say=lambda _: None).run()
+    a, b = (open_run(run.path, "cpu").autoencoder.state_dict() for run in (first, second))
+    assert same_weights(a, b)
+    assert second.read_log("autoencoder") == [], "nothing was trained"
+
+    other = replace(again, autoencoder=replace(again.autoencoder, latent_channels=16))
+    third = RunFolder.create(replace(other, run=replace(s.run, name="third")), tmp_path)
+    with pytest.raises(SettingsError, match="must be the same"):
+        Pipeline(third, "cpu", say=lambda _: None).run()

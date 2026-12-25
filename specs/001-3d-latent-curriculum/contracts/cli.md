@@ -11,7 +11,7 @@ Everything a learner runs is one command, `flow3d`, or a chapter's `script.py`.
 | `flow3d data <mesh or folder>` | Cleans meshes and writes a report of repairs and rejections |
 | `flow3d milestone {m1,m2,m3}` | Trains a milestone model and makes its gallery |
 | `flow3d train <stage> --config FILE` | Trains one stage |
-| `flow3d sample --run DIR [--image FILE] [--seed N]` | Creates shapes |
+| `flow3d sample --run DIR [--image FILE] [--seed N]` | Creates shapes. A photo is cleaned and framed first |
 | `flow3d export --run DIR --format {glb,ply} [--faces N]` | Writes a mesh (`glb`) or splats (`ply`) |
 | `flow3d view FILE` | Opens an interactive viewer |
 | `flow3d eval --run DIR [--compare DIR]` | Writes a report, or compares two models |

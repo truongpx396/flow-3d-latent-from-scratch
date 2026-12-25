@@ -166,3 +166,98 @@ low = 20
 high = 30
 unit = "hours"
 label = "estimate"
+
+[[target]]
+id = "ch08.minutes"
+owner = "ch08"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 2
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch08_efficiency/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch08.speedup"
+owner = "ch08"
+source = "SC-010"
+what = "How many times faster a full training step gets, on one graphics card"
+low = 3
+high = 10
+unit = "times"
+label = "estimate"
+
+[[target]]
+id = "ch09.overlap"
+owner = "ch09"
+source = "US3.2"
+what = "Overlap of unseen toy furniture with its rebuilt version"
+low = 0.78
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch09_vecset_autoencoder/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch09.fscore"
+owner = "ch09"
+source = "SC-007"
+what = "F-score at 2% on unseen real furniture, full size"
+low = 0.95
+high = 1
+unit = "share"
+label = "estimate"
+
+[[target]]
+id = "ch10.like_furniture"
+owner = "ch10"
+source = "US3.2"
+what = "New shapes that look like toy furniture"
+low = 0.6
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch10_vecset_flow/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch11.match"
+owner = "ch11"
+source = "US3.3"
+what = "Overlap with the object in the photo, unseen toy furniture"
+low = 0.4
+high = 0.8
+unit = "share"
+label = "measured"
+run = "chapters/ch11_image_to_3d/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch11.minutes"
+owner = "ch11"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch11_image_to_3d/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-25
+
+[[target]]
+id = "ch11.people"
+owner = "ch11"
+source = "SC-017"
+what = "People who pick the right photo out of four, full size"
+low = 0.6
+high = 1
+unit = "share"
+label = "estimate"

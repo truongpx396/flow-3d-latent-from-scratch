@@ -1,0 +1,43 @@
+# Lab 3. The page README.md is made from this file: python labs/common.py
+title = "It Worked With Seven Photos"
+part = "III"
+chapters = ["ch11"]
+minutes = 2
+
+symptom = """
+This is a small version of milestone M3. It makes shapes from photos. The team tested it with 64 photos of unseen objects, all in one batch, and the shapes matched. Then the first visitor sent a single photo and got a round lump. The next visitor sent another photo and got nearly the same lump.
+"""
+picture = "Four rows: seven photos, the real shapes, seven matching shapes made from all photos at once, and seven similar lumps made from one photo at a time"
+
+fault = """
+`read` measures the mean and the spread on the photos that it gets. With 64 photos, that is nearly the scale of the training photos, so nobody notices. But a single photo is its own mean. Subtract it, and only zeros are left. So every visitor's photo turns into the same empty tokens, and the generator has to guess. No error appears, because the tokens still have the right form.
+"""
+fix = """
+Use the scale of the training photos, always. `PhotoReader` has stored it already, in `self.mean` and `self.spread`. A scale belongs to the model, like its weights. So measure it once, save it with the model, and never measure it again. See [Photos become tokens](../../chapters/ch11_image_to_3d/README.md#photos-become-tokens).
+"""
+
+[[step]]
+ask = "The third and the fourth row use the same photos, the same noise and the same trained model. What is the only difference?"
+hint = "Look at the two lines in `experiment` in `run.py` that fill `together` and `alone`."
+
+[[step]]
+ask = "Does the generator work? Name one fact that speaks for it, and one that speaks against it."
+hint = "The third row matches its photos, so the generator can follow a photo. The fourth row is bad, but the generator is the same. So look at what it receives."
+
+[[step]]
+ask = "The model should get the same tokens for a photo, whether it comes alone or with others. Does it?"
+hint = """
+Add these lines to `experiment` in `run.py`, before `together` is made:
+
+```python
+print("in a group:", reader.read(photos)[0].abs().mean())
+print("alone:     ", reader.read(photos[:1])[0].abs().mean())
+```"""
+
+[[step]]
+ask = "One of the two numbers is exactly 0. Which line in `broken.py` can turn a whole photo into zeros?"
+hint = "Take a group with one number, such as 7. What is its mean? What is 7 minus this mean?"
+
+[[step]]
+ask = "Which mean and which spread did the generator see in its training? Where are they now?"
+hint = "Read `__init__` of `PhotoReader`. It stores two values. Who uses them?"
