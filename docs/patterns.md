@@ -29,15 +29,15 @@ Lines marked *planned* name a chapter that is not written yet.
 
 - **Why:** the decoder makes every shape. No generator can be better than its decoder.
 - **How:** rebuild unseen shapes first. Only when they look good, look at new shapes.
-- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L338) squeezes and unpacks real shapes.
+- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L342) squeezes and unpacks real shapes.
 - **Learn it in:** chapter 06, chapter 07
 
 ## 5. Change one thing at a time
 
 - **Why:** if you change two things and the result moves, you do not know which one did it.
 - **How:** keep the seed and all other settings. Change one value on the command line, and compare.
-- **See the code:** [`parse_change`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/settings.py#L320) reads a single change such as `train.steps=300`.
-- **Learn it in:** chapter 07, chapter 18 (planned)
+- **See the code:** [`parse_change`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/settings.py#L341) reads a single change such as `train.steps=300`.
+- **Learn it in:** chapter 07, chapter 18
 
 ## 6. Precompute what does not change
 
@@ -72,4 +72,4 @@ Lines marked *planned* name a chapter that is not written yet.
 - **Why:** a good result that nobody can repeat is only a nice memory.
 - **How:** save the settings, the seed, the version of the code, the data card and the scores in one folder.
 - **See the code:** [`settings_sha256`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/report.py#L93) is a fingerprint of all settings inside each report.
-- **Learn it in:** chapter 00, chapter 18 (planned)
+- **Learn it in:** chapter 00, chapter 18

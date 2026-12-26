@@ -10,8 +10,7 @@ Each lab is a model with one planted fault. You find the fault, repair it, and a
 | [3: It worked with seven photos](lab3_photo_to_3d/README.md) | Chapter 11 | Many photos at once work, and a single photo gives a lump |
 | [4: Good blocks, bad object](lab4_detail_and_materials/README.md) | Chapter 15 | Every block is right, and the object still falls apart |
 | [5: Holes that are not there](lab5_usable_assets/README.md) | Chapter 16 | The file is closed, and still the viewer shows holes |
-
-More labs follow, one for each part of the course.
+| [6: Worse after the break](lab6_going_pro/README.md) | Chapter 18 | A training goes on after a break, and the shapes get worse |
 
 Start a lab with one command, for example:
 

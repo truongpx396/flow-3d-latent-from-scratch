@@ -13,6 +13,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | base color | How much red, green and blue light a material sends back. It does not depend on the light around it | ch15 |
 | batch | A group of examples that is processed together. | ch01 |
 | bf16 | A number format with 16 bits. It has few digits, but it can hold very large and very small numbers. | ch08 |
+| bootstrap | A way to find the range of an average: draw from your own results again and again, with repeats, and see how much the average changes. | ch18 |
 | brick | A small cube of cells that is stored as one row of a sparse list | ch13 |
 | broadcasting | Stretching a small tensor so that it fits a large one. | ch01 |
 | compiling | Translating a network into fewer, larger steps before it runs. | ch08 |
@@ -29,6 +30,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | diffusion | A family of models that also turn noise into data, usually along a curved path. A close relative of flow matching. | ch04 |
 | diffusion transformer (DiT) | A transformer that turns noisy tokens into clean ones, steered by the time. | ch05 |
 | distance grid | A grid that stores the signed distance to the surface in every cell. | ch02 |
+| distillation | Training a fast model, the student, with the help of a slow one, the teacher. | ch19 |
 | domain gap | The difference between the data a model learned from and the data it meets later | ch11 |
 | dual grid | A way to store a surface by the grid lines that it crosses, with one point for each cell. It needs no inside | ch13 |
 | encoder | The half of an autoencoder that turns a shape into a short code. | ch06 |
@@ -64,6 +66,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | Muon | An optimizer for matrices that pushes about equally in all directions. | ch08 |
 | narrow band | Only those cells of a grid that lie near the surface. | ch03 |
 | nearest training shape | The training shape with the highest overlap with a new shape. It shows whether a model copies. | ch07 |
+| nearest-neighbor accuracy | A test for a set of new shapes: how often does the most similar shape come from the same set? 50% is best, because then new and real shapes cannot be told apart. | ch18 |
 | network | A model with many weights in layers, with a bend after each layer. | ch01 |
 | neural field | A network that gives a value, such as a distance, for any point in space | ch09 |
 | noise | Numbers drawn at random from a bell curve. The starting point of every new sample. | ch04 |

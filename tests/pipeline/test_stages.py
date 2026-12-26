@@ -32,6 +32,8 @@ def settings(**names):
         sections.setdefault(kind, {})["name"] = name
     if names.get("generator") == "photo_flow":
         sections["condition"] = {"image_encoder": "scratch:tiny"}
+    if names.get("generator") == "few_step":  # its loss works before a teacher is opened
+        sections["distill"] = {"from_run": "a finished run"}
     if names.get("generator") in STAGED:
         sections["autoencoder"] = {"name": STAGED[names["generator"]], "width": 32}
         sections["structure"] = {"grid": 4, "latent_grid": 2, "width": 48, "layers": 2, "heads": 4}

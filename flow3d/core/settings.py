@@ -79,6 +79,16 @@ class Structure:
 
 
 @dataclass
+class Distill:
+    """What the few-step generator learns from."""
+
+    from_run: str = ""  # the finished run of the teacher
+    generator: str = "dense_flow"  # the teacher's generator, whose form the student copies
+    paths: int = 2000  # how many walks of the teacher to save
+    teacher_steps: int = 24  # steps of each walk, a multiple of sample.steps
+
+
+@dataclass
 class DecoderSettings:
     """The part that writes files."""
 
@@ -153,6 +163,7 @@ class Settings:
     autoencoder: AutoencoderSettings = field(default_factory=AutoencoderSettings)
     generator: GeneratorSettings = field(default_factory=GeneratorSettings)
     structure: Structure | None = None
+    distill: Distill | None = None
     decoder: DecoderSettings = field(default_factory=DecoderSettings)
     reporter: ReporterSettings = field(default_factory=ReporterSettings)
     condition: Condition = field(default_factory=Condition)
@@ -184,9 +195,8 @@ CHOICES = {
         "generator",
         "structure_autoencoder",
         "structure_generator",
-        "materials",
+        "material_generator",
         "splats",
-        "distill",
     ),
     "optim.name": ("adamw", "muon"),
     "speed.precision": ("fp32", "bf16"),
@@ -284,6 +294,16 @@ def check(s: Settings) -> None:
         raise SettingsError(
             "[structure] is needed for generator 'two_stage' or 'three_stage', and only for them"
         )
+    if (s.generator.name == "few_step") != (s.distill is not None):
+        raise SettingsError(
+            "[distill] is needed for generator 'few_step', and only for it. "
+            "Let flow3d train distill --teacher DIR write these settings"
+        )
+    if s.distill is not None and (s.distill.paths < 1 or s.distill.teacher_steps % s.sample.steps):
+        raise SettingsError(
+            f"distill.teacher_steps ({s.distill.teacher_steps}) must be a multiple of "
+            f"sample.steps ({s.sample.steps}), and distill.paths at least 1"
+        )
     encoder = s.condition.image_encoder
     if encoder != "none" and encoder.split(":")[0] not in ("reused", "scratch"):
         raise SettingsError(
@@ -307,7 +327,8 @@ def reused_parts() -> set[str]:
     return {c["name"].lower() for c in listed}
 
 
-def _merge(base: dict, extra: dict) -> dict:
+def merge(base: dict, extra: dict) -> dict:
+    """Settings as nested dictionaries: `base`, with every value of `extra` on top."""
     out = {k: dict(v) if isinstance(v, dict) else v for k, v in base.items()}
     for name, values in extra.items():
         if isinstance(values, dict) and isinstance(out.get(name), dict):
@@ -350,7 +371,7 @@ def load(path: Path | str, changes: list[str] | tuple = ()) -> Settings:
         base = read(parent)
         if "extends" in base:
             raise SettingsError(f"{parent.name} extends another file: only one level is allowed")
-        raw = _merge(base, raw)
+        raw = merge(base, raw)
     for change in changes:
         section, name, value = parse_change(change)
         if section not in raw:

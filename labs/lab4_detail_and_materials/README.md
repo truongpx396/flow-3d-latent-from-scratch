@@ -3,7 +3,7 @@
 
 One thing in this lab is broken on purpose. Find it, repair it, and let the check confirm it.
 
-*You need [chapter 13](../../chapters/ch13_sparse_autoencoder/README.md) and [chapter 15](../../chapters/ch15_materials/README.md). The first run takes about 1 minutes on a laptop.*
+*You need [chapter 13](../../chapters/ch13_sparse_autoencoder/README.md) and [chapter 15](../../chapters/ch15_materials/README.md). The first run takes about 1 minute on a laptop.*
 
 ## What you see
 

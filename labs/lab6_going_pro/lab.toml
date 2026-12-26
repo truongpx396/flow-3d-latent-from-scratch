@@ -1,0 +1,42 @@
+# Lab 6. The page README.md is made from this file: python labs/common.py
+title = "Worse After the Break"
+part = "VI"
+chapters = ["ch06", "ch08", "ch18"]
+minutes = 1
+
+symptom = """
+A long training stops in the middle, because the rented computer was switched off. The same command starts it again, and no error appears. At the end, the loss is almost as low as before the break. But the shapes are worse than in the middle of the training, although the model has trained twice as long.
+"""
+picture = "Three rows: seven real shapes, seven new shapes from before the break that are a little soft, and seven shapes from the end with a rough surface full of steps"
+
+fault = """
+`go_on` forgets to scale the latents. The file holds them as the encoder made them, and `first_start` scales them only for its own use. So the model learns with scaled latents before the break, and with unscaled ones after it. For the model, this is a new task, and it learns it: the loss jumps, and then falls again. But at the end, `make` still multiplies each new latent by the spread and adds the mean. The decoder gets latents that are scaled one time too many.
+"""
+fix = """
+Scale the tokens in `go_on` in the same way as in `first_start`. Even better, let both starts read the latents through the same function, so that they cannot differ. The best test for a break is short: train 20 steps without a break, then 10 steps, a break, and 10 more. Both runs must end with the same numbers. See [The scale of the latent](../../chapters/ch06_autoencoder/README.md#the-scale-of-the-latent).
+"""
+
+[[step]]
+ask = "The last loss looks fine. So which number in the output does not look fine?"
+hint = "Compare the loss of the last steps before the break with the first steps after it. The model is the same, so what should the second number be?"
+
+[[step]]
+ask = "What can make the loss jump at a break? Write down three things that a training needs to go on."
+hint = "It needs the weights, the data, and the memory of the optimizer. A lost optimizer memory makes the loss a little bumpy. Here it becomes many times larger."
+
+[[step]]
+ask = "The weights are the same before and after the break. What about the data?"
+hint = """
+Add this line to `experiment` in `run.py`, once after `first_start` and once after `go_on`:
+
+```python
+print("spread:", saved["tokens"].std((0, 1)))
+```"""
+
+[[step]]
+ask = "Before the break, every spread is 1. After it, they are not. Which numbers do you see instead?"
+hint = "Print `saved[\"std\"]`, too. Then compare `first_start` and `go_on` line by line. What does the first one do with the tokens before it returns them?"
+
+[[step]]
+ask = "Why does the loss fall again, although the data is wrong? And why are the shapes bad all the same?"
+hint = "The model does not know which scale is right. It learns whatever it gets. Now follow a new latent through `make` in `run.py`: what happens to it before the decoder sees it?"

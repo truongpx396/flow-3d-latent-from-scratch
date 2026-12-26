@@ -1,0 +1,51 @@
+# A small photo-to-3D model for the demo: milestone M3 of chapter 11, with a shorter training.
+
+[run]
+name = "ch22"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 32
+train_shapes = 2000
+test_shapes = 64
+
+[autoencoder]
+name = "vecset"          # chapter 09
+latent_tokens = 64
+latent_channels = 8
+width = 96
+layers = 3
+points = 512
+
+[generator]
+name = "photo_flow"      # chapter 11
+grow_from = 16
+width = 128
+layers = 4
+heads = 4
+predict = "velocity"
+
+[condition]
+image_encoder = "scratch:tiny"
+drop_rate = 0.1
+
+[decoder]
+name = "clean_mesh"      # chapter 16
+faces = 5000
+
+[train]
+steps = 900              # chapter 11 uses 1500
+autoencoder_steps = 700  # and 1200
+batch_size = 32
+max_minutes = 25
+
+[optim]
+name = "muon"
+lr = 5e-3
+
+[sample]
+steps = 25
+guidance = 2.0
+count = 16

@@ -10,14 +10,14 @@ Everything a learner runs is one command, `flow3d`, or a chapter's `script.py`.
 | `flow3d fetch <id>` | Shows size and license, then downloads and verifies a data pack or checkpoint |
 | `flow3d data <mesh or folder>` | Cleans meshes and writes a report of repairs and rejections |
 | `flow3d milestone {m1,m2,m3}` | Trains a milestone model and makes its gallery |
-| `flow3d train <stage> --config FILE` | Trains up to one stage: `autoencoder`, `splats`, `generator`, or a part of a staged generator such as `structure_generator`. `flow3d train splats --resume DIR` adds a splat decoder to a finished run, and changes nothing else in it |
+| `flow3d train <stage> --config FILE` | Trains up to one stage: `autoencoder`, `splats`, `generator`, or a part of a staged generator such as `structure_generator`. `flow3d train splats --resume DIR` adds a splat decoder to a finished run, and changes nothing else in it. `flow3d train distill --teacher DIR` trains a fast copy that needs fewer steps |
 | `flow3d sample --run DIR [--image FILE] [--seed N]` | Creates shapes, `rough.png` for staged generators, and `painted.png` when there are materials. A photo is cleaned and framed first |
 | `flow3d export --run DIR --format {glb,ply} [--faces N] [--texture N] [--image FILE] [--seed N] [--count N] [--out FOLDER]` | Writes new shapes as clean meshes (`glb`) or splats (`ply`), and reports what the export changed. Splats need a trained `splats` stage |
 | `flow3d view FILE` | Opens an interactive viewer for a mesh or a splat file. The page works offline |
-| `flow3d eval --run DIR [--compare DIR]` | Writes a report, or compares two models |
+| `flow3d eval --run DIR [--compare DIR] [--count N] [--seeds N] [--people N]` | Writes a full report. `--compare` says for each score whether two models really differ, and times both in turns. `--people` writes a test page with N questions |
 | `flow3d bench` | Measures each efficiency technique on this machine |
 | `flow3d plan --gpu NAME (--hours N \| --usd N)` | Suggests a path, model size and cost |
-| `flow3d demo --run DIR` | Starts the photo-to-3D web page on this computer |
+| `flow3d demo --run DIR [--port N] [--small-memory] [--no-open]` | Starts the photo-to-3D web page on this computer. It names what the model knows, and warns about other photos |
 | `flow3d speedrun --size {smoke,baseline,pro}` | Runs the capstone, which is milestone M4 |
 | `flow3d submit REPORT` | Checks a report card and prepares a leaderboard entry |
 
