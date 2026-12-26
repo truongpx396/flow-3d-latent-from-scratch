@@ -6,10 +6,10 @@
 # %%
 import torch
 import torch.nn as nn
-from flow3d.distill.landmarks import walk_with_landmarks
 
 from flow3d.core.device import set_seed
 from flow3d.core.exercises import check_all
+from flow3d.distill.landmarks import walk_with_landmarks
 
 # %% [markdown]
 # ## ch19.e1 (warm-up): the arrows of a student

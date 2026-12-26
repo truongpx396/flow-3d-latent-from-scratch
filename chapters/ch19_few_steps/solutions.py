@@ -6,9 +6,9 @@
 # %%
 import torch
 import torch.nn as nn
-from flow3d.distill.landmarks import jump_loss, walk_with_landmarks
 
 from flow3d.core.exercises import check_all
+from flow3d.distill.landmarks import jump_loss, walk_with_landmarks
 
 from exercises import check_e1, check_e2, check_e3, check_e4, check_e5
 
