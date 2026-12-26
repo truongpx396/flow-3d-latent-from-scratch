@@ -16,6 +16,10 @@ Not sure where to start? First look at rebuilt shapes, and only then at new ones
 - [Small pieces float around the shape](#floating_pieces)
 - [Every new shape looks the same](#all_alike)
 - [New shapes are copies of training shapes](#copied)
+- [The shape has nothing to do with the photo](#photo_ignored)
+- [Shapes are swollen or torn](#guidance_too_strong)
+- [The background becomes part of the shape](#background_as_object)
+- [The hidden side is flat](#flat_hidden_side)
 
 <a id="blob"></a>
 
@@ -104,3 +108,47 @@ Not sure where to start? First look at rebuilt shapes, and only then at new ones
 - **Check:** Compare each new shape with `nearest_training_shape`. Then do the same for unseen test shapes. The model copies when its overlap is clearly higher than that of the test shapes.
 - **Fix:** Add more training shapes. If you have no more, use a smaller model, or stop the training earlier.
 - **Read more:** [chapter 07](../chapters/ch07_latent_generator/README.md)
+
+<a id="photo_ignored"></a>
+
+## The shape has nothing to do with the photo
+
+![Six real shapes, six good shapes that do not match them, and six shapes that match](images/photo_ignored.png)
+
+- **Likely cause:** The photo gets lost before it reaches the model. Its tokens are empty, are never passed on, or are hidden in every training step instead of one in ten. The shapes still look good, because the model has learned what shapes look like.
+- **Check:** Make a shape with the right photo and one with a wrong photo, from the same noise. If both are equal, the photo gets lost. Then print the tokens of two photos, and compare them.
+- **Fix:** Follow the tokens from the photo to the attention layer, and repair the first place where they are empty or equal. Then train again if the photo was already missing in training.
+- **Read more:** [chapter 11](../chapters/ch11_image_to_3d/README.md). **Practice:** [lab 3](../labs/lab3_photo_to_3d/README.md)
+
+<a id="guidance_too_strong"></a>
+
+## Shapes are swollen or torn
+
+![Six real shapes, six torn shapes made with strength 30, and six clean shapes made with strength 1.5](images/guidance_too_strong.png)
+
+- **Likely cause:** The guidance is too strong. It makes each arrow many times longer, so the noise lands far away from everything that the decoder knows.
+- **Check:** Make the same shapes with a strength of 1. If they are clean but less faithful, the guidance is the cause.
+- **Fix:** Go back to a strength of about 2. If the shapes then ignore the photo, train longer instead of turning the dial up.
+- **Read more:** [chapter 11](../chapters/ch11_image_to_3d/README.md)
+
+<a id="background_as_object"></a>
+
+## The background becomes part of the shape
+
+![Six photos with a wall and a floor, six big cubes made from them, and six matching shapes made from cut-out photos](images/background_as_object.png)
+
+- **Likely cause:** The model has only seen objects in front of an even background. So it takes a wall or a floor for a part of the object.
+- **Check:** Look at the photo that the model really gets, after cleaning and framing. The object alone must be there, large and in the middle.
+- **Fix:** Remove the background first, as `cut_out` and `frame` do. If the cleaner fails, cut the object out by hand and save the photo with a mask.
+- **Read more:** [chapter 11](../chapters/ch11_image_to_3d/README.md)
+
+<a id="flat_hidden_side"></a>
+
+## The hidden side is flat
+
+![Six equal fronts, six nearly flat backs made with one step, and six different backs made with 25 steps](images/flat_hidden_side.png)
+
+- **Likely cause:** Many different backs fit the same photo. With very few steps, the model returns the average of all of them, and the average is flat.
+- **Check:** Turn the shape around, and make it again with 25 steps and two different seeds. The backs should now have clear forms, and they should differ.
+- **Fix:** Take about 25 steps. If the backs stay flat, look at the training data: scans from one side often have no back at all.
+- **Read more:** [chapter 11](../chapters/ch11_image_to_3d/README.md)

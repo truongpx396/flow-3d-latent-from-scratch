@@ -14,6 +14,38 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-25: quickstart checks 8 to 11
+
+- Question: does release 2 pass its checks?
+- Setup: `quickstart.md`, checks 8 to 11, on an Apple laptop without an NVIDIA card
+- Result:
+
+  | Check | Result |
+  |---|---|
+  | 8 `flow3d bench` on a GPU | **Not run**: no NVIDIA card. On the laptop, every technique gives the same loss as before, and a whole step is 3 to 4 times faster |
+  | 9 `flow3d fetch ch11/image-to-3d` | **Not run**: no checkpoint is published yet. The download code itself is tested with a local file |
+  | 10 `flow3d sample --image` | Passed with a small model of our own instead of the published one. Unseen toy furniture matches its photo with an overlap of 0.54, and a wrong photo with 0.16. `flow3d milestone m3` finished in 9 minutes on a busy laptop. With three real product photos, a lamp gave a lamp and a sofa gave a sofa in 2 of 3 tries. A photo of two bar stools gave broken shapes, because the model has only seen toys, one at a time |
+  | 11 Four-image test with 10 people | **Not run**: needs people, and the full-size model |
+
+- Cost: free
+- Decision: chapters 08 to 11 stay drafts until checks 8, 9 and 11 have run.
+
+## 2026-12-25: how much open furniture is there?
+
+- Question: research R5 guessed that Objaverse adds up to 15,000 objects. Is that right?
+- Setup: `tools/packs/objaverse.py` over all 798,759 records, then `tools/packs/build_pack.py` for 28 sample objects
+- Result: 3,420 usable objects, not 15,000. Together with 3,087 different ABO shapes, that is 6,507. All 28 sample objects could be prepared. Each needs 1.04 MB and about one minute of one processor core.
+- Cost: free
+- Decision: keep the goal of one narrow kind of object. The full pack would need about 6.8 GB and about 110 core-hours. Building it waits for the owner's approval.
+
+## 2026-12-25: do vector sets need places between the cells?
+
+- Question: rebuilt shapes had fine ripples when chapter 09 read them on a finer grid. Why?
+- Setup: chapter 09, small run, one seed
+- Result: the training had asked only for cell centers of the 32-cell grid. Between them, the network was free to do anything. With training places everywhere, the ripples are gone.
+- Cost: a few minutes, free
+- Decision: the toy furniture gives exact distances at any place. The mistake is now a pitfall and a quiz question.
+
 ## 2026-12-25: do the trial autoencoders work on unseen furniture?
 
 - Question: is the design of the budget trial sound enough to pay for a GPU?

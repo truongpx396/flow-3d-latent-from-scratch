@@ -23,14 +23,19 @@ folder = ""                      # only for "mesh_folder"
 name = "vecset"                  # simple | dense | vecset | sparse | materials
 latent_tokens = 512
 latent_channels = 32
+width = 512                      # size of the network
+layers = 8                       # only "vecset": blocks in the decoder
+points = 4096                    # only "vecset": surface points that the encoder sees
+from_run = ""                    # take the trained autoencoder of this run folder
 
 [generator]
-name = "vecset_flow"             # simple | dense_flow | vecset_flow | two_stage | few_step
+name = "vecset_flow"             # simple | dense_flow | vecset_flow | photo_flow | two_stage | few_step
 width = 512
 layers = 12
 heads = 8
 predict = "velocity"             # velocity | clean
 time_sampling = "middle"         # middle | uniform
+grow_from = 0                    # only vector sets: start with this many vectors. 0 means all
 
 [structure]                      # only for "two_stage"; [generator] then describes the detail model
 grid = 32                        # cells per side of the rough structure
@@ -56,6 +61,7 @@ steps = 100000
 autoencoder_steps = 0            # 0 means: the same as steps
 max_minutes = 720                # stops and saves here, even when steps are left
 batch_size = 32
+accumulate = 1                   # batches to add up before the network changes
 save_every_minutes = 15
 overfit_first = true             # prove the model can learn one tiny batch
 
@@ -84,6 +90,7 @@ count = 16                       # shapes to make for the report
 - `predict = "clean"` still computes the loss on velocity, so results can be compared.
 - `save_every_minutes` must be 15 or less.
 - `width` must divide evenly by `heads`, in both `[generator]` and `[structure]`.
+- `photo_flow` needs an image encoder. Every other generator so far must have `"none"`.
 - `[structure]` is required for `two_stage` and an error otherwise.
 - `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. A name whose chapter is not finished yet is an error that says which chapter adds it.
 - A smoke file must not need a download or a GPU.

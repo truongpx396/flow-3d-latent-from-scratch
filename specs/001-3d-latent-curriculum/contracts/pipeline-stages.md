@@ -21,17 +21,20 @@ Convert other conventions only when reading or writing files. An "L"-shaped test
 
 ```text
 ShapeSource  .items(split)            -> examples with a shape, optional images and a data card id
+             .meshes(split)           -> the same shapes as meshes (only for sources that render photos)
 Autoencoder  .encode(shape)           -> Latent
              .decode(latent)          -> Field
              .loss(shape)             -> one number (only when it learns)
 Generator    .loss(latent, condition) -> one number
              .sample(condition, seed, count) -> Latent
+             .progress                -> set by the training: how much of it is done, 0 to 1
 Decoder      .export(field, path)     -> a mesh or splat file
 Reporter     .report(run)             -> report.json and an image sheet
 ```
 
 | Data passed between stages | Holds |
 |---|---|
+| `Shape` | A distance grid, plus named extras for each shape: `surface_points`, `surface_normals`, `sharp_points`, `query_points`, `query_distance`, `views` |
 | `Latent` | `tokens`, plus optional `coords` (cells) and `mask` (real or padding), and the `mean` and `std` used to normalize |
 | `Field` | A way to read distance, and optionally materials, at any point. Also its grid size. |
 
@@ -51,6 +54,6 @@ The two-stage capstone generator is still one `Generator`. It runs structure and
 |---|---|---|
 | ShapeSource | Formula shapes, and `toy_furniture` from release 2 | `mesh_folder` (03), `pack` (03) |
 | Autoencoder | Block averaging | `dense` (06), `vecset` (09), `sparse` (13), `materials` (15) |
-| Generator | Tiny grid model (00) | `dense_flow` (07), `vecset_flow` (10), image guidance (11), `two_stage` (14), `few_step` (19) |
+| Generator | Tiny grid model (00) | `dense_flow` (07), `vecset_flow` (10), `photo_flow` (11), `two_stage` (14), `few_step` (19) |
 | Decoder | Marching cubes | `clean_mesh` (16), `splats` (17) |
 | Reporter | Loss and image sheet | `full` (18) |

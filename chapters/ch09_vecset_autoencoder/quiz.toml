@@ -1,0 +1,66 @@
+[[question]]
+ask = "You shuffle the surface points of a chair and encode them again. What changes?"
+choices = ["The vectors come in another order", "Nothing", "The rebuilt chair gets slightly worse"]
+answer = 1
+why = [
+    "The points that ask are chosen by their place in space, not by their place in the list.",
+    "Attention adds up its answers, and a sum does not depend on the order.",
+    "The decoder gets exactly the same vectors, so it gives the same chair.",
+]
+section = "From points to vectors"
+
+[[question]]
+ask = "You read a shape with 256 cells per side. The model was trained with distances from 64 cells per side. What do you get?"
+choices = [
+    "All the detail of a model that was trained with 256",
+    "An error, because the grid sizes differ",
+    "A smoother surface, but no new detail",
+]
+answer = 2
+why = [
+    "Detail that was never in the training data cannot appear.",
+    "The decoder answers for single places. It knows no grid.",
+    "You ask more often, but the vectors tell only what they have learned.",
+]
+section = "The same vectors, any grid"
+
+[[question]]
+ask = "Your rebuilt shapes look good on the training grid and have ripples on a finer one. What is the most likely cause?"
+choices = [
+    "The training places were always the cell centers",
+    "There are too few vectors",
+    "The finer grid needs a longer training",
+]
+answer = 0
+why = [
+    "Nobody ever asked the model about the space in between, so it may do anything there.",
+    "Then the shape would be too simple on every grid, not only on the finer one.",
+    "More steps at the same places do not teach anything about other places.",
+]
+section = "Points for training"
+
+[[question]]
+ask = "A set grows from 512 to 1,024 vectors. What happens to the comparisons in the attention of the flow model?"
+choices = ["They double", "They grow by a factor of four", "They stay the same"]
+answer = 1
+why = [
+    "Each vector looks at twice as many others, and there are also twice as many vectors.",
+    "1,024 × 1,024 is four times 512 × 512.",
+    "Only the encoder of this chapter looks at a fixed list, the points. The flow model compares all vectors.",
+]
+section = "How many vectors?"
+
+[[question]]
+ask = "Why do the vectors not talk to each other in the encoder?"
+choices = [
+    "So that the first 16 of 64 vectors are the same as a set of 16",
+    "So that the encoder ignores the order of the points",
+    "Because attention between them is impossible",
+]
+answer = 0
+why = [
+    "Each vector depends only on its own question and the points. This allows few vectors first, more later.",
+    "It would ignore the order in both cases.",
+    "It is possible, and the decoder does it. Many large models do it in the encoder, too.",
+]
+section = "The encoder"

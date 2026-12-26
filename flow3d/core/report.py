@@ -2,14 +2,17 @@
 
 import json
 import platform
+import tomllib
 from pathlib import Path
 
 import jsonschema
 import torch
 
 from flow3d.core.runs import RunFolder
+from flow3d.core.settings import Settings
 
 SCHEMA = Path(__file__).with_name("report-card.schema.json")
+PARTS = Path(__file__).parents[1] / "components.toml"
 
 
 def check_report(report: dict) -> None:
@@ -56,6 +59,14 @@ def machine_memory_gb() -> float:
     return status.n0 / 1e9
 
 
+def reused_parts(settings: Settings) -> list[dict]:
+    """The pretrained parts that a run uses, with their licenses."""
+    if not settings.condition.image_encoder.startswith("reused:"):
+        return []
+    known = tomllib.loads(PARTS.read_text(encoding="utf-8"))["component"]
+    return [{"id": p["id"], "license": p["license"]} for p in known if p["id"] == "image_encoder"]
+
+
 def write_report(
     run: RunFolder,
     *,
@@ -67,7 +78,6 @@ def write_report(
     mesh: dict,
     speed: dict,
     images: list[str],
-    reused_parts: list[dict] | None = None,
     usd: float = 0.0,
     price_source: str = "own computer, electricity not counted",
     notes: str = "",
@@ -83,7 +93,7 @@ def write_report(
         "settings_sha256": s.sha256(),
         "code_version": run.code_version,
         "data_card": card,
-        "categories": s.data.categories or ["formula shapes"],
+        "categories": s.data.categories or [card.replace("-", " ")],
         "hardware": hardware(device),
         "cost": {
             "wall_hours": round(run.seconds() / 3600, 4),
@@ -95,7 +105,7 @@ def write_report(
         "generator": generator,
         "mesh": mesh,
         "speed": speed,
-        "reused_parts": reused_parts or [],
+        "reused_parts": reused_parts(s),
         "images": images,
     }
     if notes:

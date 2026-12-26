@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 0.5 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-25 (Darwin arm64, CPU only, 0.3 minutes in total). Your numbers may differ a little.
 
 <!-- cell 007ed74a42c1 -->
 
@@ -127,19 +127,19 @@ No output.
 
 No output.
 
-<!-- cell de6f61a2d65d -->
+<!-- cell 51ef07ff7a65 -->
 
 No output.
 
-<!-- cell e70de360f799 -->
+<!-- cell 602a35e544ce -->
 
 No output.
 
-<!-- cell f314990a4198 -->
+<!-- cell fffc15b75922 -->
 
 No output.
 
-<!-- cell e70784e48871 -->
+<!-- cell c0d2a64dc054 -->
 
 ```text
 bowling_pin      train
@@ -156,15 +156,19 @@ vase             test
 7 of 11 files kept, 4.0 MB in the pack
 ```
 
-<!-- cell 2051e514c76e -->
+<!-- cell b7eedf51a3c2 -->
 
 No output.
 
-<!-- cell dfa7ac3032b5 -->
+<!-- cell ff287dcda534 -->
 
 No output.
 
-<!-- cell 89a942b3aad9 -->
+<!-- cell 0b7695051ef7 -->
+
+No output.
+
+<!-- cell 994bfd2b9b36 -->
 
 ```text
 turned faces    before 0.43, after 1.00
@@ -174,6 +178,6 @@ repeated faces  before 0.97, after 1.00
 average         before 0.60, after 1.00
 ```
 
-<!-- cell 80c09139a908 -->
+<!-- cell c358b7c334b1 -->
 
 No output.

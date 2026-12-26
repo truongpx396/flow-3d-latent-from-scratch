@@ -50,6 +50,32 @@ def test_train_then_sample(config, capsys):
     assert code == 0 and (run / "samples/seed-3/shapes.png").exists()
 
 
+def test_sample_from_a_photo(config, capsys):
+    from flow3d.cli.milestone import CONFIGS, ROOT
+
+    photo = ROOT / "chapters/ch11_image_to_3d/photos/chair.jpg"
+    assert all((ROOT / path).exists() for path in CONFIGS.values()) and "m3" in CONFIGS
+    follow = ["generator.name=photo_flow", "condition.image_encoder=scratch:tiny"]
+    assert train(config, "autoencoder.name=vecset", "data.source=toy_furniture", *follow) == 0
+    run = config.parent / "runs" / "tiny"
+    ask = ["sample", "--run", str(run), "--count", "2", "--image"]
+    assert main([*ask, str(photo)]) == 0
+    assert (run / "samples/chair-seed-0/shapes.png").exists()
+    assert json.loads((run / "report.json").read_text(encoding="utf-8"))["reused_parts"] == []
+    assert main([*ask, "missing.jpg"]) == 2
+    assert "missing.jpg was not found" in capsys.readouterr().err
+
+
+def test_a_model_without_photos_cannot_follow_one(config, capsys):
+    from flow3d.cli.milestone import ROOT
+
+    photo = ROOT / "chapters/ch11_image_to_3d/photos/chair.jpg"
+    assert train(config) == 0
+    run = config.parent / "runs" / "tiny"
+    assert main(["sample", "--run", str(run), "--image", str(photo)]) == 2
+    assert "trained without photos" in capsys.readouterr().err
+
+
 def test_speedrun_writes_a_report_and_a_second_start_changes_nothing(tmp_path, capsys):
     small = ["train.steps=3", "train.batch_size=4", "data.train_shapes=16", "sample.count=2"]
     small += ["data.test_shapes=8", "train.overfit_first=false"]
@@ -126,8 +152,8 @@ def test_wrong_commands_exit_with_2(command, text, capsys):
 def test_wrong_setting_gets_a_suggestion(config, capsys):
     assert train(config, "train.batchsize=8") == 2
     assert "batch_size" in capsys.readouterr().err
-    assert train(config, "generator.name=vecset_flow") == 2
-    assert "chapter 10" in capsys.readouterr().err
+    assert train(config, "generator.name=few_step") == 2
+    assert "chapter 19" in capsys.readouterr().err
 
 
 def test_long_run_without_yes_leaves_no_folder(config, monkeypatch, capsys):

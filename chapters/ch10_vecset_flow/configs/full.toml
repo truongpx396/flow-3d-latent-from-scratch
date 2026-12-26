@@ -1,0 +1,51 @@
+# Full size: new furniture without a photo. For one graphics card with 24 GB.
+# Nobody has run this file yet. It needs the data pack "furniture-baseline", which is not
+# published yet. Steps and learning rates are starting values from smaller tests.
+
+[run]
+name = "vecset-flow-full"
+size = "baseline"
+seed = 0
+
+[data]
+source = "pack"
+pack = "downloads/furniture-baseline"
+grid = 64                # only for scores and pictures: training uses points
+
+[autoencoder]
+name = "vecset"
+latent_tokens = 512      # the smoke run uses 64
+latent_channels = 32
+width = 512
+layers = 8               # about 30 million weights
+points = 4096
+from_run = "runs/vecset-full"   # chapter 09 has trained it. Remove this line to train it again
+
+[generator]
+name = "vecset_flow"
+grow_from = 128          # then 256, then 512 vectors
+width = 576
+layers = 8               # about 60 million weights
+heads = 9
+predict = "velocity"
+
+[train]
+stage = "generator"
+steps = 100000
+autoencoder_steps = 60000
+batch_size = 64
+max_minutes = 720        # the run saves itself and stops here
+save_every_minutes = 10
+
+[optim]
+name = "muon"
+lr = 1e-3
+warmup_steps = 1000
+
+[speed]
+precision = "bf16"
+compile = true
+
+[sample]
+steps = 50
+count = 64

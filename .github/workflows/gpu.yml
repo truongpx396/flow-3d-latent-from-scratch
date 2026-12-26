@@ -1,0 +1,48 @@
+# Tests that need an NVIDIA graphics card (research R13). They never run for pull requests:
+# a pull request can come from anyone, and its code would run on the owner's own machine.
+#
+# How to switch it on:
+#   1. Add a machine with a 24 GB card as a self-hosted runner, with the label "gpu".
+#   2. Set the repository variable GPU_RUNNER to "yes" for the weekly run.
+name: GPU tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      where:
+        description: "Folder to test, such as chapters/ch08_efficiency. Empty means all"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays, 03:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu   # one card, so one run at a time
+  cancel-in-progress: false
+
+jobs:
+  gpu:
+    name: tests marked gpu
+    if: github.event_name == 'workflow_dispatch' || vars.GPU_RUNNER == 'yes'
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run flow3d doctor
+      - name: Stop early if no card is found
+        run: uv run python -c "import torch; assert torch.cuda.is_available(), 'no NVIDIA card'"
+      - name: Tests marked gpu
+        env:
+          WHERE: ${{ inputs.where }}
+        run: uv run pytest -m gpu ${WHERE:+"$WHERE"}

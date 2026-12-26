@@ -1,0 +1,66 @@
+[[question]]
+ask = "Why does this flow model get no positions?"
+choices = [
+    "Because vector number 5 has no fixed meaning",
+    "Because positions would make the steps too slow",
+    "Because the positions are already saved in the settings file",
+]
+answer = 0
+why = [
+    "In one shape it may hold a leg, in the next a lampshade. Its number tells nothing.",
+    "Adding positions costs almost nothing.",
+    "There are none anywhere. What matters is inside the vectors.",
+]
+section = "What changes without an order?"
+
+[[question]]
+ask = "A set holds the tokens 2 and 6, and a padding token with 100. Every token moves toward the average of the set. What is the arrow of the first token?"
+choices = ["34", "2", "4"]
+answer = 1
+why = [
+    "This counts the padding. The average would be 36, and every arrow would be wrong.",
+    "The average of the real tokens is 4, and 4 − 2 = 2.",
+    "4 is the average. The arrow leads from the token to the average.",
+]
+section = "What changes without an order?"
+
+[[question]]
+ask = "What does the encoder need so that we can train with 16 vectors first and 64 later, without encoding again?"
+choices = [
+    "The same number of weights for each count",
+    "A flow model with 64 separate parts",
+    "The first 16 of 64 vectors must be the same as a set of 16",
+]
+answer = 2
+why = [
+    "Almost every encoder has this, and it does not help.",
+    "The weights of the flow model are made for one token. They fit any count.",
+    "Then the first 16 are a complete small set, and we can use them alone.",
+]
+section = "Growing the set"
+
+[[question]]
+ask = "The loss of your flow model has stopped at 0.5, but the shapes look good. What do you do?"
+choices = [
+    "Train until the loss is close to zero",
+    "Accept it, because from a noisy set nobody can know the exact answer",
+    "Lower the number of vectors until the loss is zero",
+]
+answer = 1
+why = [
+    "This will not happen, unless the model learns its training shapes by heart.",
+    "The best answer is an average of many possible shapes. Its loss is never zero.",
+    "The count does not remove the uncertainty. It would only cost detail.",
+]
+section = "Why the loss stays high"
+
+[[question]]
+ask = "In attention alone, how much work is a step with 128 vectors, compared with 512?"
+choices = ["One sixteenth", "One quarter", "One half"]
+answer = 0
+why = [
+    "Every vector is compared with every other one: a quarter times a quarter.",
+    "This is true for the part of the block where each token thinks alone.",
+    "The count is four times smaller, not two times.",
+]
+section = "Before and after"

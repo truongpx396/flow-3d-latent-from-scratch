@@ -30,4 +30,4 @@ Large published models trained for tens to thousands of days on graphics cards. 
 
 The shapes on this website are saved results. There is no live demo: you run the real models on your own computer.
 
-Chapters 00 to 07 are drafts. They run, but no outside reader has tested them yet.
+Chapters 00 to 11 are drafts. They run, but no outside reader has tested them yet.

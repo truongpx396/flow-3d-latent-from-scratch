@@ -93,3 +93,48 @@ cause = "There are too few training shapes for the size of the model. So it know
 check = "Compare each new shape with `nearest_training_shape`. Then do the same for unseen test shapes. The model copies when its overlap is clearly higher than that of the test shapes."
 fix = "Add more training shapes. If you have no more, use a smaller model, or stop the training earlier."
 chapters = ["ch07"]
+
+[[entry]]
+id = "photo_ignored"
+title = "The shape has nothing to do with the photo"
+image = "images/photo_ignored.png"
+words = "Six real shapes, six good shapes that do not match them, and six shapes that match"
+script = "scripts/photo_ignored.py"
+cause = "The photo gets lost before it reaches the model. Its tokens are empty, are never passed on, or are hidden in every training step instead of one in ten. The shapes still look good, because the model has learned what shapes look like."
+check = "Make a shape with the right photo and one with a wrong photo, from the same noise. If both are equal, the photo gets lost. Then print the tokens of two photos, and compare them."
+fix = "Follow the tokens from the photo to the attention layer, and repair the first place where they are empty or equal. Then train again if the photo was already missing in training."
+chapters = ["ch11"]
+lab = "lab3"
+
+[[entry]]
+id = "guidance_too_strong"
+title = "Shapes are swollen or torn"
+image = "images/guidance_too_strong.png"
+words = "Six real shapes, six torn shapes made with strength 30, and six clean shapes made with strength 1.5"
+script = "scripts/guidance_too_strong.py"
+cause = "The guidance is too strong. It makes each arrow many times longer, so the noise lands far away from everything that the decoder knows."
+check = "Make the same shapes with a strength of 1. If they are clean but less faithful, the guidance is the cause."
+fix = "Go back to a strength of about 2. If the shapes then ignore the photo, train longer instead of turning the dial up."
+chapters = ["ch11"]
+
+[[entry]]
+id = "background_as_object"
+title = "The background becomes part of the shape"
+image = "images/background_as_object.png"
+words = "Six photos with a wall and a floor, six big cubes made from them, and six matching shapes made from cut-out photos"
+script = "scripts/background_as_object.py"
+cause = "The model has only seen objects in front of an even background. So it takes a wall or a floor for a part of the object."
+check = "Look at the photo that the model really gets, after cleaning and framing. The object alone must be there, large and in the middle."
+fix = "Remove the background first, as `cut_out` and `frame` do. If the cleaner fails, cut the object out by hand and save the photo with a mask."
+chapters = ["ch11"]
+
+[[entry]]
+id = "flat_hidden_side"
+title = "The hidden side is flat"
+image = "images/flat_hidden_side.png"
+words = "Six equal fronts, six nearly flat backs made with one step, and six different backs made with 25 steps"
+script = "scripts/flat_hidden_side.py"
+cause = "Many different backs fit the same photo. With very few steps, the model returns the average of all of them, and the average is flat."
+check = "Turn the shape around, and make it again with 25 steps and two different seeds. The backs should now have clear forms, and they should differ."
+fix = "Take about 25 steps. If the backs stay flat, look at the training data: scans from one side often have no back at all."
+chapters = ["ch11"]

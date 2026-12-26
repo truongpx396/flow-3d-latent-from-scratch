@@ -1,0 +1,30 @@
+id = "ch08"
+title = "Efficient Training on One GPU"
+part = "III"
+story = [3]
+goals = [
+    "Find the slowest part of a training step with a profile",
+    "Add up the memory of a network by hand",
+    "Speed up training with saved codes, bf16, faster attention and compiling",
+    "Save memory with checkpointing and accumulation",
+    "Prove that a faster version still gives the same result",
+]
+needs_chapters = ["ch05", "ch06", "ch07"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 55
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 3
+memory_gb = 3
+disk_gb = 0.1

@@ -32,6 +32,10 @@ nav = [
     { "05 Attention and the diffusion transformer" = "chapters/ch05_transformer.md" },
     { "06 Autoencoders" = "chapters/ch06_autoencoder.md" },
     { "07 Your first 3D latent generator" = "chapters/ch07_latent_generator.md" },
+    { "08 Efficient training on one GPU" = "chapters/ch08_efficiency.md" },
+    { "09 VecSet autoencoder" = "chapters/ch09_vecset_autoencoder.md" },
+    { "10 VecSet flow transformer" = "chapters/ch10_vecset_flow.md" },
+    { "11 Guiding 3D with an image" = "chapters/ch11_image_to_3d.md" },
   ] },
   { "Refreshers" = [
     { "A Tensors" = "chapters/A_tensors.md" },
@@ -44,8 +48,11 @@ nav = [
     { "Lab 0: The chair that never forms" = "chapters/lab0_first_win.md" },
     { "Lab 1: The shape that turned inside out" = "chapters/lab1_speaking_3d.md" },
     { "Lab 2: Good parts, bad shapes" = "chapters/lab2_generative_core.md" },
+    { "Lab 3: It worked with seven photos" = "chapters/lab3_photo_to_3d.md" },
   ] },
   { "Look things up" = [
+    { "Hardware and cost" = "hardware-and-cost.md" },
+    { "Responsible use" = "responsible-use.md" },
     { "Ten good habits" = "patterns.md" },
     { "Glossary" = "glossary.md" },
     { "Targets" = "targets.md" },

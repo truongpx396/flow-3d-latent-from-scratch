@@ -1,6 +1,6 @@
 # Free Cloud Computers
 
-You can do chapters 00 to 07 on your own laptop. A free cloud computer helps when your laptop is slow, or when you want to try a graphics card.
+You can do the small run of every chapter on your own laptop. A free cloud computer helps when your laptop is slow, or when you want to try a graphics card.
 
 ## Which one should I use?
 

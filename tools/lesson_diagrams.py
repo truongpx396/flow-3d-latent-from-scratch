@@ -181,7 +181,76 @@ def ch07_overview() -> Diagram:
     return d
 
 
+def ch08_overview() -> Diagram:
+    """Measure, change, check, and again."""
+    d = Diagram(760, 190, "Measure a step, change one thing, check the result, measure again")
+    d.box("measure", 20, 40, "Measure\ntime and memory", "step", width=150)
+    d.box("change", 225, 40, "Change\none thing", "step", width=130)
+    d.box("check", 410, 40, "Check\nsame result?", "loss", width=130)
+    d.box("keep", 600, 40, "Keep it\nor undo it", "step", width=130)
+    for a, b in (("measure", "change"), ("change", "check"), ("check", "keep")):
+        d.arrow(a, b)
+    d.add("<path d='M 665 106 C 640 175, 130 175, 97 110' fill='none' stroke='#1f2937' "
+          "stroke-width='1.8' marker-end='url(#tip)'/>")  # fmt: skip
+    d.text(380, 178, "until nothing large is left", 12)
+    return d
+
+
+def ch09_overview() -> Diagram:
+    """Points become a set of vectors, and places ask the set."""
+    d = Diagram(760, 210, "Points become a set of vectors. A place asks, and gets a distance")
+    d.box("points", 20, 50, "Surface points\n512 × 6", "shape", width=130)
+    d.box("encoder", 190, 50, "Encoder\nvectors ask points", "network", width=150)
+    d.box("set", 380, 50, "Set of vectors\n64 × 8", "latent", width=130)
+    d.box("decoder", 555, 50, "Decoder\nplaces ask vectors", "network", width=150)
+    d.box("place", 380, 145, "Any place\nx, y, z", "shape", width=130)
+    d.box("distance", 575, 145, "Distance", "shape", width=110)
+    for a, b in (("points", "encoder"), ("encoder", "set"), ("set", "decoder")):
+        d.arrow(a, b)
+    d.arrow("place", "decoder")
+    d.arrow("decoder", "distance")
+    return d
+
+
+def ch10_overview() -> Diagram:
+    """Noise becomes a set of vectors, and the set grows during the training."""
+    d = Diagram(760, 215, "Noise becomes a set of vectors. The set grows during the training")
+    d.box("noise", 20, 40, "Noise\n64 × 8", "noise", width=120)
+    d.box("flow", 185, 40, "Flow model\nno positions", "network", width=150)
+    d.box("set", 380, 40, "Set of vectors\n64 × 8", "latent", width=130)
+    d.box("decoder", 555, 40, "Decoder\nof chapter 09", "network", width=140)
+    for a, b in (("noise", "flow"), ("flow", "set"), ("set", "decoder")):
+        d.arrow(a, b)
+    d.text(90, 160, "In training:", 12)
+    for x, width, words in ((150, 240, "16 vectors"), (390, 120, "32"), (510, 120, "64")):
+        d.add(f"<rect x='{x}' y='140' width='{width}' height='32' fill='#ffedd5' "
+              "stroke='#c2410c'/>")  # fmt: skip
+        d.text(x + width / 2, 161, words, 12)
+    d.text(390, 195, "time", 11)
+    return d
+
+
+def ch11_overview() -> Diagram:
+    """A photo steers the flow model in every step."""
+    d = Diagram(760, 225, "A photo becomes tokens, and the flow model looks at them in every step")
+    d.box("photo", 20, 20, "Photo", "file", width=100)
+    d.box("clean", 160, 20, "Cut out\nand frame", "step", width=120)
+    d.box("eye", 320, 20, "Image encoder\nphoto to tokens", "network", width=150)
+    d.box("noise", 160, 140, "Noise\n64 × 8", "noise", width=120)
+    d.box("flow", 320, 140, "Flow model\nlooks at the photo", "network", width=150)
+    d.box("set", 510, 140, "Set of vectors", "latent", width=110)
+    d.box("mesh", 650, 140, "Shape", "shape", width=90)
+    for a, b in (("photo", "clean"), ("clean", "eye"), ("eye", "flow"), ("noise", "flow"),
+                 ("flow", "set"), ("set", "mesh")):  # fmt: skip
+        d.arrow(a, b)
+    return d
+
+
 DIAGRAMS = {
+    "chapters/ch11_image_to_3d/images/overview.svg": ch11_overview,
+    "chapters/ch10_vecset_flow/images/overview.svg": ch10_overview,
+    "chapters/ch09_vecset_autoencoder/images/overview.svg": ch09_overview,
+    "chapters/ch08_efficiency/images/overview.svg": ch08_overview,
     "docs/images/diagram-key.svg": color_key,
     "chapters/ch00_first_shapes/images/pipeline.svg": ch00_pipeline,
     "chapters/ch01_training_loop/images/loop.svg": ch01_loop,

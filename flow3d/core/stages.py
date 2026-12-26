@@ -30,6 +30,7 @@ COMING = {
     ("autoencoder", "materials"): 15,
     ("generator", "dense_flow"): 7,
     ("generator", "vecset_flow"): 10,
+    ("generator", "photo_flow"): 11,
     ("generator", "two_stage"): 14,
     ("generator", "few_step"): 19,
     ("decoder", "clean_mesh"): 16,
@@ -67,6 +68,16 @@ class Latent:
         """The same latent with new token values."""
         return replace(self, tokens=tokens)
 
+    def __getitem__(self, index) -> "Latent":
+        """Some shapes of the batch, with their cells and masks. The scale stays the same."""
+        rows = {n: getattr(self, n) for n in ("tokens", "coords", "mask")}
+        return replace(self, **{n: v if v is None else v[index] for n, v in rows.items()})
+
+    def to(self, device) -> "Latent":
+        """The same latent on another device."""
+        every = {n: getattr(self, n) for n in self.__annotations__}
+        return Latent(**{n: v if v is None else v.to(device) for n, v in every.items()})
+
     def __len__(self) -> int:
         return len(self.tokens)
 
@@ -89,12 +100,16 @@ class Field:
 
 
 class GridField(Field):
-    """Distances stored on a regular grid, shape (batch, n, n, n), indexed [x, y, z]."""
+    """Distances stored on a regular grid, shape (batch, n, n, n), indexed [x, y, z].
 
-    def __init__(self, values: torch.Tensor):
+    `extra` holds more facts about each shape, such as "surface_points" or "views". Every tensor
+    in it has one row for each shape. Most stages do not need them.
+    """
+
+    def __init__(self, values: torch.Tensor, extra: dict[str, torch.Tensor] | None = None):
         if values.ndim != 4 or len(set(values.shape[1:])) != 1:
             raise ValueError(f"expected (batch, n, n, n), got {tuple(values.shape)}")
-        self.values = values
+        self.values, self.extra = values, extra or {}
         self.grid_size = values.shape[-1]
 
     def distance(self, points: torch.Tensor) -> torch.Tensor:
@@ -105,8 +120,12 @@ class GridField(Field):
         return out[:, 0, :, 0, 0]
 
     def __getitem__(self, index) -> "GridField":
-        chosen = self.values[index]
-        return GridField(chosen if chosen.ndim == 4 else chosen[None])
+        index = slice(index, index + 1 or None) if isinstance(index, int) else index
+        return GridField(self.values[index], {n: v[index] for n, v in self.extra.items()})
+
+    def to(self, device) -> "GridField":
+        """The same shapes on another device."""
+        return GridField(self.values.to(device), {n: v.to(device) for n, v in self.extra.items()})
 
     def __len__(self) -> int:
         return len(self.values)
@@ -123,6 +142,10 @@ class ShapeSource:
     def items(self, split: str) -> GridField:
         """All shapes of a split ("train" or "test") as one batch of distance grids."""
         raise NotImplementedError
+
+    def meshes(self, split: str) -> list:
+        """The same shapes as triangles, for sources that can make pictures of them."""
+        raise SettingsError(f"the shape source {type(self).__name__} cannot make photos")
 
 
 class Autoencoder(nn.Module):
@@ -145,6 +168,8 @@ class Autoencoder(nn.Module):
 
 class Generator(nn.Module):
     """Makes new latents from noise."""
+
+    progress = 1.0  # how much of the training is done, from 0 to 1. The pipeline sets it.
 
     def loss(self, latent: Latent, condition: torch.Tensor | None = None) -> torch.Tensor:
         """One number to make smaller during training."""

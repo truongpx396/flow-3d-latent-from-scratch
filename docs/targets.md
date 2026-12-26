@@ -57,3 +57,31 @@ A range allows for luck and for different computers. Your result should lie insi
 | New shapes that are in one piece | 60% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
 | Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
 | Study time for chapters 00 to 07 | 20 to 30 hours | estimate | not yet |
+
+## Chapter 08
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Time to run the whole chapter | 2 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| How many times faster a full training step gets, on one graphics card | 3 to 10 times | estimate | not yet |
+
+## Chapter 09
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap of unseen toy furniture with its rebuilt version | 78% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| F-score at 2% on unseen real furniture, full size | 95% to 100% | estimate | not yet |
+
+## Chapter 10
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| New shapes that look like toy furniture | 60% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+
+## Chapter 11
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap with the object in the photo, unseen toy furniture | 40% to 80% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
+| People who pick the right photo out of four, full size | 60% to 100% | estimate | not yet |

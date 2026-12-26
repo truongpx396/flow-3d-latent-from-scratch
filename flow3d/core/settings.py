@@ -48,6 +48,9 @@ class AutoencoderSettings:
     latent_tokens: int = 64
     latent_channels: int = 64
     width: int = 128
+    layers: int = 3
+    points: int = 512
+    from_run: str = ""  # take the trained one of this run folder
 
 
 @dataclass
@@ -60,6 +63,7 @@ class GeneratorSettings:
     heads: int = 6
     predict: str = "clean"
     time_sampling: str = "middle"
+    grow_from: int = 0
 
 
 @dataclass
@@ -104,6 +108,7 @@ class Train:
     autoencoder_steps: int = 0
     max_minutes: float = 60.0
     batch_size: int = 64
+    accumulate: int = 1
     save_every_minutes: float = 5.0
     overfit_first: bool = True
 
@@ -191,6 +196,7 @@ POSITIVE = (
     "train.steps",
     "train.max_minutes",
     "train.batch_size",
+    "train.accumulate",
     "train.save_every_minutes",
     "optim.lr",
     "sample.steps",

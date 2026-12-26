@@ -5,25 +5,18 @@ was cut off. The rules are in specs/001-3d-latent-curriculum/contracts/artifact-
 """
 
 import argparse
-import hashlib
-import os
 import re
 import shutil
 import tomllib
-import urllib.request
 from pathlib import Path
 
+from flow3d.core.download import WrongHash, download  # noqa: F401
 from flow3d.core.settings import SettingsError
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ("id", "kind", "made_by", "summary", "license", "commercial_use", "data_card", "url")
 FIELDS += ("files",)
 KINDS = ("checkpoint", "data")
-PIECE = 1 << 20  # bytes read at once
-
-
-class WrongHash(RuntimeError):
-    """A downloaded file is not the file that was promised."""
 
 
 def add_options(parser: argparse.ArgumentParser) -> None:
@@ -72,41 +65,6 @@ def file_url(url: str, name: str) -> str:
     if found:
         return f"https://huggingface.co/{found.group(1)}/resolve/{found.group(2)}/{name}"
     return f"{url.rsplit('@', 1)[0].rstrip('/')}/{name}"
-
-
-def file_hash(path: Path) -> str:
-    """The SHA-256 fingerprint of a file."""
-    digest = hashlib.sha256()
-    with open(path, "rb") as f:
-        while piece := f.read(PIECE):
-            digest.update(piece)
-    return digest.hexdigest()
-
-
-def download(url: str, target: Path, size: int, sha256: str) -> str:
-    """Get one file. Returns "ready", "continued" or "downloaded"."""
-    if target.exists() and file_hash(target) == sha256:
-        return "ready"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    part = target.with_name(target.name + ".part")
-    have = part.stat().st_size if part.exists() else 0
-    if have >= size:  # complete but never checked, or wrong: the hash below decides
-        have = have if have == size else 0
-    if have < size:
-        request = urllib.request.Request(url, headers={"User-Agent": "flow3d-fetch"})
-        if have:
-            request.add_header("Range", f"bytes={have}-")
-        with urllib.request.urlopen(request, timeout=60) as answer:
-            if have and answer.status != 206:  # this server always sends the whole file
-                have = 0
-            with open(part, "ab" if have else "wb") as out:
-                shutil.copyfileobj(answer, out, PIECE)
-    found = file_hash(part)
-    if found != sha256:
-        part.unlink()
-        raise WrongHash(f"{target.name} is damaged or was changed (hash {found[:12]}...). Deleted.")
-    os.replace(part, target)
-    return "continued" if have else "downloaded"
 
 
 def describe(entry: dict) -> list[str]:

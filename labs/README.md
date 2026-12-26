@@ -7,6 +7,7 @@ Each lab is a model with one planted fault. You find the fault, repair it, and a
 | [0: The chair that never forms](lab0_first_win/README.md) | Chapter 01 | Training ends without an error, but there is no chair |
 | [1: The shape that turned inside out](lab1_speaking_3d/README.md) | Chapter 03 | A file is read upright, but the shape is hollow |
 | [2: Good parts, bad shapes](lab2_generative_core/README.md) | Chapter 07 | Every part works alone, and together they make rubbish |
+| [3: It worked with seven photos](lab3_photo_to_3d/README.md) | Chapter 11 | Many photos at once work, and a single photo gives a lump |
 
 More labs follow, one for each part of the course.
 

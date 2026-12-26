@@ -1,0 +1,36 @@
+# A small set of vectors for toy furniture
+
+[run]
+name = "vecset"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 32
+train_shapes = 2000
+test_shapes = 64
+
+[autoencoder]
+name = "vecset"          # this chapter
+latent_tokens = 64       # how many vectors
+latent_channels = 8      # numbers in each of them
+width = 96
+layers = 3               # blocks in the decoder
+points = 512             # surface points that the encoder sees
+
+[generator]
+name = "vecset_flow"     # chapter 10
+width = 96
+layers = 4
+heads = 4
+predict = "velocity"
+
+[train]
+steps = 1000
+autoencoder_steps = 1200
+batch_size = 16
+
+[optim]
+name = "muon"            # chapter 08
+lr = 5e-3
