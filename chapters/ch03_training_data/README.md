@@ -297,16 +297,20 @@ def fill_holes(mesh: Mesh, repairs: list[str], widest: float = 0.6) -> Mesh:
     vertices, faces, holes = list(mesh.vertices), list(mesh.faces), 0
     while following:
         rim = [next(iter(following))]
-        while rim[-1] in following:
+        while rim[-1] in following and rim[-1] not in rim[:-1]:
             steps = following[rim[-1]]
             rim.append(steps.pop())
             if not steps:
                 del following[rim[-2]]
-            if rim[-1] == rim[0]:
-                break
+        start = rim.index(rim[-1])  # where the loop begins
+        if start == len(rim) - 1:
+            continue  # the rim ends somewhere: this is not a loop
+        for u, v in zip(rim[:start], rim[1 : start + 1], strict=True):
+            following[u].append(v)  # this part belongs to another hole that touches here
+        rim = rim[start:]
         corners = mesh.vertices[rim[:-1]]
-        if rim[-1] != rim[0] or np.ptp(corners, axis=0).max() > widest:
-            continue  # not a clean loop, or too large to guess
+        if np.ptp(corners, axis=0).max() > widest:
+            continue  # too large to guess
         vertices.append(corners.mean(axis=0))
         faces += [[u, v, len(vertices) - 1] for u, v in zip(rim[:-1], rim[1:], strict=True)]
         holes += 1

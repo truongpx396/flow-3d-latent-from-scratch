@@ -14,6 +14,7 @@ from flow3d.core.metrics import mesh_is_closed, overlap
 from flow3d.core.runs import RunFolder
 from flow3d.core.settings import from_dict
 from flow3d.core.stages import GridField, Latent
+from flow3d.data.clean import weld
 
 STAGED = {"two_stage": "sparse", "three_stage": "materials"}  # generators for sparse tokens
 
@@ -153,10 +154,13 @@ def test_generator(name, tmp_path):
 
 @each("decoder")
 def test_decoder(name, tmp_path):
+    if stages.find("decoder", name).trainable:
+        pytest.skip("needs a latent and training: tested with its own chapter")
     decoder = stages.build("decoder", name, settings())
     field = GridField(l_shape_distance(cell_centers(48))[None])
     path = decoder.export(field, tmp_path / "l.glb")
-    mesh = read_mesh(path)
+    # A file with a texture stores a corner twice where two texture islands meet. Join them first.
+    mesh = weld(read_mesh(path), [])
     # The L shape is 0.6 wide, 1.0 tall and 0.4 deep, and its foot points to +X.
     size = torch.tensor(mesh.vertices.max(0) - mesh.vertices.min(0))
     assert torch.allclose(size, torch.tensor([0.6, 1.0, 0.4], dtype=size.dtype), atol=0.03)

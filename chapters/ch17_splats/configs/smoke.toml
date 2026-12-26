@@ -1,0 +1,34 @@
+# An autoencoder for painted toys, and a splat decoder on top of it. No GPU needed.
+# The same with one command: flow3d train splats --config chapters/ch17_splats/configs/smoke.toml
+
+[run]
+name = "ch17"
+size = "smoke"
+seed = 0
+
+[data]
+source = "painted_furniture"
+grid = 64
+train_shapes = 200
+test_shapes = 16
+
+[autoencoder]
+name = "materials"
+latent_channels = 8
+width = 96
+
+[decoder]
+name = "splats"          # this chapter
+faces = 1000             # for the comparison with a mesh
+texture = 512
+
+[train]
+stage = "splats"         # stop after the splat decoder
+steps = 300
+autoencoder_steps = 300  # for the autoencoder, and again for the splat decoder
+batch_size = 4
+max_minutes = 20
+
+[optim]
+name = "muon"
+lr = 1e-2

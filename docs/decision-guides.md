@@ -2,7 +2,7 @@
 
 You have a project, and several ways to build it. These guides help you choose. Each one starts with a short answer, and then shows the numbers behind it.
 
-"Mesh or splats" and "build, fine-tune or use a finished model" follow with later chapters.
+"Build, fine-tune or use a finished model" follows with a later chapter.
 
 ## Which way to store a shape?
 
@@ -64,3 +64,48 @@ This is one small test with toys. We have not compared both at full size yet. Ma
 Do not trust our table for your own objects. Train both with your data, with the same time, and compare them on the same unseen objects. [Chapter 14](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch14_two_stage/README.md) shows how.
 
 Look at the pictures too. A single score cannot tell you if you prefer a smooth shape with a missing arm or a sharp one with a hole.
+
+## Mesh or splats?
+
+Both come from the same latent. A *mesh* is a surface made of triangles, with materials on it. *Splats* are thousands of soft, colored blobs.
+
+**Short answer:** take a mesh. Take splats only when the object must look good from all sides and nothing else.
+
+### What must the object do?
+
+| It must | Use | Why |
+|---|---|---|
+| Stand in a scene with its own light | A mesh | It stores materials. Splats keep the light of their training pictures |
+| Be printed, cut or measured | A mesh | It has a closed surface. Splats have none |
+| Move, bend or hit other things in a game | A mesh | Every game engine expects triangles |
+| Be changed by an artist | A mesh | 3D programs have good tools for it |
+| Show hair, leaves, smoke or glass | Splats | Soft blobs can do what thin triangles cannot |
+| Copy a real place from many photos | Splats | They learn directly from the photos |
+
+You are not sure? Export the mesh first. It costs no training, and you can add splats to the same run later.
+
+### What we measured
+
+One toy chair from [chapter 17](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch17_splats/README.md), made on a laptop from one latent:
+
+| | Mesh | Splats |
+|---|---|---|
+| Time to make the file, after the latent | 1.6 s | 0.02 s |
+| Extra training | None | 2.5 minutes, plus 0.6 minutes for the pictures |
+| Parts | 1,000 triangles | About 10,000 splats |
+| Size of the file | 0.14 MB | 0.69 MB |
+| Follows a new light | Yes | No |
+
+These are small toys. At full size, the numbers will differ, and we have not measured them yet.
+
+### Test it yourself
+
+Export one object both ways, and open both files:
+
+```bash
+uv run flow3d export --run DIR --format glb
+uv run flow3d train splats --resume DIR
+uv run flow3d export --run DIR --format ply
+```
+
+Turn each one around, and look from below. Then put both into the program that you want to use in the end. That answers the question faster than any table.

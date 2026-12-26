@@ -192,7 +192,14 @@ class Generator(nn.Module):
 
 
 class Decoder:
-    """Writes a shape to a file."""
+    """Writes a shape to a file.
+
+    Most decoders only follow rules. One with `trainable = True` is also an `nn.Module`. It has
+    `pictures(shapes)`, made once from the training shapes, and `loss(latent, shapes, pictures)`.
+    """
+
+    trainable = False
+    suffix = ".glb"  # the kind of file it writes
 
     def export(self, field: Field, path: Path) -> Path:
         """Save the first shape of a field. Returns the path."""

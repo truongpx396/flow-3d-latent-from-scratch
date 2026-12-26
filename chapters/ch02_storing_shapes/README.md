@@ -700,6 +700,7 @@ def main(argv: list[str] | None = None) -> None:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | The shape lies on its side | The file has +z up, and ours has +y | Read it with `read_mesh(path, up="z")` |
+| In another program, the shape is [tiny, huge or on its back](../../gallery/README.md#wrong_scale) | That program expects another unit or up direction | Set both when you load the file |
 | The shape looks fine but [is mirrored](../../gallery/README.md#mirrored) | One axis was flipped, or two were swapped | Send the "L" through your code and look at the arms |
 | The mesh is [black or see-through](../../gallery/README.md#inside_out) | The faces point inward | Check that `signed_volume` is positive |
 | Everything counts as "outside" | The faces are turned, so the winding number is −1 | Turn them with `mesh.flipped()` |

@@ -50,6 +50,27 @@ def test_train_then_sample(config, capsys):
     assert code == 0 and (run / "samples/seed-3/shapes.png").exists()
 
 
+def test_export_a_clean_mesh(config, tmp_path, capsys):
+    """The report names what changed. Wrong wishes get a clear answer."""
+    from flow3d.core.conventions import read_mesh
+
+    assert train(config, "train.steps=60", "optim.lr=0.01") == 0
+    run = config.parent / "runs" / "tiny"
+    export = ["export", "--run", str(run), "--out", str(tmp_path / "files")]
+    capsys.readouterr()
+    code, shown = main([*export, "--faces", "200", "--count", "2"]), capsys.readouterr().out
+    files = sorted((tmp_path / "files").glob("*.glb"))
+    assert code == (0 if files else 1) and f"{len(files)} of 2 files written" in shown
+    for file in files:
+        assert 0 < len(read_mesh(file).faces) <= 200
+    assert "average gap in %" in shown or not files
+    assert main([*export, "--format", "ply", "--faces", "200"]) == 2
+    assert "only for --format glb" in capsys.readouterr().err
+    assert main([*export, "--faces", "0"]) == 2
+    assert main([*export, "--format", "ply"]) == 2  # these tokens have no places
+    assert "splats need" in capsys.readouterr().err
+
+
 def test_sample_from_a_photo(config, capsys):
     from flow3d.cli.milestone import CONFIGS, ROOT
 
@@ -161,7 +182,8 @@ def test_other_settings_start_their_own_run(config):
         (["speedrun", "--size", "pro"], "Chapter 23"),
         (["milestone", "m1", "--continue", "--resume", "x"], "not both"),
         (["milestone", "m1", "--stop-after", "0"], "more than 0"),
-        (["export"], "chapter 16"),
+        (["eval"], "chapter 18"),
+        (["export", "--run", "nowhere"], "not a run folder"),
         (["jump"], "invalid choice"),
     ],
 )

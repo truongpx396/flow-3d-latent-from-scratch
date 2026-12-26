@@ -1,0 +1,30 @@
+id = "ch17"
+title = "From Latent to Gaussian Splats"
+part = "V"
+story = [5]
+goals = [
+    "Explain what the 14 numbers of a splat mean",
+    "Blend overlapping splats by hand, and write a small renderer that sorts them",
+    "Train a decoder that turns a latent into splats, using only pictures",
+    "Save splats in a file that ordinary viewers can open",
+    "Choose between a mesh and splats for a real job",
+]
+needs_chapters = ["ch02", "ch13", "ch15", "ch16"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "decoder"
+reading_minutes = 40
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-26
+
+[tracks]
+laptop = "required"
+single_gpu = "optional"
+scale_up = "required"
+practitioner = "optional"
+
+[smoke]
+minutes = 6
+memory_gb = 2
+disk_gb = 0.1

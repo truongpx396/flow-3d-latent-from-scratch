@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 0.3 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-26 (Darwin arm64, CPU only, 0.3 minutes in total). Your numbers may differ a little.
 
 <!-- cell 007ed74a42c1 -->
 
@@ -38,23 +38,23 @@ No output.
 
 No output.
 
-<!-- cell 30ce96d2cec6 -->
+<!-- cell 38ceb86dbbf0 -->
 
 No output.
 
-<!-- cell 4a0960861da5 -->
+<!-- cell 73c59d4d5824 -->
 
 No output.
 
-<!-- cell 800257081eb3 -->
+<!-- cell fca37611a65b -->
 
 No output.
 
-<!-- cell 39d09acfed74 -->
+<!-- cell b755215a0044 -->
 
 No output.
 
-<!-- cell c28153595429 -->
+<!-- cell 292bd65dcce2 -->
 
 ```text
 - joined 280 loose corners
@@ -65,33 +65,33 @@ closed now: True  faces: 112
 [picture] repair.png: The broken chair before and after the repair
 ```
 
-<!-- cell 976fe5995622 -->
+<!-- cell efcefac39632 -->
 
 ```text
 loose_triangles: it has almost no inside, so it is not a solid object
 chair_and_lamp: it holds several separate objects
 ```
 
-<!-- cell 0b18efa9cbcf -->
+<!-- cell 01d908bf5fc6 -->
 
 No output.
 
-<!-- cell c3020a6a8ad9 -->
+<!-- cell e443f919125b -->
 
 ```text
 areas: [6.0, 1.0]  points: [600.0, 100.0]
 sharp edge pieces of the chair: 70
 ```
 
-<!-- cell 0b5116fa83d7 -->
+<!-- cell 0d9f662dde64 -->
 
 No output.
 
-<!-- cell 541f05f102a6 -->
+<!-- cell 79af2d8a73a0 -->
 
 No output.
 
-<!-- cell cefb71cf9ee7 -->
+<!-- cell 6cf2eb6ccea4 -->
 
 ```text
 surface_points   (4096, 3)
@@ -105,41 +105,41 @@ the band keeps 8% of all cells
 [picture] samples.png: Three kinds of samples of the chair, seen from the side
 ```
 
-<!-- cell 6eb904f459e2 -->
+<!-- cell bcaff2a89e38 -->
 
 No output.
 
-<!-- cell b3456bb79c6c -->
+<!-- cell a81b52a60100 -->
 
 No output.
 
-<!-- cell eaf8cbf30d5c -->
+<!-- cell f269ed6c372e -->
 
 No output.
 
-<!-- cell 0c8d1b006ba8 -->
+<!-- cell b3161cb9ea62 -->
 
 ```text
 [picture] views.png: The repaired chair from four sides, with soft shadows
 ```
 
-<!-- cell 0b99fbe97479 -->
+<!-- cell 9999b6e2162d -->
 
 No output.
 
-<!-- cell 51ef07ff7a65 -->
+<!-- cell 4088d2c79221 -->
 
 No output.
 
-<!-- cell 602a35e544ce -->
+<!-- cell 3226c8d6f9e5 -->
 
 No output.
 
-<!-- cell fffc15b75922 -->
+<!-- cell 5250aaa81d00 -->
 
 No output.
 
-<!-- cell c0d2a64dc054 -->
+<!-- cell 356237453971 -->
 
 ```text
 bowling_pin      train
@@ -156,19 +156,19 @@ vase             test
 7 of 11 files kept, 4.0 MB in the pack
 ```
 
-<!-- cell b7eedf51a3c2 -->
+<!-- cell f39da1c128de -->
 
 No output.
 
-<!-- cell ff287dcda534 -->
+<!-- cell 985005816e89 -->
 
 No output.
 
-<!-- cell 0b7695051ef7 -->
+<!-- cell 9c28210f3986 -->
 
 No output.
 
-<!-- cell 994bfd2b9b36 -->
+<!-- cell f83be1eb7759 -->
 
 ```text
 turned faces    before 0.43, after 1.00
@@ -178,6 +178,6 @@ repeated faces  before 0.97, after 1.00
 average         before 0.60, after 1.00
 ```
 
-<!-- cell c358b7c334b1 -->
+<!-- cell cf6e427c4ff6 -->
 
 No output.

@@ -41,3 +41,5 @@ jobs:
         run: uv run --group geometry pytest -v tests/trials -rs
       - name: Paint from original files
         run: uv run --group geometry pytest -v chapters/ch15_materials -m "not smoke" -k "original_file" -rs
+      - name: Quick tools simplify and unfold a mesh as well as our own code
+        run: uv run --group geometry pytest -v chapters/ch16_clean_mesh -m "not smoke" -rs

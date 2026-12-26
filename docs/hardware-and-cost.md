@@ -40,6 +40,8 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 | 13 Sparse autoencoder | 2.5 |
 | 14 Rough shape, then detail | 4.8 |
 | 15 Materials | 3.4 |
+| 16 Clean mesh | 0.3 |
+| 17 Splats | 5.8 |
 
 They use 1 to 3 GB of memory. The electricity costs less than one cent.
 

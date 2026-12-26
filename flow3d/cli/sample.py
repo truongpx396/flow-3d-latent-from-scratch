@@ -74,7 +74,7 @@ def run(args: argparse.Namespace) -> int:
     folder = args.run / "samples" / name
     folder.mkdir(parents=True, exist_ok=True)
     for i in range(args.count):
-        path = folder / f"shape-{i:02d}.glb"
+        path = folder / f"shape-{i:02d}{pipeline.decoder.suffix}"
         try:
             pipeline.decoder.export(shapes[i], path)
         except ValueError as problem:  # an empty shape: say so and go on with the others

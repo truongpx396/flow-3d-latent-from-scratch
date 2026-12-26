@@ -1,0 +1,70 @@
+[[question]]
+ask = "Two splats cover a pixel. The front one has an opacity of 0.9, the back one 0.9 too. How much does the back one count?"
+choices = ["0.9", "0.09", "0.45"]
+answer = 1
+why = [
+    "Then both together would count more than 1.",
+    "The front one lets 0.1 pass, and the back one takes 0.9 of that.",
+    "They do not share the pixel evenly. The front one comes first.",
+]
+section = "Work it out on paper"
+
+[[question]]
+ask = "Why do we sort the splats by their depth?"
+choices = [
+    "Because the front ones block the light of those behind them",
+    "Because the file format asks for it",
+    "Because small splats must be drawn first",
+]
+answer = 0
+why = [
+    "Swap two of them, and the pixel gets another color.",
+    "A file may hold them in any order. The viewer sorts them again for each view.",
+    "The size does not matter for the order.",
+]
+section = "Draw splats"
+
+[[question]]
+ask = "What does the splat decoder compare itself with during training?"
+choices = [
+    "The true position of every splat",
+    "The triangles of the mesh decoder",
+    "Pictures of the true objects from many sides",
+]
+answer = 2
+why = [
+    "There are no true splats. Many different sets of splats look the same.",
+    "Both decoders share a latent, but they never see each other's results.",
+    "It draws its splats from the same side, and compares the pixels.",
+]
+section = "Learn from pictures"
+
+[[question]]
+ask = "Your object looks fine in the training pictures. In a large picture, you can look through its walls. What happened?"
+choices = [
+    "The splats are smaller than the gaps between them",
+    "The colors were not converted to sRGB",
+    "The splats were sorted in the wrong order",
+]
+answer = 0
+why = [
+    "In small pictures, the blur hides the gaps. A lower limit for the size prevents them.",
+    "That changes the colors, but it makes no holes.",
+    "Then the back would shine through in small pictures, too.",
+]
+section = "From a latent to splats"
+
+[[question]]
+ask = "A customer wants to place your chair in a game with day and night. Mesh or splats?"
+choices = [
+    "Splats, because they are drawn quickly",
+    "A mesh with materials, because its light can change",
+    "Both work equally well",
+]
+answer = 1
+why = [
+    "They are quick, but they keep the light of the training pictures.",
+    "The game lights the material again in every moment. The mesh also gives it a surface for collisions.",
+    "Splats would look like noon in the middle of the night.",
+]
+section = "Mesh or splats?"

@@ -18,6 +18,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | compiling | Translating a network into fewer, larger steps before it runs. | ch08 |
 | condition | Extra information that steers the result, such as a label or a photo. | ch04 |
 | convolution | A small window that slides over a grid and mixes the cells below it. | ch06 |
+| covariance | A small table that says how wide a soft blob is in every direction, and how it is turned. | ch17 |
 | cross-attention | Attention from one list of tokens to another, such as from a shape to a photo. | ch05 |
 | data leak | Test shapes, or near copies of them, that are also in the training split. | ch03 |
 | data pack | One folder with everything that training needs: distances, points, views and a report. | ch03 |
@@ -38,6 +39,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | fingerprint | A short text that changes when the data or weights behind it change. | ch08 |
 | flow matching | Training a network to predict the arrow that leads from noise to data. | ch04 |
 | generator | The part that turns noise into a new shape. | ch00 |
+| glTF binary (GLB) | A file with triangles, materials and pictures in one piece. Browsers and most 3D programs can open it. | ch16 |
 | gradient | How fast the loss changes when a weight grows. Also called the slope. | ch01 |
 | gradient accumulation | Adding up the gradients of several small batches before one step. | ch08 |
 | gradient checkpointing | Throwing away the results inside a block, and calculating them again in the backward pass. It saves memory and costs time. | ch08 |
@@ -95,9 +97,11 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | test split | Shapes put aside to judge a model. The model never trains on them. | ch03 |
 | time | How far along the path we are, from 0 (noise) to 1 (data). Written `t`. | ch04 |
 | token | One piece of a shape or a picture, written as a row of numbers. | ch05 |
+| topology | The pattern of the triangles or four-sided pieces of a mesh. Artists make clean rows, algorithms usually do not. | ch16 |
 | training loop | Four repeated lines: loss, clear the old slopes, find new ones, take a step. | ch01 |
 | training split | The shapes that a model learns from. | ch03 |
 | transformer | A network made of equal blocks: tokens look at each other, then each one thinks alone. | ch05 |
+| unwrapping | Giving every corner of a mesh a place in a flat picture, as when a cardboard box is unfolded. | ch16 |
 | value | What a token passes on when another token listens to it. | ch05 |
 | variational autoencoder (VAE) | An autoencoder whose codes wobble a little in training and are kept near a bell curve. | ch06 |
 | vector set (VecSet) | A shape stored as a list of short vectors without order or place | ch09 |

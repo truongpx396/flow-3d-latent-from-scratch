@@ -54,12 +54,17 @@ class Pipeline:
         self.source = stages.build("shape_source", s.data.source, s)
         self.autoencoder = stages.build("autoencoder", s.autoencoder.name, s).to(self.device)
         self.generator = stages.build("generator", s.generator.name, s).to(self.device)
-        self.decoder = stages.build("decoder", s.decoder.name, s)
+        self.decoder = self._make_decoder(s.decoder.name)
         self.reporter = stages.build("reporter", s.reporter.name, s)
         self.stop_at: float | None = None  # when this session must save and stop
         self._items: dict[str, GridField] = {}
         self._scale: tuple[torch.Tensor, torch.Tensor] | None = None
         self._photos: dict[str, torch.Tensor] = {}
+
+    def _make_decoder(self, name: str) -> stages.Decoder:
+        """The part that writes files. Some have weights and go to the device."""
+        decoder = stages.build("decoder", name, self.settings)
+        return decoder.to(self.device) if decoder.trainable else decoder
 
     # ------------------------------------------------------------------ data
 
@@ -151,14 +156,14 @@ class Pipeline:
         self.say(f"  structure: taken from {other.path}")
 
     @torch.no_grad()
-    def latents(self) -> Latent:
+    def latents(self, scaled: bool = True) -> Latent:
         """Encode every training shape once. Scale each channel when the autoencoder asks for it."""
         shapes, parts = self.items("train"), []
         for start in range(0, len(shapes), 128):
             chosen = shapes[slice(start, start + 128)].to(self.device)
             parts.append(self.autoencoder.encode(chosen))
         latent = join(parts)
-        if getattr(self.autoencoder, "normalize_latents", True):
+        if scaled and getattr(self.autoencoder, "normalize_latents", True):
             real = (
                 latent.tokens.flatten(0, 1) if latent.mask is None else latent.tokens[latent.mask]
             )
@@ -168,9 +173,47 @@ class Pipeline:
         return latent
 
     def _steps(self, stage: str) -> int:
-        """How many steps a stage gets. Autoencoders have their own number."""
-        t = self.settings.train
-        return t.autoencoder_steps or t.steps if "autoencoder" in stage else t.steps
+        """How many steps a stage gets. Autoencoders and splat decoders have their own number."""
+        t, early = self.settings.train, "autoencoder" in stage or stage == "splats"
+        return t.autoencoder_steps or t.steps if early else t.steps
+
+    def train_decoder(self, name: str = "") -> None:
+        """Train a decoder that learns, such as "splats". It may be added to a finished run."""
+        name = name or self.settings.decoder.name
+        set_seed(self.settings.run.seed)
+        decoder = self.decoder if name == self.settings.decoder.name else self._make_decoder(name)
+        if not decoder.trainable:
+            return
+        steps = self._steps(name)
+        if self.folder.finished(name) and self.folder.steps_done(name) >= steps:
+            self.say(f"  {name}: already trained, skipping")
+        else:
+            shapes = self.items("train")
+            latent, pictures = self.latents(scaled=False), decoder.pictures(shapes)
+
+            def loss(model, step: int) -> torch.Tensor:
+                """A few objects, compared with their pictures."""
+                picked = self._batch(len(shapes), step)
+                some = latent[picked.to(self.device)]
+                return model.loss(some, shapes[picked].to(self.device), pictures[picked])
+
+            card, stop = self.source.card, self.stop_at
+            fit(self.folder, name, decoder, loss, self.settings, steps, card, self.say, stop)
+        if decoder is self.decoder:
+            self.decoder = self.trained_decoder(name)
+
+    def trained_decoder(self, name: str) -> stages.Decoder:
+        """A decoder that is ready to use. One that learns gets its weights from this run."""
+        decoder = self._make_decoder(name)
+        if decoder.trainable:
+            if not self.folder.finished(name):
+                raise SettingsError(
+                    f"{self.folder.path} has no trained decoder for {name}. Add it with: "
+                    f"flow3d train {name} --resume {self.folder.path}"
+                )
+            decoder.load_state_dict(averaged_weights(self.folder.load(name)[0]))
+            decoder.eval()
+        return decoder
 
     def train_generator(self, last: str = "generator") -> None:
         """Train the generator on latents that are computed once and kept.
@@ -227,6 +270,21 @@ class Pipeline:
         if not ready and left("autoencoder"):
             steps = max(0, self._steps("autoencoder") - done("autoencoder"))
             parts.append((self.autoencoder, self._autoencoder_loss, steps))
+        extra = self.decoder if self.decoder.trainable else None
+        if extra is None and t.stage == "splats":
+            extra = self._make_decoder("splats")
+        if extra is not None and t.stage != "autoencoder" and left("splats"):
+            few = shapes[slice(0, min(4, t.batch_size, len(shapes)))].to(self.device)
+            with torch.no_grad():
+                codes = self.autoencoder.encode(few)
+            pictures = extra.pictures(few)
+
+            def draw_and_compare(model, step: int) -> torch.Tensor:
+                return model.loss(codes, few, pictures)
+
+            grow = t.batch_size / len(few)  # the time follows the number of objects
+            steps = max(0, self._steps("splats") - done("splats"))
+            parts.append((extra, draw_and_compare, round(steps * grow)))
         names = [stage for stage, *_ in self.generator.parts()]
         names = names[: names.index(t.stage) + 1] if t.stage in names else []
         if any(left(stage) for stage in names):
@@ -271,6 +329,7 @@ class Pipeline:
             tensors, _ = self.folder.load(name)
             model.load_state_dict(averaged_weights(tensors))
             model.eval()
+        self.decoder = self.trained_decoder(self.settings.decoder.name)
         if self.folder.checkpoint("latent_scale").exists():
             scale, _ = self.folder.load("latent_scale")
             self._scale = (scale["mean"].to(self.device), scale["std"].to(self.device))
@@ -279,13 +338,20 @@ class Pipeline:
     def rebuild(self, shapes: GridField) -> GridField:
         """Squeeze and unpack shapes, to see what the autoencoder loses."""
         latent = self.autoencoder.encode(shapes.to(self.device))
-        return self._result(self.autoencoder.decode(latent))
+        return self._result(self.autoencoder.decode(latent), latent)
 
     @staticmethod
-    def _result(field: stages.Field) -> stages.Field:
-        """Plain shapes become full grids. Shapes with materials keep them."""
+    def _result(field: stages.Field, latent: Latent) -> stages.Field:
+        """Plain shapes become full grids. Shapes with materials keep them.
+
+        Tokens with cells travel along in `extra`, for decoders that read them.
+        """
         painted = type(field).materials is not stages.Field.materials
-        return field.to("cpu") if painted else GridField(field.values.cpu())
+        field = field.to("cpu") if painted else GridField(field.values.cpu())
+        if latent.coords is not None and latent.mask is not None:
+            known = {"tokens": latent.raw(), "coords": latent.coords, "mask": latent.mask}
+            field.extra = field.extra | {name: v.cpu() for name, v in known.items()}
+        return field
 
     @torch.no_grad()
     def sample(self, seed: int, count: int, condition=None) -> tuple[GridField, float]:
@@ -300,7 +366,7 @@ class Pipeline:
         latent = self.generator.sample(condition, seed, count)
         if self._scale is not None:
             latent.mean, latent.std = self._scale
-        field = self._result(self.autoencoder.decode(latent))
+        field = self._result(self.autoencoder.decode(latent), latent)
         return field, time.perf_counter() - start
 
     def peak_memory_gb(self) -> float:
@@ -322,13 +388,15 @@ class Pipeline:
         for the other models of a generator with several parts, such as "structure_generator".
         """
         last = self.settings.train.stage
-        known = ["autoencoder"] + [stage for stage, *_ in self.generator.parts()]
+        known = ["autoencoder", "splats"] + [stage for stage, *_ in self.generator.parts()]
         if last not in known:
             raise SettingsError(f"train.stage must be one of {', '.join(known)}, not {last!r}")
         self.folder.set_state("running")
         try:
             self.train_autoencoder()
             if last != "autoencoder":
+                self.train_decoder("splats" if last == "splats" else "")
+            if last not in ("autoencoder", "splats"):
                 self.train_generator(last)
             if last != "generator":
                 self.folder.set_state("stopped")
