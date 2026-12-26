@@ -1,0 +1,66 @@
+[[question]]
+ask = "You go from 128 to 256 cells per side. How does the number of active cells change?"
+choices = ["It doubles", "It grows about four times", "It grows about eight times"]
+answer = 1
+why = [
+    "Each piece of surface is covered by twice as many cells in both of its directions.",
+    "A surface has two directions, and 2 × 2 is 4.",
+    "All cells together grow eight times. The active ones follow the surface.",
+]
+section = "Most of the cube is air"
+
+[[question]]
+ask = "Why does the grid get an empty border before the cells are numbered?"
+choices = [
+    "So that a step over the edge finds nothing instead of a cell on the other side",
+    "So that the convolution has room to grow",
+    "So that the keys become smaller",
+]
+answer = 0
+why = [
+    "Without the border, the number after the end of a row is the start of the next row.",
+    "Our convolution never adds cells.",
+    "They become a little larger, which does not matter.",
+]
+section = "A list instead of a cube"
+
+[[question]]
+ask = "An ordinary convolution fills cells next to the surface. Why does ours leave them empty?"
+choices = [
+    "Because these cells would always get the value zero",
+    "Because the layer cannot compute them",
+    "Because the list would grow with every layer until it fills the cube",
+]
+answer = 2
+why = [
+    "The ordinary convolution shows that they get other values.",
+    "It could: we would only have to add these cells to the list.",
+    "After ten layers, cells up to ten steps from the surface would be active.",
+]
+section = "Convolution on a list"
+
+[[question]]
+ask = "You make a list finer with `up`. Where does it learn which children exist?"
+choices = [
+    "From the values of the parents",
+    "From somebody outside, such as the original list or a trained network",
+    "All eight children always exist",
+]
+answer = 1
+why = [
+    "The values are only copied. `up` does not read them.",
+    "A parent says only that something is there. It does not say in which corner.",
+    "Then the list would grow by eight with each step, just like the cube.",
+]
+section = "Coarser and finer"
+
+[[question]]
+ask = "The seat and the lamp shade of an object are separate islands of cells. Which tool can carry a message between them?"
+choices = ["Attention", "A stack of ten convolutions", "`find`"]
+answer = 0
+why = [
+    "Every cell looks at every other cell of the object, whatever lies between them.",
+    "Each convolution moves the message by one cell, and it needs cells to stand on.",
+    "It finds a cell by its place, but it mixes nothing.",
+]
+section = "Attention on a list"

@@ -15,6 +15,8 @@ from flow3d.core.runs import RunFolder
 from flow3d.core.settings import from_dict
 from flow3d.core.stages import GridField, Latent
 
+STAGED = {"two_stage": "sparse", "three_stage": "materials"}  # generators for sparse tokens
+
 
 def settings(**names):
     """Tiny settings. Parts that need more than a name get it here."""
@@ -29,6 +31,9 @@ def settings(**names):
         sections.setdefault(kind, {})["name"] = name
     if names.get("generator") == "photo_flow":
         sections["condition"] = {"image_encoder": "scratch:tiny"}
+    if names.get("generator") in STAGED:
+        sections["autoencoder"] = {"name": STAGED[names["generator"]], "width": 32}
+        sections["structure"] = {"grid": 4, "latent_grid": 2, "width": 48, "layers": 2, "heads": 4}
     return from_dict(sections)
 
 
@@ -45,7 +50,7 @@ def same_weights(a, b):
 
 @each("shape_source")
 def test_shape_source(name):
-    if name not in ("formula", "toy_furniture"):
+    if name not in ("formula", "toy_furniture", "painted_furniture"):
         pytest.skip("needs files: tested with its own chapter")
     source, again = (stages.build("shape_source", name, settings()) for _ in range(2))
     train, test = source.items("train"), source.items("test")
@@ -71,12 +76,19 @@ def test_autoencoder(name):
     torch.manual_seed(0)
     s = settings(autoencoder=name)
     coder = stages.build("autoencoder", name, s).eval()
-    shapes = stages.build("shape_source", "formula", s).items("test")
+    source = "painted_furniture" if name == "materials" else "formula"
+    shapes = stages.build("shape_source", source, s).items("test")
     with torch.no_grad():
         latent = coder.encode(shapes)
         rebuilt = coder.decode(latent)
     assert isinstance(latent, Latent) and len(latent) == len(shapes)
-    assert latent.tokens.shape[1:] == (s.autoencoder.latent_tokens, s.autoencoder.latent_channels)
+    channels = s.autoencoder.latent_channels
+    if name in STAGED.values():  # one token for each used block, and a mask for the filling
+        wide = channels * (2 if name == "materials" else 1)
+        assert latent.tokens.shape == (*latent.mask.shape, wide)
+        assert latent.coords.shape == (*latent.mask.shape, 3) and latent.mask.any(1).all()
+    else:
+        assert latent.tokens.shape[1:] == (s.autoencoder.latent_tokens, channels)
     assert latent.tokens.isfinite().all()
     assert rebuilt.values.shape == shapes.values.shape
     with torch.no_grad():
@@ -106,7 +118,13 @@ def test_generator(name, tmp_path):
     a = s.autoencoder
     torch.manual_seed(0)
     maker = stages.build("generator", name, s)
-    loss = maker.loss(Latent(torch.randn(4, a.latent_tokens, a.latent_channels)))
+    if name in STAGED:
+        shapes = stages.build("shape_source", "painted_furniture", s).items("test")
+        with torch.no_grad():
+            latent = stages.build("autoencoder", a.name, s).encode(shapes)
+    else:
+        latent = Latent(torch.randn(4, a.latent_tokens, a.latent_channels))
+    loss = maker.loss(latent)
     assert loss.ndim == 0 and loss.isfinite()
     loss.backward()
     assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in maker.parameters())
@@ -115,7 +133,8 @@ def test_generator(name, tmp_path):
         for p in maker.parameters():
             p += 0.02 * torch.randn_like(p)
     first = maker.sample(None, seed=5, count=2).tokens
-    assert first.shape == (2, a.latent_tokens, a.latent_channels)
+    assert len(first) == 2 and first.shape[-1] == latent.tokens.shape[-1]
+    assert name in STAGED or first.shape[1] == a.latent_tokens
     torch.randn(3)  # other random numbers in between must not matter
     assert torch.equal(first, maker.sample(None, seed=5, count=2).tokens)
     assert not torch.equal(first, maker.sample(None, seed=6, count=2).tokens)

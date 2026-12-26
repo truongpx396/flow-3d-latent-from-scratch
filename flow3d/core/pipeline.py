@@ -121,12 +121,34 @@ class Pipeline:
                 raise SettingsError(
                     f"[autoencoder] must be the same as in {other.path / 'settings.toml'}"
                 )
-            tensors, facts = other.load("autoencoder")
-            kept = {k: v for k, v in tensors.items() if k.startswith("average.")}
-            self.folder.save("autoencoder", int(facts["step"]), kept, self.source.card)
-            self.folder.finish("autoencoder")
+            self._copy("autoencoder", other)
         self.autoencoder.load_state_dict(averaged_weights(self.folder.load("autoencoder")[0]))
         self.say(f"  autoencoder: taken from {other.path}")
+
+    def _copy(self, stage: str, other: RunFolder) -> None:
+        """Copy the averaged weights of a finished stage from another run."""
+        tensors, facts = other.load(stage)
+        kept = {k: v for k, v in tensors.items() if k.startswith("average.")}
+        self.folder.save(stage, int(facts["step"]), kept, self.source.card)
+        self.folder.finish(stage)
+
+    def _take_structure(self) -> None:
+        """Copy both structure models of another run, so that only the detail is left to train."""
+        ours = self.settings.structure
+        if ours is None or not ours.from_run:
+            return
+        other = RunFolder(Path(ours.from_run))
+        theirs = other.settings.structure
+        if theirs is None or replace(theirs, from_run="") != replace(ours, from_run=""):
+            raise SettingsError(
+                f"[structure] must be the same as in {other.path / 'settings.toml'}"
+            )
+        for stage in ("structure_autoencoder", "structure_generator"):
+            if not self.folder.finished(stage):
+                if not other.finished(stage):
+                    raise SettingsError(f"{other.path} has no finished {stage}")
+                self._copy(stage, other)
+        self.say(f"  structure: taken from {other.path}")
 
     @torch.no_grad()
     def latents(self) -> Latent:
@@ -145,34 +167,48 @@ class Pipeline:
             latent = replace(latent, tokens=(latent.tokens - mean) / std, mean=mean, std=std)
         return latent
 
-    def train_generator(self) -> None:
-        """Train the generator on latents that are computed once and kept."""
+    def _steps(self, stage: str) -> int:
+        """How many steps a stage gets. Autoencoders have their own number."""
+        t = self.settings.train
+        return t.autoencoder_steps or t.steps if "autoencoder" in stage else t.steps
+
+    def train_generator(self, last: str = "generator") -> None:
+        """Train the generator on latents that are computed once and kept.
+
+        A generator may have several parts. `last` is the stage after which training ends.
+        """
+        self._take_structure()
         latent, photos = self.latents(), self.photos("train")
         if self._scale is not None:
             named = {"mean": self._scale[0], "std": self._scale[1]}
             self.folder.save("latent_scale", 0, named, self.source.card)
 
-        def loss(model, step: int) -> torch.Tensor:
-            picked = self._batch(len(latent), step).to(self.device)
-            train = self.settings.train
-            model.progress = step / (train.steps * train.accumulate)
-            seen = None
-            if photos is not None:  # one random photo of each shape
-                which = torch.randint(0, photos.shape[1], (len(picked),), device=self.device)
-                seen = photos[picked, which]
-            return model.loss(latent[picked], seen)
+        for stage, part, measure in self.generator.parts():
+            steps = self._steps(stage)
 
-        fit(
-            self.folder,
-            "generator",
-            self.generator,
-            loss,
-            self.settings,
-            self.settings.train.steps,
-            self.source.card,
-            self.say,
-            self.stop_at,
-        )
+            def loss(model, step: int, measure=measure, steps=steps) -> torch.Tensor:
+                picked = self._batch(len(latent), step).to(self.device)
+                model.progress = step / (steps * self.settings.train.accumulate)
+                seen = None
+                if photos is not None:  # one random photo of each shape
+                    which = torch.randint(0, photos.shape[1], (len(picked),), device=self.device)
+                    seen = photos[picked, which]
+                return measure(model, latent[picked], seen)
+
+            fit(
+                self.folder,
+                stage,
+                part,
+                loss,
+                self.settings,
+                steps,
+                self.source.card,
+                self.say,
+                self.stop_at,
+            )
+            part.eval()
+            if stage == last:
+                break
         self.generator.eval()
 
     def estimate(self) -> estimate.Estimate:
@@ -189,10 +225,11 @@ class Pipeline:
 
         ready = not self.autoencoder.trainable or self.settings.autoencoder.from_run
         if not ready and left("autoencoder"):
-            steps = t.autoencoder_steps or t.steps
-            steps = max(0, steps - done("autoencoder"))
+            steps = max(0, self._steps("autoencoder") - done("autoencoder"))
             parts.append((self.autoencoder, self._autoencoder_loss, steps))
-        if left("generator") and t.stage != "autoencoder":
+        names = [stage for stage, *_ in self.generator.parts()]
+        names = names[: names.index(t.stage) + 1] if t.stage in names else []
+        if any(left(stage) for stage in names):
             some = shapes[slice(0, 8)].to(self.device)
             with torch.no_grad():
                 known = self.autoencoder.encode(some)
@@ -200,8 +237,14 @@ class Pipeline:
             fake = known[repeat].with_tokens(torch.randn_like(known.tokens[repeat]))
             seen = self.photos("train")
             seen = None if seen is None else seen[repeat, 0]
-            steps = max(0, t.steps - done("generator"))
-            parts.append((self.generator, lambda model, step: model.loss(fake, seen), steps))
+            taken = self.settings.structure is not None and self.settings.structure.from_run
+            for stage, part, measure in self.generator.parts():
+                if stage in names and left(stage) and not (taken and "structure" in stage):
+
+                    def loss(model, step: int, measure=measure) -> torch.Tensor:
+                        return measure(model, fake, seen)
+
+                    parts.append((part, loss, max(0, self._steps(stage) - done(stage))))
         for model, loss, steps in parts:
             seconds = seconds_per_step(model, loss)
             size = shapes.values.numel() * 4
@@ -221,10 +264,10 @@ class Pipeline:
                 f"{self.folder.path} is not finished ({self.folder.state}). Continue it with "
                 f"flow3d train generator --resume {self.folder.path}"
             )
-        for name in ("autoencoder", "generator"):
-            model = getattr(self, name)
-            if name == "autoencoder" and not model.trainable:
-                continue
+        models = [(stage, part) for stage, part, _ in self.generator.parts()]
+        if self.autoencoder.trainable:
+            models.insert(0, ("autoencoder", self.autoencoder))
+        for name, model in models:
             tensors, _ = self.folder.load(name)
             model.load_state_dict(averaged_weights(tensors))
             model.eval()
@@ -236,7 +279,13 @@ class Pipeline:
     def rebuild(self, shapes: GridField) -> GridField:
         """Squeeze and unpack shapes, to see what the autoencoder loses."""
         latent = self.autoencoder.encode(shapes.to(self.device))
-        return GridField(self.autoencoder.decode(latent).values.cpu())
+        return self._result(self.autoencoder.decode(latent))
+
+    @staticmethod
+    def _result(field: stages.Field) -> stages.Field:
+        """Plain shapes become full grids. Shapes with materials keep them."""
+        painted = type(field).materials is not stages.Field.materials
+        return field.to("cpu") if painted else GridField(field.values.cpu())
 
     @torch.no_grad()
     def sample(self, seed: int, count: int, condition=None) -> tuple[GridField, float]:
@@ -251,7 +300,7 @@ class Pipeline:
         latent = self.generator.sample(condition, seed, count)
         if self._scale is not None:
             latent.mean, latent.std = self._scale
-        field = GridField(self.autoencoder.decode(latent).values.cpu())
+        field = self._result(self.autoencoder.decode(latent))
         return field, time.perf_counter() - start
 
     def peak_memory_gb(self) -> float:
@@ -269,16 +318,22 @@ class Pipeline:
     def run(self) -> dict | None:
         """Train what is left, then write the report. Finished stages are skipped.
 
-        With train.stage = "autoencoder" the run stops there, ready to be resumed.
+        With train.stage = "autoencoder" the run stops there, ready to be resumed. The same holds
+        for the other models of a generator with several parts, such as "structure_generator".
         """
+        last = self.settings.train.stage
+        known = ["autoencoder"] + [stage for stage, *_ in self.generator.parts()]
+        if last not in known:
+            raise SettingsError(f"train.stage must be one of {', '.join(known)}, not {last!r}")
         self.folder.set_state("running")
         try:
             self.train_autoencoder()
-            if self.settings.train.stage == "autoencoder":
+            if last != "autoencoder":
+                self.train_generator(last)
+            if last != "generator":
                 self.folder.set_state("stopped")
                 self.say(f"  next: flow3d train generator --resume {self.folder.path}")
                 return None
-            self.train_generator()
             self.say("  report: scoring and drawing")
             report = self.reporter.report(self)
         except (KeyboardInterrupt, TimeIsUp):

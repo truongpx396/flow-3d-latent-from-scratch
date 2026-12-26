@@ -1,0 +1,37 @@
+id = "ch13"
+title = "Fine Shapes in Few Tokens"
+part = "IV"
+story = [4]
+goals = [
+    "Keep only a thin layer of distances, and get the full grid back from it",
+    "Squeeze each block of 8 × 8 × 8 cells into one token",
+    "Let a decoder decide which bricks exist",
+    "Compare a sparse autoencoder with a dense one at equal training time",
+    "Store open sheets, which have no inside, in a dual grid",
+]
+needs_chapters = ["ch02", "ch03", "ch06", "ch12"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "autoencoder"
+reading_minutes = 55
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-25
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "optional"
+
+[smoke]
+minutes = 3
+memory_gb = 3
+disk_gb = 0.1
+
+[full]
+hardware = "One 24 GB graphics card"
+hours = 6
+memory_gb = 20
+disk_gb = 10
+cost_usd = 3

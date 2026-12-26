@@ -28,6 +28,8 @@ Autoencoder  .encode(shape)           -> Latent
 Generator    .loss(latent, condition) -> one number
              .sample(condition, seed, count) -> Latent
              .progress                -> set by the training: how much of it is done, 0 to 1
+             .parts()                 -> the models to train, in order: (stage name, model, loss). Most have one
+             .middle                  -> the rough structure of the last samples, or nothing
 Decoder      .export(field, path)     -> a mesh or splat file
 Reporter     .report(run)             -> report.json and an image sheet
 ```
@@ -38,7 +40,7 @@ Reporter     .report(run)             -> report.json and an image sheet
 | `Latent` | `tokens`, plus optional `coords` (cells) and `mask` (real or padding), and the `mean` and `std` used to normalize |
 | `Field` | A way to read distance, and optionally materials, at any point. Also its grid size. |
 
-The two-stage capstone generator is still one `Generator`. It runs structure and detail inside `.sample()` and can return the middle result for viewing.
+The two-stage capstone generator is still one `Generator`. It runs structure and detail inside `.sample()`, and keeps the middle result in `.middle` for viewing. The pipeline trains its `.parts()` one after another, each with its own checkpoint. The last part is always called `generator`. `three_stage` adds a material stage in the same way.
 
 ## Rules
 
@@ -52,8 +54,8 @@ The two-stage capstone generator is still one `Generator`. It runs structure and
 
 | Stage | `simple` (first release) | Better versions |
 |---|---|---|
-| ShapeSource | Formula shapes, and `toy_furniture` from release 2 | `mesh_folder` (03), `pack` (03) |
+| ShapeSource | Formula shapes, and `toy_furniture` from release 2 | `mesh_folder` (03), `pack` (03), `bands` (13), `painted_furniture` and `painted_bands` (15) |
 | Autoencoder | Block averaging | `dense` (06), `vecset` (09), `sparse` (13), `materials` (15) |
-| Generator | Tiny grid model (00) | `dense_flow` (07), `vecset_flow` (10), `photo_flow` (11), `two_stage` (14), `few_step` (19) |
+| Generator | Tiny grid model (00) | `dense_flow` (07), `vecset_flow` (10), `photo_flow` (11), `two_stage` (14), `three_stage` (15), `few_step` (19) |
 | Decoder | Marching cubes | `clean_mesh` (16), `splats` (17) |
 | Reporter | Loss and image sheet | `full` (18) |

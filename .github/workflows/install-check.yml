@@ -39,3 +39,5 @@ jobs:
         run: uv run --group geometry pytest -v chapters/ch02_storing_shapes chapters/ch03_training_data -m "not smoke" -k "mitsuba or libigl" -rs
       - name: The budget trial reads, measures and photographs shapes correctly
         run: uv run --group geometry pytest -v tests/trials -rs
+      - name: Paint from original files
+        run: uv run --group geometry pytest -v chapters/ch15_materials -m "not smoke" -k "original_file" -rs

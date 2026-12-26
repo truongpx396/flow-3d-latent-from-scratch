@@ -8,6 +8,7 @@ and `Field`.
 """
 
 import difflib
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -32,6 +33,7 @@ COMING = {
     ("generator", "vecset_flow"): 10,
     ("generator", "photo_flow"): 11,
     ("generator", "two_stage"): 14,
+    ("generator", "three_stage"): 15,
     ("generator", "few_step"): 19,
     ("decoder", "clean_mesh"): 16,
     ("decoder", "splats"): 17,
@@ -121,11 +123,12 @@ class GridField(Field):
 
     def __getitem__(self, index) -> "GridField":
         index = slice(index, index + 1 or None) if isinstance(index, int) else index
-        return GridField(self.values[index], {n: v[index] for n, v in self.extra.items()})
+        return type(self)(self.values[index], {n: v[index] for n, v in self.extra.items()})
 
     def to(self, device) -> "GridField":
         """The same shapes on another device."""
-        return GridField(self.values.to(device), {n: v.to(device) for n, v in self.extra.items()})
+        extra = {n: v.to(device) for n, v in self.extra.items()}
+        return type(self)(self.values.to(device), extra)
 
     def __len__(self) -> int:
         return len(self.values)
@@ -170,6 +173,14 @@ class Generator(nn.Module):
     """Makes new latents from noise."""
 
     progress = 1.0  # how much of the training is done, from 0 to 1. The pipeline sets it.
+    middle: torch.Tensor | None = None  # the rough structure of the last samples, if there is one
+
+    def parts(self) -> list[tuple[str, nn.Module, Callable]]:
+        """The models to train, one after another: a stage name, a model and its loss.
+
+        Most generators have one. The loss gets (model, latent, condition).
+        """
+        return [("generator", self, lambda model, latent, seen: model.loss(latent, seen))]
 
     def loss(self, latent: Latent, condition: torch.Tensor | None = None) -> torch.Tensor:
         """One number to make smaller during training."""
@@ -241,11 +252,13 @@ def build(kind: str, name: str, settings) -> object:
 def load_all() -> None:
     """Import every module that registers a stage."""
     import importlib
-    import pkgutil
 
     import flow3d
 
+    root = Path(flow3d.__file__).parent
     for package in ("simple", "data", "models", "geometry", "distill", "eval"):
-        folder = Path(flow3d.__file__).parent / package
-        for info in pkgutil.walk_packages([str(folder)], prefix=f"flow3d.{package}."):
-            importlib.import_module(info.name)
+        for file in sorted((root / package).rglob("*.py")):
+            if file.stem != "__init__":
+                importlib.import_module(
+                    ".".join(("flow3d", *file.relative_to(root).with_suffix("").parts))
+                )

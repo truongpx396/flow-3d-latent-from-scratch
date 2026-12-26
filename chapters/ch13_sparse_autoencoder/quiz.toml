@@ -1,0 +1,74 @@
+[[question]]
+ask = "The band keeps only bricks near the surface. How do we know whether a far brick is inside or outside?"
+choices = [
+    "The band stores one number for every far brick",
+    "The kept bricks show the side at their border, and it spreads from brick to brick",
+    "We measure the distance again when we need it",
+]
+answer = 1
+why = [
+    "Then the list would be as long as the cube.",
+    "Between two kept bricks, the side cannot change without crossing a surface.",
+    "The original object is not there anymore after decoding.",
+]
+section = "Back to a full grid"
+
+[[question]]
+ask = "Why can three or four numbers describe many bricks well?"
+choices = [
+    "Because most surfaces are nearly flat inside a small brick",
+    "Because the network remembers all training objects",
+    "Because most distances are zero",
+]
+answer = 0
+why = [
+    "Near a flat surface, an average and one slope for each direction say it all.",
+    "It also works on objects that it has never seen.",
+    "Only cells right on the surface have a distance near zero.",
+]
+section = "From a brick to a few numbers"
+
+[[question]]
+ask = "In training, the decoder gets the true children. What happens after training?"
+choices = [
+    "It gets them from the encoder",
+    "It keeps all 8 children of every token",
+    "It keeps the children that it believes in, and drops the others",
+]
+answer = 2
+why = [
+    "The encoder passes on only tokens and their cells.",
+    "Then the fine level would be several times longer, and mostly air.",
+    "This is pruning. So always test the model with its own guesses.",
+]
+section = "The decoder decides what exists"
+
+[[question]]
+ask = "On our small grid, the dense model rebuilds about as well as the sparse one. Why use the sparse one?"
+choices = [
+    "It trains with fewer steps in every case",
+    "It needs fewer tokens, and the difference grows with a finer grid",
+    "It does not need a loss",
+]
+answer = 1
+why = [
+    "The number of steps is not the point. We gave both the same time.",
+    "At 256 cells per side, it is about 3,000 tokens against 32,768.",
+    "It even has three parts in its loss.",
+]
+section = "Before and after"
+
+[[question]]
+ask = "You want to store a curtain. Which form fits?"
+choices = [
+    "A distance grid without signs, read with marching cubes",
+    "A distance grid with 16 cells per side, and a thickness of 0.02",
+    "A dual grid",
+]
+answer = 2
+why = [
+    "Marching cubes looks for a change of sign, and there is none.",
+    "The curtain is then thinner than half a cell, so most of it falls between the cell centers.",
+    "It stores where the surface crosses the grid, and needs no inside.",
+]
+section = "The dual grid"

@@ -1,0 +1,12 @@
+# Chapter 12 trains nothing. Its script takes these numbers from the command line.
+
+[run]
+name = "sparse-tools"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 64
+train_shapes = 24
+test_shapes = 8

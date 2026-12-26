@@ -246,11 +246,124 @@ def ch11_overview() -> Diagram:
     return d
 
 
+def ch12_overview() -> Diagram:
+    """A cube with few full cells becomes a list, and all tools work on the list."""
+    d = Diagram(760, 225, "A cube with few full cells becomes a short list. All tools work on it")
+    full = {(0, 1), (0, 2), (1, 0), (1, 3), (2, 0), (2, 3), (3, 1), (3, 2)}
+    for x in range(5):
+        for y in range(5):
+            color = "#bfdbfe" if (x, y) in full else "#ffffff"
+            d.add(f"<rect x='{30 + 26 * x}' y='{40 + 26 * y}' width='26' height='26' "
+                  f"fill='{color}' stroke='#94a3b8'/>")  # fmt: skip
+    d.text(95, 192, "Cube: mostly empty", 12)
+    d.add("<path d='M166 95 L224 92' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>")
+    d.box("list", 232, 60, "Sorted list\ncells and values", "latent", width=140)
+    d.box("find", 232, 150, "Find neighbors\nby their keys", "step", width=140)
+    d.arrow("list", "find")
+    d.box("result", 625, 82, "New values\nsame cells", "latent", width=115)
+    for i, words in enumerate(("Convolution", "Coarser, finer", "Attention")):
+        d.box(words, 435, 8 + 72 * i, words, "network" if i != 1 else "step", width=130)
+        d.arrow("list", words)
+        d.arrow(words, "result")
+    return d
+
+
+def ch13_overview() -> Diagram:
+    """Bricks around a surface become tokens, and the decoder decides which bricks come back."""
+    d = Diagram(800, 215, "Bricks around the surface become a few tokens and come back as bricks")
+
+    def bricks(left: int, words: str, side: int, count: int, full: set, color: str) -> None:
+        """A small flat picture of a cube with some full bricks."""
+        for x in range(count):
+            for y in range(count):
+                fill = color if (x, y) in full else "#ffffff"
+                d.add(f"<rect x='{left + side * x}' y='{35 + side * y}' width='{side}' "
+                      f"height='{side}' fill='{fill}' stroke='#94a3b8'/>")  # fmt: skip
+        d.text(left + side * count / 2, 168, words, 12)
+
+    fine = {(1, 2), (1, 3), (1, 4), (1, 5), (2, 1), (2, 6), (3, 1), (3, 6), (4, 1), (4, 6)}
+    fine |= {(5, 1), (5, 6), (6, 2), (6, 3), (6, 4), (6, 5), (2, 2), (5, 2), (2, 5), (5, 5)}
+    coarse = {(x // 2, y // 2) for x, y in fine}
+    bricks(15, "Bricks at the surface", 14, 8, fine, "#bfdbfe")
+    bricks(345, "One token for 8 bricks", 28, 4, coarse, "#ddd6fe")
+    bricks(673, "Bricks again", 14, 8, fine, "#bfdbfe")
+    d.box("enc", 180, 62, "Encoder:\nlook around, join", "network", width=125)
+    d.box("dec", 500, 62, "Decoder:\nwhich bricks exist?", "network", width=135)
+    tip = "stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'"
+    for start, end in ((131, 176), (308, 341), (461, 496), (638, 669)):
+        d.add(f"<path d='M{start} 91 L{end} 91' {tip}/>")
+    d.text(400, 200, "Air costs nothing: it is not in the list", 12)
+    return d
+
+
+def ch14_overview() -> Diagram:
+    """Photo and noise, stage 1 with a rough structure, stage 2 with detail, then the decoder."""
+    d = Diagram(850, 220, "Stage 1 makes a rough structure from a photo, and stage 2 fills it")
+    tip = "stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'"
+    d.box("photo", 10, 80, "A photo", "file", width=85)
+    d.box("one", 135, 80, "Stage 1:\nwhich blocks?", "network", width=125)
+    full = {(0, 1), (1, 1), (2, 1), (3, 1), (3, 2), (3, 3), (4, 1), (4, 3), (5, 1), (5, 3)}
+    for left, words, fine in ((300, "Rough structure", False), (620, "Fine shape", True)):
+        for row, column in full:
+            x, y = left + 22 * column, 42 + 22 * row
+            if fine:
+                leg = column != 2 and row != 3
+                place = f"x='{x + 5}' y='{y}'" if leg else f"x='{x}' y='{y + 5}'"
+                size = "width='11' height='22'" if leg else "width='22' height='11'"
+                d.add(f"<rect {place} {size} fill='#2563eb'/>")
+            else:
+                d.add(f"<rect x='{x}' y='{y}' width='22' height='22' fill='#bfdbfe' "
+                      f"stroke='#64748b'/>")  # fmt: skip
+        d.text(left + 33 + 11 * 2, 28, words, 12)
+    d.box("two", 440, 80, "Stage 2:\nwhat is inside?", "network", width=130)
+    d.add(f"<path d='M95 104 L131 104' {tip}/><path d='M260 104 L304 104' {tip}/>")
+    d.add(f"<path d='M392 104 L436 104' {tip}/><path d='M570 104 L622 104' {tip}/>")
+    d.add(f"<path d='M52 146 C52 225 505 225 505 150' {tip}/>")
+    d.text(775, 95, "The decoder", 12)
+    d.text(775, 112, "of chapter 13", 12)
+    d.text(775, 129, "draws it", 12)
+    return d
+
+
+def ch15_overview() -> Diagram:
+    """Photo and shape go in, the material stage paints, and three lights test the result."""
+    d = Diagram(850, 230, "A photo and a shape go in, and a material for every spot comes out")
+    tip = "stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)' fill='none'"
+    d.box("photo", 10, 30, "A photo\nin some light", "file", width=115)
+    d.box("shape", 10, 135, "The shape\nfrom chapter 14", "shape", width=115)
+    d.box("paint", 205, 80, "Stage 3:\nwhat is it made of?", "network", width=150)
+    d.add(f"<path d='M127 62 C165 62 165 95 201 100' {tip}/>")
+    d.add(f"<path d='M127 167 C165 167 165 130 201 122' {tip}/>")
+    d.add(f"<path d='M357 111 L396 111' {tip}/>")
+    for y, words, fill in (
+        (58, "Base color", "#b91c1c"),
+        (98, "Roughness", "#9ca3af"),
+        (138, "Metalness", "#d4a017"),
+    ):
+        d.add(f"<rect x='404' y='{y}' width='24' height='24' rx='4' fill='{fill}'/>")
+        d.text(438, y + 17, words, 13, anchor="start")
+    d.add(f"<path d='M520 111 L562 111' {tip}/>")
+    for x, words, sky, ball in (
+        (605, "Noon", "#bae6fd", "#ef4444"),
+        (695, "Evening", "#fdba74", "#c2410c"),
+        (785, "Studio", "#e5e7eb", "#dc2626"),
+    ):
+        d.add(f"<circle cx='{x}' cy='111' r='36' fill='{sky}'/>")
+        d.add(f"<circle cx='{x}' cy='111' r='20' fill='{ball}'/>")
+        d.text(x, 170, words, 12)
+    d.text(695, 50, "The same material looks right in every light", 12)
+    return d
+
+
 DIAGRAMS = {
+    "chapters/ch15_materials/images/overview.svg": ch15_overview,
+    "chapters/ch14_two_stage/images/overview.svg": ch14_overview,
+    "chapters/ch13_sparse_autoencoder/images/overview.svg": ch13_overview,
     "chapters/ch11_image_to_3d/images/overview.svg": ch11_overview,
     "chapters/ch10_vecset_flow/images/overview.svg": ch10_overview,
     "chapters/ch09_vecset_autoencoder/images/overview.svg": ch09_overview,
     "chapters/ch08_efficiency/images/overview.svg": ch08_overview,
+    "chapters/ch12_sparse_voxels/images/overview.svg": ch12_overview,
     "docs/images/diagram-key.svg": color_key,
     "chapters/ch00_first_shapes/images/pipeline.svg": ch00_pipeline,
     "chapters/ch01_training_loop/images/loop.svg": ch01_loop,

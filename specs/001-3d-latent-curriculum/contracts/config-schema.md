@@ -11,7 +11,8 @@ size = "baseline"                # smoke | baseline | pro | custom
 seed = 0
 
 [data]
-source = "pack"                  # formula | toy_furniture | mesh_folder | pack
+source = "pack"                  # formula | toy_furniture | mesh_folder | pack | bands |
+                                # painted_furniture | painted_bands
 pack = "furniture-baseline"
 categories = ["chair", "sofa"]
 grid = 256                       # cells per side of the distance grid
@@ -29,7 +30,8 @@ points = 4096                    # only "vecset": surface points that the encode
 from_run = ""                    # take the trained autoencoder of this run folder
 
 [generator]
-name = "vecset_flow"             # simple | dense_flow | vecset_flow | photo_flow | two_stage | few_step
+name = "vecset_flow"             # simple | dense_flow | vecset_flow | photo_flow | two_stage |
+                                # three_stage | few_step
 width = 512
 layers = 12
 heads = 8
@@ -37,7 +39,7 @@ predict = "velocity"             # velocity | clean
 time_sampling = "middle"         # middle | uniform
 grow_from = 0                    # only vector sets: start with this many vectors. 0 means all
 
-[structure]                      # only for "two_stage"; [generator] then describes the detail model
+[structure]                      # only for "two_stage" and "three_stage"; [generator] then describes the detail model
 grid = 32                        # cells per side of the rough structure
 latent_grid = 8
 width = 512
@@ -56,7 +58,7 @@ drop_rate = 0.1                  # needed for guidance
 
 [train]
 stage = "generator"              # autoencoder | generator | structure_autoencoder |
-                                 # structure_generator | materials | splats | distill
+                                 # structure_generator | material_generator | splats | distill
 steps = 100000
 autoencoder_steps = 0            # 0 means: the same as steps
 max_minutes = 720                # stops and saves here, even when steps are left
@@ -91,7 +93,8 @@ count = 16                       # shapes to make for the report
 - `save_every_minutes` must be 15 or less.
 - `width` must divide evenly by `heads`, in both `[generator]` and `[structure]`.
 - `photo_flow` needs an image encoder. Every other generator so far must have `"none"`.
-- `[structure]` is required for `two_stage` and an error otherwise.
+- `[structure]` is required for `two_stage` and `three_stage`, and an error otherwise. `structure.from_run` names a finished run whose structure models are taken over instead of trained.
+- `three_stage` needs `autoencoder.name = "materials"`.
 - `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. A name whose chapter is not finished yet is an error that says which chapter adds it.
 - A smoke file must not need a download or a GPU.
 - Only `train.max_minutes`, `train.save_every_minutes` and `train.stage` may change when a run is resumed. Any other change would make the result impossible to repeat.

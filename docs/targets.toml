@@ -261,3 +261,91 @@ low = 0.6
 high = 1
 unit = "share"
 label = "estimate"
+
+[[target]]
+id = "ch12.memory"
+owner = "ch12"
+source = "US4.1"
+what = "How many times less memory the list needs than the cube, 128 cells per side"
+low = 5
+high = 20
+unit = "times"
+label = "measured"
+run = "chapters/ch12_sparse_voxels/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch13.overlap"
+owner = "ch13"
+source = "SC-007"
+what = "Overlap of unseen toy furniture with its rebuilt version"
+low = 0.8
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch13_sparse_autoencoder/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch13.fscore"
+owner = "ch13"
+source = "SC-007"
+what = "F-score at 2% on unseen real furniture, full size"
+low = 0.95
+high = 1
+unit = "share"
+label = "estimate"
+
+[[target]]
+id = "ch14.overlap"
+owner = "ch14"
+source = "US4.2"
+what = "Overlap with the object in the photo after both stages, unseen toy furniture"
+low = 0.3
+high = 0.8
+unit = "share"
+label = "measured"
+run = "chapters/ch14_two_stage/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch14.minutes"
+owner = "ch14"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch14_two_stage/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch15.color"
+owner = "ch15"
+source = "US4.3"
+what = "Color error of paint from a photo, average of three lights"
+low = 0
+high = 12
+unit = "Delta E"
+label = "measured"
+run = "chapters/ch15_materials/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch15.minutes"
+owner = "ch15"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch15_materials/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26

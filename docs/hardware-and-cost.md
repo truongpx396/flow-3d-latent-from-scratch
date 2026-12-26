@@ -9,7 +9,7 @@ Every number here is either **measured** or a **goal**. A goal is our plan. Nobo
 | You want to | You need |
 |---|---|
 | Read, and run every lesson in its small size | A laptop with 16 GB of memory and 5 GB of free disk. No graphics card |
-| Train the full-size models of chapters 09 to 11 | One NVIDIA card with 24 GB, 32 GB of memory and 60 GB of disk |
+| Train the full-size models of chapters 09 to 15 | One NVIDIA card with 24 GB, 32 GB of memory and 60 GB of disk |
 | Try a graphics card for free | A [free cloud computer](free-cloud.md) |
 
 Not sure what you have? This command looks at your computer and suggests a track:
@@ -35,7 +35,11 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 | 08 Efficiency | 1.7 |
 | 09 VecSet autoencoder | 2.4 |
 | 10 VecSet flow | 4.8 |
-| 11 Photo to 3D | 5.5 |
+| 11 Photo to 3D | 5.1 |
+| 12 Sparse voxels | 0.2 |
+| 13 Sparse autoencoder | 2.5 |
+| 14 Rough shape, then detail | 4.8 |
+| 15 Materials | 3.4 |
 
 They use 1 to 3 GB of memory. The electricity costs less than one cent.
 
@@ -48,10 +52,13 @@ The settings files for these runs are ready, but the runs have not happened. The
 | Chapter 09, autoencoder for furniture | 6 | 22 GB | 12 GB | US$3 |
 | Chapter 10, generator without a photo | 6 | 22 GB | 14 GB | US$3 |
 | Chapter 11, generator with a photo | 12 | 22 GB | 20 GB | US$6 |
+| Chapter 13, sparse autoencoder | 6 | 22 GB | 10 GB | US$3 |
+| Chapter 14, generator in two stages | 15 | 22 GB | 20 GB | US$8 |
+| Chapter 15, materials (optional) | 12 | 22 GB | 25 GB | US$6 |
 
 The cost assumes a rented card with 24 GB at US$0.50 an hour. Offers for such cards were between US$0.40 and US$1.00 an hour in December 2026.
 
-Chapters 10 and 11 can share the autoencoder of chapter 09. So you pay for it once.
+Chapters 10 and 11 can share the autoencoder of chapter 09. Chapter 14 uses the one of chapter 13. So you pay for each of them once.
 
 ## Before you rent a machine
 
@@ -85,8 +92,12 @@ What to try first in each full run:
 | Chapter 09 | `train.batch_size=16 train.accumulate=2` | `autoencoder.points=2048` |
 | Chapter 10 | `speed.grad_checkpointing=true` | `train.batch_size=32 train.accumulate=2` |
 | Chapter 11 | `speed.grad_checkpointing=true` | `train.batch_size=32 train.accumulate=2` |
+| Chapter 13 | `train.batch_size=8 train.accumulate=2` | `data.grid=128` |
+| Chapters 14 and 15 | `train.batch_size=8 train.accumulate=4` | `generator.width=768 generator.heads=12` |
 
 The full settings use half precision already. The image encoder of chapter 11 does not count here: it runs once, before the training, and its results are saved.
+
+Sparse models need a different amount of memory for each object, because large surfaces have more tokens. So a run can work for an hour and then stop. A stopped run cannot change its batch size. But a new run can take over the finished parts: add `autoencoder.from_run=FOLDER` and `structure.from_run=FOLDER`.
 
 For small runs on a laptop, use the [troubleshooting page](troubleshooting.md#out-of-memory).
 

@@ -1,0 +1,60 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 225' width='760' height='225' role='img' aria-label='A cube with few full cells becomes a short list. All tools work on it'>
+<title>A cube with few full cells becomes a short list. All tools work on it</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='760' height='225' rx='10' fill='#ffffff'/>
+<rect x='30' y='40' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='30' y='66' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='30' y='92' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='30' y='118' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='30' y='144' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='56' y='40' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='56' y='66' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='56' y='92' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='56' y='118' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='56' y='144' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='82' y='40' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='82' y='66' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='82' y='92' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='82' y='118' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='82' y='144' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='108' y='40' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='108' y='66' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='108' y='92' width='26' height='26' fill='#bfdbfe' stroke='#94a3b8'/>
+<rect x='108' y='118' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='108' y='144' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='134' y='40' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='134' y='66' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='134' y='92' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='134' y='118' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<rect x='134' y='144' width='26' height='26' fill='#ffffff' stroke='#94a3b8'/>
+<text x='95' y='192' font-size='12' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>Cube: mostly empty</text>
+<path d='M166 95 L224 92' stroke='#1f2937' stroke-width='1.6' marker-end='url(#tip)'/>
+<rect x='232' y='60' width='140' height='64' rx='8' fill='#ffedd5' stroke='#c2410c' stroke-width='1.8' stroke-dasharray='6 3'/>
+<text x='302.0' y='73' font-size='10' fill='#c2410c' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>latent</text>
+<text x='302.0' y='93.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Sorted list</text>
+<text x='302.0' y='109.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>cells and values</text>
+<rect x='232' y='150' width='140' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='302.0' y='163' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='302.0' y='183.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Find neighbors</text>
+<text x='302.0' y='199.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>by their keys</text>
+<line x1='302.0' y1='124.0' x2='302.0' y2='147.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='625' y='82' width='115' height='64' rx='8' fill='#ffedd5' stroke='#c2410c' stroke-width='1.8' stroke-dasharray='6 3'/>
+<text x='682.5' y='95' font-size='10' fill='#c2410c' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>latent</text>
+<text x='682.5' y='115.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>New values</text>
+<text x='682.5' y='131.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>same cells</text>
+<rect x='435' y='8' width='130' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='500.0' y='21' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='500.0' y='49.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Convolution</text>
+<line x1='372.0' y1='92.0' x2='432.0' y2='40.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='565.0' y1='40.0' x2='622.0' y2='114.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='435' y='80' width='130' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='500.0' y='93' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='500.0' y='121.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Coarser, finer</text>
+<line x1='372.0' y1='92.0' x2='432.0' y2='112.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='565.0' y1='112.0' x2='622.0' y2='114.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='435' y='152' width='130' height='64' rx='8' fill='#dcfce7' stroke='#15803d' stroke-width='3' stroke-dasharray=''/>
+<text x='500.0' y='165' font-size='10' fill='#15803d' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>learns</text>
+<text x='500.0' y='193.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Attention</text>
+<line x1='372.0' y1='92.0' x2='432.0' y2='184.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<line x1='565.0' y1='184.0' x2='622.0' y2='114.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+</svg>

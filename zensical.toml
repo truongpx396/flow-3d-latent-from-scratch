@@ -36,6 +36,10 @@ nav = [
     { "09 VecSet autoencoder" = "chapters/ch09_vecset_autoencoder.md" },
     { "10 VecSet flow transformer" = "chapters/ch10_vecset_flow.md" },
     { "11 Guiding 3D with an image" = "chapters/ch11_image_to_3d.md" },
+    { "12 Sparse voxels" = "chapters/ch12_sparse_voxels.md" },
+    { "13 Sparse autoencoder" = "chapters/ch13_sparse_autoencoder.md" },
+    { "14 Rough shape, then detail" = "chapters/ch14_two_stage.md" },
+    { "15 Color, roughness and metal" = "chapters/ch15_materials.md" },
   ] },
   { "Refreshers" = [
     { "A Tensors" = "chapters/A_tensors.md" },
@@ -49,8 +53,10 @@ nav = [
     { "Lab 1: The shape that turned inside out" = "chapters/lab1_speaking_3d.md" },
     { "Lab 2: Good parts, bad shapes" = "chapters/lab2_generative_core.md" },
     { "Lab 3: It worked with seven photos" = "chapters/lab3_photo_to_3d.md" },
+    { "Lab 4: Good blocks, bad object" = "chapters/lab4_detail_and_materials.md" },
   ] },
   { "Look things up" = [
+    { "Decision guides" = "decision-guides.md" },
     { "Hardware and cost" = "hardware-and-cost.md" },
     { "Responsible use" = "responsible-use.md" },
     { "Ten good habits" = "patterns.md" },

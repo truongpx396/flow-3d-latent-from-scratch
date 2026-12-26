@@ -33,6 +33,26 @@ def photo_condition(pipeline, image: Path):
         raise SettingsError(f"{image}: {problem}") from problem
 
 
+def painted_pictures(shapes):
+    """Pictures (count, 128, 128, 3) of shapes with materials, or None when they have none."""
+    import numpy as np
+    import torch
+
+    if shapes.materials(torch.zeros(len(shapes), 1, 3)) is None:
+        return None
+    from flow3d.core.surface import grid_to_mesh
+    from flow3d.geometry.lighting import develop, take_photo  # built in chapter 15
+
+    pictures = []
+    for i in range(min(8, len(shapes))):
+        one = shapes[i]
+        mesh = grid_to_mesh(one.values[0])
+        if len(mesh.faces):  # an empty shape has nothing to paint
+            photo = take_photo(mesh, lambda p, one=one: one.materials(p[None])[0])
+            pictures.append(develop(photo).numpy())
+    return np.stack(pictures) if pictures else None
+
+
 def run(args: argparse.Namespace) -> int:
     """Write one mesh file per shape, and one picture of all of them."""
     if args.count < 1:
@@ -64,5 +84,14 @@ def run(args: argparse.Namespace) -> int:
     pictures = shade(shapes.values[:8])
     image_sheet([(f"seed {args.seed}", pictures)], folder / "shapes.png")
     print(f"  {folder / 'shapes.png'}")
+    painted = painted_pictures(shapes)
+    if painted is not None:
+        image_sheet([("with materials, at noon", painted)], folder / "painted.png")
+        print(f"  {folder / 'painted.png'}")
+    if pipeline.generator.middle is not None:  # a two-stage model: show what the first stage made
+        blocks = pipeline.generator.middle.cpu()[:8].float().mul(-2).add(1)
+        blocks = blocks.repeat_interleave(4, 1).repeat_interleave(4, 2).repeat_interleave(4, 3)
+        image_sheet([("rough structure", shade(blocks / blocks.shape[-1]))], folder / "rough.png")
+        print(f"  {folder / 'rough.png'}")
     print(f"{args.count} shapes in {seconds:.1f} s. Look at one with: flow3d view FILE")
     return 0

@@ -85,3 +85,30 @@ A range allows for luck and for different computers. Your result should lie insi
 | Overlap with the object in the photo, unseen toy furniture | 40% to 80% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
 | Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-25 |
 | People who pick the right photo out of four, full size | 60% to 100% | estimate | not yet |
+
+## Chapter 12
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| How many times less memory the list needs than the cube, 128 cells per side | 5 to 20 times | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 13
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap of unseen toy furniture with its rebuilt version | 80% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| F-score at 2% on unseen real furniture, full size | 95% to 100% | estimate | not yet |
+
+## Chapter 14
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap with the object in the photo after both stages, unseen toy furniture | 30% to 80% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 15
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Color error of paint from a photo, average of three lights | 0 to 12 Delta E | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |

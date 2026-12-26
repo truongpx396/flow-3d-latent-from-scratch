@@ -1,0 +1,74 @@
+[[question]]
+ask = "Two photos show the same red. Do both objects have the same material?"
+choices = [
+    "Yes, the same color means the same material",
+    "Not always: a pale cloth in weak light can look like a dark cloth in strong light",
+    "Only if both photos have the same size",
+]
+answer = 1
+why = [
+    "A photo shows the material and the light together.",
+    "That is the example with the two cloths.",
+    "The size of a photo changes nothing about its colors.",
+]
+section = "A color is not a material"
+
+[[question]]
+ask = "When do we convert colors to sRGB?"
+choices = [
+    "Before we calculate with light",
+    "After every calculation",
+    "Only when we save a picture",
+]
+answer = 2
+why = [
+    "Then twice the light would no longer be twice the number.",
+    "Converting again and again makes all colors wrong.",
+    "Files and screens want sRGB. All calculations are linear.",
+]
+section = "A color is not a material"
+
+[[question]]
+ask = "Which numbers describe a brass door handle that many hands have polished?"
+choices = [
+    "Low roughness, metalness 1",
+    "High roughness, metalness 1",
+    "Low roughness, metalness 0",
+]
+answer = 0
+why = [
+    "It is metal, and its shine is small and sharp.",
+    "That would be old brass with a dull surface.",
+    "Then the shine would be white, as on plastic.",
+]
+section = "Three things to know about a spot"
+
+[[question]]
+ask = "Why does the decoder for the materials also see the shape tokens?"
+choices = [
+    "So that it can change the shape",
+    "So that its own tokens need not store where the parts are",
+    "Because the photo is missing there",
+]
+answer = 1
+why = [
+    "The shape is finished. The material part cannot change it.",
+    "The border between a leg and a seat is already in the shape.",
+    "That is true, but it is not the reason.",
+]
+section = "Paint on the same cells"
+
+[[question]]
+ask = "An object looks perfect in the evening light of its photo, and far too orange at noon. What happened?"
+choices = [
+    "The roughness is too high",
+    "The shape is wrong",
+    "The evening light was baked into the color",
+]
+answer = 2
+why = [
+    "Roughness changes the shine. It does not make things orange.",
+    "Then it would look wrong in the evening too.",
+    "The color holds the material and the light of one evening.",
+]
+section = "The other way: paint with pictures"

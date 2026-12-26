@@ -24,12 +24,16 @@ def _notebook() -> bool:
     return get_ipython() is not None and "IPKernelApp" in get_ipython().config
 
 
-def show(picture: Image.Image | np.ndarray, name: str, words: str) -> None:
-    """Save a picture as <name>.png, and display it in a notebook. `words` describe it."""
+def show(picture: Image.Image | np.ndarray, name: str, words: str, exact: bool = False) -> None:
+    """Save a picture as <name>.png, and display it in a notebook. `words` describe it.
+
+    Files keep 128 colors, which is small and enough for most pictures. `exact` keeps all.
+    """
     if not isinstance(picture, Image.Image):
         picture = Image.fromarray(np.asarray(picture, dtype=np.uint8))
     folder().mkdir(parents=True, exist_ok=True)
-    picture.quantize(128, dither=Image.Dither.NONE).save(folder() / f"{name}.png", optimize=True)
+    small = picture if exact else picture.quantize(128, dither=Image.Dither.NONE)
+    small.save(folder() / f"{name}.png", optimize=True)
     if _notebook():
         from IPython.display import display
 

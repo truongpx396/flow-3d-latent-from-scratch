@@ -8,6 +8,7 @@ Each lab is a model with one planted fault. You find the fault, repair it, and a
 | [1: The shape that turned inside out](lab1_speaking_3d/README.md) | Chapter 03 | A file is read upright, but the shape is hollow |
 | [2: Good parts, bad shapes](lab2_generative_core/README.md) | Chapter 07 | Every part works alone, and together they make rubbish |
 | [3: It worked with seven photos](lab3_photo_to_3d/README.md) | Chapter 11 | Many photos at once work, and a single photo gives a lump |
+| [4: Good blocks, bad object](lab4_detail_and_materials/README.md) | Chapter 15 | Every block is right, and the object still falls apart |
 
 More labs follow, one for each part of the course.
 

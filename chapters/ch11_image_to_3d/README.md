@@ -488,7 +488,9 @@ def conditions(source, shapes: GridField, split: str, settings: Settings, device
     name, size = settings.condition.image_encoder, SIZES[settings.condition.image_encoder]
     count = 4 if split == "train" else 2
     if "views" in shapes.extra:  # a data pack brings its own photos, with masks
-        views = shapes.extra["views"][:, :count].flatten(0, 1)
+        views = shapes.extra["views"][:, :count]
+        count = views.shape[1]  # a pack may have fewer
+        views = views.flatten(0, 1)
         photos = [(frame(v.float() / 255, size) * 255).round().byte() for v in views]
         photos = torch.stack(photos).unflatten(0, (-1, count))
     else:
@@ -537,8 +539,8 @@ print(f"loss {log[0]:.2f} -> {log[-1]:.2f}")
 Expected output:
 
 ```text
-autoencoder: 126 s
-photos and generator: 127 s
+autoencoder: 100 s
+photos and generator: 105 s
 loss 1.64 -> 0.48
 ```
 

@@ -97,6 +97,27 @@ def test_autoencoder_stage_stops_and_the_generator_stage_continues(config):
     assert json.loads((run / "state.json").read_text())["state"] == "done"
 
 
+def test_a_staged_generator_stops_goes_on_and_shows_its_rough_shape(config, tmp_path, capsys):
+    """Three stages from the command line. A second run takes the finished structure."""
+    text = TINY + "[structure]\ngrid = 4\nlatent_grid = 2\nwidth = 48\nlayers = 1\nheads = 4\n"
+    config.write_text(text, encoding="utf-8")
+    runs = ["--config", str(config), "--runs", str(tmp_path / "runs")]
+    names = ["data.source=painted_furniture", "autoencoder.name=materials"]
+    names += ["generator.name=three_stage", "condition.image_encoder=scratch:tiny"]
+    names += ["autoencoder.width=32", "train.autoencoder_steps=4"]
+    assert main(["train", "structure_generator", *runs, *names]) == 0
+    first = tmp_path / "runs/tiny"
+    assert json.loads((first / "state.json").read_text())["state"] == "stopped"
+
+    taken = [f"autoencoder.from_run={first}", f"structure.from_run={first}", "run.name=second"]
+    assert main(["train", "generator", *runs, *names, *taken]) == 0
+    second = tmp_path / "runs/second"
+    assert "structure: taken from" in capsys.readouterr().out
+    assert main(["sample", "--run", str(second), "--count", "2"]) == 0
+    folder = second / "samples/seed-0"
+    assert all((folder / f"{name}.png").exists() for name in ("rough", "shapes", "painted"))
+
+
 def test_time_limit_then_resume(config, capsys):
     assert train(config, "train.max_minutes=0.0000001") == 1
     assert "Resume" in capsys.readouterr().err
