@@ -144,6 +144,31 @@ def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict 
     return pipeline.run()
 
 
+def add_to_finished(args: argparse.Namespace, name: str) -> bool:
+    """Train a decoder for a run that is done already. False when the run is not done.
+
+    The other parts, the settings and the report of the run stay as they are.
+    """
+    from flow3d.core.pipeline import Pipeline
+    from flow3d.core.runs import RunFolder
+
+    if args.resume is None or not (args.resume / "state.json").exists():
+        return False
+    folder = RunFolder(args.resume)
+    if folder.state != "done":
+        return False
+    if args.changes or args.go_on:
+        raise SettingsError("a finished run keeps its settings: give only --resume DIR")
+    limit = None if args.stop_after is None else time.perf_counter() + args.stop_after * 60
+    pipeline = Pipeline(folder, args.device)
+    pipeline.load()
+    pipeline.stop_at = limit
+    print(f"Adding {name} to {folder.path}. Press Ctrl+C to stop, and start again to go on.")
+    pipeline.train_decoder(name)
+    folder.drop_older()
+    return True
+
+
 def show(report: dict | None, folder: Path | None = None) -> None:
     """The few numbers a learner looks at first."""
     if report is None:

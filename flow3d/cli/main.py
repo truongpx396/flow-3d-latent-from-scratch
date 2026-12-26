@@ -16,6 +16,7 @@ COMMANDS = {
     "doctor": ("flow3d.cli.doctor", "check this computer and suggest a track"),
     "train": ("flow3d.cli.train", "train one stage from a settings file"),
     "sample": ("flow3d.cli.sample", "make new shapes with a finished run"),
+    "export": ("flow3d.cli.export", "write clean files for other 3D programs"),
     "view": ("flow3d.cli.view", "turn a 3D file into a page you can open and rotate"),
     "data": ("flow3d.cli.data", "clean 3D files, and say what was repaired or rejected"),
     "fetch": ("flow3d.cli.fetch", "download a checkpoint or data pack"),
@@ -25,7 +26,7 @@ COMMANDS = {
 }
 
 # Promised by the command contract, and built in a later chapter.
-COMING = {"export": 16, "eval": 18}
+COMING = {"eval": 18}
 COMING |= {"plan": 23, "demo": 20, "submit": 23}
 
 MEMORY_FIXES = """Try these in order, and stop at the first one that works:

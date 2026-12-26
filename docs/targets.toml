@@ -349,3 +349,55 @@ label = "measured"
 run = "chapters/ch15_materials/expected/outputs.md"
 hardware = "Apple laptop, 12 cores, no graphics card used"
 date = 2026-12-26
+
+[[target]]
+id = "ch16.closed"
+owner = "ch16"
+source = "SC-009"
+what = "Toy furniture without holes or broken edges after cleanup"
+low = 0.9
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch16_clean_mesh/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch16.gap"
+owner = "ch16"
+source = "US5.2"
+what = "Average gap between a toy and its version with 1,000 triangles"
+low = 0
+high = 0.5
+unit = "% of the longest side"
+label = "measured"
+run = "chapters/ch16_clean_mesh/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch17.error"
+owner = "ch17"
+source = "US5.3"
+what = "Average difference between pictures of splats and of the true object, unseen toy furniture"
+low = 0.005
+high = 0.03
+unit = ""
+label = "measured"
+run = "chapters/ch17_splats/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch17.minutes"
+owner = "ch17"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch17_splats/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26

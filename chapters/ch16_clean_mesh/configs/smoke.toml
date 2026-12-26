@@ -1,0 +1,15 @@
+# Clean, small files from toy furniture. No GPU needed.
+
+[run]
+name = "ch16"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 64
+
+[decoder]
+name = "clean_mesh"      # this chapter
+faces = 1000             # triangles in the finished mesh
+texture = 512            # pixels per side of the two pictures

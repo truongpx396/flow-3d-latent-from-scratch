@@ -48,6 +48,8 @@ heads = 8
 
 [decoder]
 name = "simple"                  # simple | clean_mesh | splats
+faces = 20000                    # triangles in the finished mesh, for "clean_mesh"
+texture = 1024                   # pixels per side of its pictures
 
 [reporter]
 name = "simple"                  # simple | full

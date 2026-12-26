@@ -30,7 +30,7 @@ def make_gallery(folder: Path, count: int = 4) -> list[Path]:
     gallery, pages = folder / "gallery", []
     gallery.mkdir(exist_ok=True)
     for i in range(count):
-        path = gallery / f"shape-{i:02d}.glb"
+        path = gallery / f"shape-{i:02d}{pipeline.decoder.suffix}"
         try:
             pipeline.decoder.export(shapes[i], path)
         except ValueError:  # an empty shape has nothing to show

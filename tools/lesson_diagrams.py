@@ -355,7 +355,59 @@ def ch15_overview() -> Diagram:
     return d
 
 
+def ch16_overview() -> Diagram:
+    """Five steps from a dense mesh to one file, with a small picture of the triangles."""
+    d = Diagram(880, 190, "A generated shape goes through five steps and leaves as one file")
+    d.box("field", 10, 40, "Generated\nshape", "shape", width=105)
+    steps = ("Clean:\nno crumbs", "Simplify:\nfewer triangles", "Unfold:\nlay it flat",
+             "Bake:\npaint a picture")  # fmt: skip
+    before, x = "field", 145
+    for words, width in zip(steps, (105, 125, 105, 130), strict=True):
+        d.box(words, x, 40, words, "step", width=width)
+        d.arrow(before, words)
+        before, x = words, x + width + 30
+    d.box("file", x, 40, "One .glb file", "file", width=115)
+    d.arrow(before, "file")
+    line = "fill='none' stroke='#475569'"
+    for left, cells in ((165, 8), (315, 2)):  # the same square with many and with few triangles
+        side = 64 / cells
+        for i in range(cells):
+            for j in range(cells):
+                a, b = left + i * side, 118 + j * side
+                d.add(f"<path d='M{a} {b} h{side} v{side} h{-side} z l{side} {side}' {line}/>")
+    d.add(f"<path d='M470 134 h24 v-16 h24 v16 h24 v16 h-24 v16 h-24 v-16 h-24 z' {line}/>")
+    for i, fill in enumerate(("#b91c1c", "#d4a017", "#2563eb")):
+        d.add(f"<rect x='{620 + 24 * i}' y='130' width='22' height='34' fill='{fill}'/>")
+    return d
+
+
+def ch17_overview() -> Diagram:
+    """One latent with two decoders. The splat decoder learns from pictures."""
+    d = Diagram(880, 250, "One latent, two ways out: a mesh with materials, or splats that hold "
+                "the finished light")  # fmt: skip
+    d.box("latent", 10, 95, "Latent:\nsparse tokens", "latent", width=130)
+    d.box("mesh", 200, 20, "Mesh decoder\n(chapter 16)", "step", width=150)
+    d.box("splats", 200, 170, "Splat decoder\n(this chapter)", "network", width=150)
+    d.box("glb", 420, 20, ".glb file:\ntriangles, materials", "file", width=175)
+    d.box("ply", 420, 170, ".ply file:\nthousands of soft blobs", "file", width=185)
+    d.arrow("latent", "mesh")
+    d.arrow("latent", "splats")
+    d.arrow("mesh", "glb")
+    d.arrow("splats", "ply")
+    d.add("<path d='M660 74 l34 -52 h70 l34 52 z M694 22 l35 52 l35 -52' fill='none' "
+          "stroke='#475569'/>")  # fmt: skip
+    blobs = ((676, 206, 24, 9, -55), (704, 178, 26, 9, 10), (748, 178, 26, 9, -8),
+             (778, 206, 24, 9, 55), (727, 216, 38, 9, 0), (727, 196, 20, 12, 30))  # fmt: skip
+    for i, (x, y, wide, high, turn) in enumerate(blobs):
+        fill = ("#b91c1c", "#d4a017", "#2563eb")[i % 3]
+        d.add(f"<ellipse cx='{x}' cy='{y}' rx='{wide}' ry='{high}' fill='{fill}' "
+              f"fill-opacity='0.45' transform='rotate({turn} {x} {y})'/>")  # fmt: skip
+    return d
+
+
 DIAGRAMS = {
+    "chapters/ch17_splats/images/overview.svg": ch17_overview,
+    "chapters/ch16_clean_mesh/images/overview.svg": ch16_overview,
     "chapters/ch15_materials/images/overview.svg": ch15_overview,
     "chapters/ch14_two_stage/images/overview.svg": ch14_overview,
     "chapters/ch13_sparse_autoencoder/images/overview.svg": ch13_overview,

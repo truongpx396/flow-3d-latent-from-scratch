@@ -112,3 +112,17 @@ A range allows for luck and for different computers. Your result should lie insi
 |---|---|---|---|
 | Color error of paint from a photo, average of three lights | 0 to 12 Delta E | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
 | Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 16
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Toy furniture without holes or broken edges after cleanup | 90% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Average gap between a toy and its version with 1,000 triangles | 0 to 0.5 % of the longest side | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 17
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Average difference between pictures of splats and of the true object, unseen toy furniture | 0.005 to 0.03 | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |

@@ -1,0 +1,37 @@
+# Lab 5. The page README.md is made from this file: python labs/common.py
+title = "Holes That Are Not There"
+part = "V"
+chapters = ["ch16"]
+minutes = 1
+
+symptom = """
+A cleanup step turns all triangles outward before the export. It was tested with a ball and with a box, and both came out perfect. But in a game, the furniture has holes: parts of the seat, the legs and the boards are invisible. The files contain all triangles, and no hole was ever cut.
+"""
+picture = "A ball and four pieces of furniture seen from below, complete above, and with missing sides below"
+
+fault = """
+`look_outward` asks the wrong question. It turns every triangle that looks toward the *middle of the object*. For a ball or a box, that is the same as looking inward. For a chair it is not: the lower side of the seat and the inner sides of the legs look toward the middle, and still they look *out of the wood*. So these triangles were turned the wrong way. Most games do not draw triangles that look away from the viewer. That is why they seem to be missing.
+"""
+fix = """
+Outward cannot be decided for one triangle alone. First let all neighbors agree: two triangles that share an edge must walk along it in opposite directions. Then one question is left for the whole piece: is its volume positive? If not, turn everything. This is what `agree` and `signed_volume` do. See [Step 1: clean up](../../chapters/ch16_clean_mesh/README.md#step-1-clean-up).
+"""
+
+[[step]]
+ask = "Are triangles really missing? Find a way to be sure."
+hint = "Print `len(good.faces)` and `len(fixed.faces)` inside `experiment` in `run.py`."
+
+[[step]]
+ask = "So all triangles are there, but some cannot be seen. What decides if a triangle is drawn?"
+hint = "Our function `draw_mesh`, like most games, skips triangles that look away from the viewer."
+
+[[step]]
+ask = "The ball is perfect. Which parts of the furniture are wrong? What do they have in common?"
+hint = "Look at the lower side of the seat, and at the sides of the legs that face each other. In which direction is the middle of the object?"
+
+[[step]]
+ask = "Read `look_outward`. What does it compare each triangle with? When is this the same as \"outward\"?"
+hint = "It works for every shape where you can see the whole surface from the middle. Can you see the outside of a chair leg from there?"
+
+[[step]]
+ask = "How can a triangle know the outside, without knowing the middle?"
+hint = "It can ask its neighbors. Chapter 03 has a function for this: `agree` in `flow3d.data.clean`. It returns which triangles to turn so that all neighbors agree. The last line of the function then handles the case that all of them agree on the wrong side."

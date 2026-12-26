@@ -54,6 +54,7 @@ nav = [
     { "Lab 2: Good parts, bad shapes" = "chapters/lab2_generative_core.md" },
     { "Lab 3: It worked with seven photos" = "chapters/lab3_photo_to_3d.md" },
     { "Lab 4: Good blocks, bad object" = "chapters/lab4_detail_and_materials.md" },
+    { "Lab 5: Holes that are not there" = "chapters/lab5_usable_assets.md" },
   ] },
   { "Look things up" = [
     { "Decision guides" = "decision-guides.md" },

@@ -24,6 +24,10 @@ Not sure where to start? First look at rebuilt shapes, and only then at new ones
 - [Round and tilted surfaces look like stairs](#stair_steps)
 - [Lumps hang in empty space](#detail_in_the_air)
 - [The colors are right in one light only](#baked_light)
+- [Legs become thin or break, and round parts get corners](#over_simplified)
+- [Thin lines run over the surface](#texture_seams)
+- [The object is tiny, huge or lies on its back](#wrong_scale)
+- [Needles stick out of the object](#spiky_splats)
 
 <a id="blob"></a>
 
@@ -200,3 +204,47 @@ Not sure where to start? First look at rebuilt shapes, and only then at new ones
 - **Check:** Look at the object in three different lights. Or draw only its base color: a clean one has no bright and dark sides.
 - **Fix:** Train with materials instead of photos. If you paint with pictures, use a picture model that makes base colors without light.
 - **Read more:** [chapter 15](../chapters/ch15_materials/README.md)
+
+<a id="over_simplified"></a>
+
+## Legs become thin or break, and round parts get corners
+
+![Five pieces of furniture with pointed legs and crooked boards above, and with their full form below](images/over_simplified.png)
+
+- **Likely cause:** Too few triangles were left for this shape. The tool has to spend them somewhere, and thin parts lose first.
+- **Check:** Read the report of `flow3d export`. A worst gap of several percent means that some part has moved or is gone.
+- **Fix:** Ask for more triangles. Shapes with many thin parts need more than simple boxes, so one number does not fit all objects.
+- **Read more:** [chapter 16](../chapters/ch16_clean_mesh/README.md)
+
+<a id="texture_seams"></a>
+
+## Thin lines run over the surface
+
+![Five pieces of furniture with pale lines along their edges above, and with clean edges below](images/texture_seams.png)
+
+- **Likely cause:** The texture is empty beside its charts. A viewer mixes neighboring pixels, so some of the empty background gets into the edges.
+- **Check:** Open the texture as a picture. If the background touches the charts directly, this is the cause. The lines are stronger when you look from far away.
+- **Fix:** Let the colors run over the border, as `bleed` does. Leave a gap of at least 4 pixels between two charts, and more for large textures.
+- **Read more:** [chapter 16](../chapters/ch16_clean_mesh/README.md)
+
+<a id="wrong_scale"></a>
+
+## The object is tiny, huge or lies on its back
+
+![Five tiny pieces of furniture that lie beside a door above, and that stand beside it in the right size below](images/wrong_scale.png)
+
+- **Likely cause:** The other program expects another up direction or another unit. A file with +Y up lies down where +Z is up. And one unit may mean a meter, a centimeter or an inch.
+- **Check:** Load the "L" shape of chapter 02 into the same program. It shows at once which axis goes where, and it is exactly one unit tall.
+- **Fix:** Prefer `.glb` files: their standard fixes the axes and the unit, which is a meter. For other files, set both in the import window. Our shapes have a longest side of 1, so give them their real size there.
+- **Read more:** [chapter 02](../chapters/ch02_storing_shapes/README.md), [chapter 16](../chapters/ch16_clean_mesh/README.md)
+
+<a id="spiky_splats"></a>
+
+## Needles stick out of the object
+
+![Five pieces of furniture with long needles and clouds above, and with clean forms below](images/spiky_splats.png)
+
+- **Likely cause:** A splat may grow very long. If all training pictures come from similar sides, a needle that points toward the camera looks like a dot. From another side you see it.
+- **Check:** Look at the object from a side that the training never showed, also from below. Print the longest side of the largest splat.
+- **Fix:** Give the size a lower and an upper limit. Take training pictures from all around.
+- **Read more:** [chapter 17](../chapters/ch17_splats/README.md)

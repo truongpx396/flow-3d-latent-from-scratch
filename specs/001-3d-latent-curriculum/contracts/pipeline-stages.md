@@ -30,7 +30,10 @@ Generator    .loss(latent, condition) -> one number
              .progress                -> set by the training: how much of it is done, 0 to 1
              .parts()                 -> the models to train, in order: (stage name, model, loss). Most have one
              .middle                  -> the rough structure of the last samples, or nothing
-Decoder      .export(field, path)     -> a mesh or splat file
+Decoder      .export(field, path)     -> a mesh or splat file, with `.suffix` as its ending
+             .facts                   -> what the last export did
+             .pictures(shapes)        -> what it learns from, made once (only when `.trainable`)
+             .loss(latent, shapes, pictures) -> one number (only when `.trainable`)
 Reporter     .report(run)             -> report.json and an image sheet
 ```
 
@@ -38,9 +41,11 @@ Reporter     .report(run)             -> report.json and an image sheet
 |---|---|
 | `Shape` | A distance grid, plus named extras for each shape: `surface_points`, `surface_normals`, `sharp_points`, `query_points`, `query_distance`, `views` |
 | `Latent` | `tokens`, plus optional `coords` (cells) and `mask` (real or padding), and the `mean` and `std` used to normalize |
-| `Field` | A way to read distance, and optionally materials, at any point. Also its grid size. |
+| `Field` | A way to read distance, and optionally materials, at any point. Also its grid size. Shapes from sparse tokens carry them in `extra` (`tokens`, `coords`, `mask`), for decoders that start from the latent |
 
 The two-stage capstone generator is still one `Generator`. It runs structure and detail inside `.sample()`, and keeps the middle result in `.middle` for viewing. The pipeline trains its `.parts()` one after another, each with its own checkpoint. The last part is always called `generator`. `three_stage` adds a material stage in the same way.
+
+A trainable decoder has its own stage, named like the decoder. The pipeline trains it right after the autoencoder, because it needs only the latents.
 
 ## Rules
 

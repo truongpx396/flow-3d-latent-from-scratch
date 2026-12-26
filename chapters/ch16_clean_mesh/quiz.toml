@@ -1,0 +1,70 @@
+[[question]]
+ask = "A corner lies in the middle of a flat table top. What does it cost to move it along the top?"
+choices = [
+    "Nothing: it stays in the plane of all its triangles",
+    "The square of the distance that it moves",
+    "Always the same small price",
+]
+answer = 0
+why = [
+    "All its planes are the same one, and it does not leave it.",
+    "Only the distance to the planes counts, not the way along them.",
+    "The price depends on the planes of this corner.",
+]
+section = "Step 2: fewer triangles"
+
+[[question]]
+ask = "Why do we add a tiny price for long edges?"
+choices = [
+    "Long edges are always wrong",
+    "On flat areas all prices are 0, and one corner would collect hundreds of neighbors",
+    "It makes the shape more exact",
+]
+answer = 1
+why = [
+    "Long edges are fine, and flat areas should have them.",
+    "Then every step gets slower. The tiny price keeps the triangles even.",
+    "The shape becomes a tiny bit less exact. We do it for speed.",
+]
+section = "Step 2: fewer triangles"
+
+[[question]]
+ask = "Which picture is saved in sRGB?"
+choices = ["The base color", "Roughness and metalness", "Both pictures"]
+answer = 0
+why = [
+    "The standard asks for sRGB colors and linear numbers for the rest.",
+    "These are plain numbers, not colors. A change would make smooth things rough.",
+    "Only colors are seen by eyes, so only they use sRGB.",
+]
+section = "Step 4: bake the materials"
+
+[[question]]
+ask = "Thin bright lines appear where two charts meet. What is missing?"
+choices = [
+    "More triangles",
+    "Color in the gap around the charts",
+    "A second light",
+]
+answer = 1
+why = [
+    "The lines are in the picture, not in the shape.",
+    "The viewer mixes neighboring pixels, and finds the background there.",
+    "The lines stay in every light.",
+]
+section = "Step 4: bake the materials"
+
+[[question]]
+ask = "May we call our result ready for animation?"
+choices = [
+    "Yes, because it is closed",
+    "Yes, when it has enough triangles",
+    "No: its triangles do not follow the form, so it bends badly",
+]
+answer = 2
+why = [
+    "Closed only means without holes.",
+    "More triangles do not bring them into rows.",
+    "Animation needs clean rows of pieces. That is an extra step.",
+]
+section = "Dense triangles are not artist topology"

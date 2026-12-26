@@ -14,6 +14,56 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-26: quickstart checks 13 and 14
+
+- Question: does release 3 write files that other tools can use (US5.1, US5.2, US5.3)?
+- Setup: `quickstart.md`, checks 13 and 14, with our own small run of chapter 15 instead of a published checkpoint. Apple laptop without an NVIDIA card
+- Result:
+
+  | Check | Result |
+  |---|---|
+  | 13 `flow3d export --format glb --faces 20000` | Passed. One shape was reduced from 29,964 to exactly 20,000 triangles, and its surface moved by 0.002% on average. Another had only 18,458 triangles, so nothing was removed, and the command says so. The glTF check of the next entry covers the format |
+  | 14 `flow3d export --format ply` | Passed after `flow3d train splats --resume` (9.2 minutes). Before that, the command stopped and said what to do. The file has 12,054 splats and 0.8 MB, and a browser shows it in our viewer. Settings and report of the run did not change |
+
+- Cost: free
+- Decision: chapters 16 and 17 stay drafts until an outside reader has followed them. The files must still be opened in Blender and in a game engine by a person.
+
+## 2026-12-26: are 100 exported files valid?
+
+- Question: do our files pass the official glTF check, and are at least 90% of them closed (SC-009)?
+- Setup: 100 generated shapes from the small run of chapter 15, 2,000 triangles each. glTF-Validator of the Khronos Group
+- Result: 0 errors and 0 warnings in all 100 files. 99 of 100 are closed. The surface moved by 0.08% of the longest side on average. In the worst place of the worst file, it moved by 5.2%
+- Cost: free
+- Decision: goal reached at laptop size. Check again with full-size shapes, because these have more thin parts.
+
+## 2026-12-26: how should a latent become splats?
+
+- Question: which decoder design gives clear splats after a few minutes on a laptop?
+- Setup: a trial script with 150 toys and 64 cells per side. Average picture error of 8 unseen toys, one seed for each variant
+- Result: splats directly from the tokens were blurry, because our tokens are 8 times coarser than those of Trellis. The rest of the table puts splats only into fine cells that the surface passes through.
+
+  | Splats per fine cell | Smallest size, in cells | Knows the exact distances | Steps | Batch | Error |
+  |---|---|---|---|---|---|
+  | 4 | 0.1 | yes | 200 | 4 | 0.0151 |
+  | 2 | 0.3 | yes | 200 | 4 | 0.0139 |
+  | 2 | 0.1 | no | 200 | 4 | 0.0152 |
+  | 3 | 0.3 | no | 300 | 6 | 0.0124 |
+
+- Limit: several things changed from row to row, and differences below 0.001 can be luck
+
+- Second finding: a decoder that learned from pictures with 64 pixels had holes when we drew it larger. The blur of small pictures hides gaps
+- Cost: free
+- Decision: use the last row, and pictures with 96 pixels. It needs no exact distances, so the decoder stays simple. The lesson uses batches of 4 to save time.
+
+## 2026-12-26: a viewer for splats
+
+- Question: which viewer opens splat files without the internet?
+- Setup: research R10 had chosen [Spark](https://github.com/sparkjsdev/spark). It is under the MIT license, but it needs the library three.js, and we would have to ship both
+- Result: a viewer of our own with about 100 lines of WebGL. Its picture differs from our renderer by 0.2 of 255 on average
+- Cost: free
+- Decision: use our own viewer. For large files, the lesson links to Spark and to [SuperSplat](https://github.com/playcanvas/supersplat). We have not opened our files in these two yet.
+- Open: task T176, the check of `gsplat` on an NVIDIA card. We have no such card, so `render_on_gpu` has never run.
+
 ## 2026-12-26: vector sets or sparse voxels, at laptop size?
 
 - Question: does the two-stage sparse model beat M3 on the same objects at a similar training cost (US4.4)?

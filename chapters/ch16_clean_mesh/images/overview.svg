@@ -1,0 +1,105 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 190' width='880' height='190' role='img' aria-label='A generated shape goes through five steps and leaves as one file'>
+<title>A generated shape goes through five steps and leaves as one file</title>
+<defs><marker id='tip' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 0L8 4L0 8z' fill='#1f2937'/></marker></defs>
+<rect width='880' height='190' rx='10' fill='#ffffff'/>
+<rect x='10' y='40' width='105' height='64' rx='8' fill='#dbeafe' stroke='#1d4ed8' stroke-width='1.8' stroke-dasharray=''/>
+<text x='62.5' y='53' font-size='10' fill='#1d4ed8' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>shape</text>
+<text x='62.5' y='73.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Generated</text>
+<text x='62.5' y='89.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>shape</text>
+<rect x='145' y='40' width='105' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='197.5' y='53' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='197.5' y='73.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Clean:</text>
+<text x='197.5' y='89.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>no crumbs</text>
+<line x1='115.0' y1='72.0' x2='142.0' y2='72.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='280' y='40' width='125' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='342.5' y='53' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='342.5' y='73.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Simplify:</text>
+<text x='342.5' y='89.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>fewer triangles</text>
+<line x1='250.0' y1='72.0' x2='277.0' y2='72.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='435' y='40' width='105' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='487.5' y='53' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='487.5' y='73.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Unfold:</text>
+<text x='487.5' y='89.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>lay it flat</text>
+<line x1='405.0' y1='72.0' x2='432.0' y2='72.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='570' y='40' width='130' height='64' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='1.8' stroke-dasharray=''/>
+<text x='635.0' y='53' font-size='10' fill='#475569' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>step</text>
+<text x='635.0' y='73.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>Bake:</text>
+<text x='635.0' y='89.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>paint a picture</text>
+<line x1='540.0' y1='72.0' x2='567.0' y2='72.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<rect x='730' y='40' width='115' height='64' rx='8' fill='#f3e8ff' stroke='#7e22ce' stroke-width='1.8' stroke-dasharray=''/>
+<text x='787.5' y='53' font-size='10' fill='#7e22ce' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif'>file</text>
+<text x='787.5' y='81.0' font-size='14' fill='#1f2937' text-anchor='middle' font-family='system-ui, Helvetica, Arial, sans-serif' font-weight='600'>One .glb file</text>
+<line x1='700.0' y1='72.0' x2='727.0' y2='72.0' stroke='#1f2937' stroke-width='1.8' stroke-dasharray='' marker-end='url(#tip)'/>
+<path d='M165.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M165.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M173.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M181.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M189.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M197.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M205.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M213.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 118.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 126.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 134.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 142.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 150.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 158.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 166.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M221.0 174.0 h8.0 v8.0 h-8.0 z l8.0 8.0' fill='none' stroke='#475569'/>
+<path d='M315.0 118.0 h32.0 v32.0 h-32.0 z l32.0 32.0' fill='none' stroke='#475569'/>
+<path d='M315.0 150.0 h32.0 v32.0 h-32.0 z l32.0 32.0' fill='none' stroke='#475569'/>
+<path d='M347.0 118.0 h32.0 v32.0 h-32.0 z l32.0 32.0' fill='none' stroke='#475569'/>
+<path d='M347.0 150.0 h32.0 v32.0 h-32.0 z l32.0 32.0' fill='none' stroke='#475569'/>
+<path d='M470 134 h24 v-16 h24 v16 h24 v16 h-24 v16 h-24 v-16 h-24 z' fill='none' stroke='#475569'/>
+<rect x='620' y='130' width='22' height='34' fill='#b91c1c'/>
+<rect x='644' y='130' width='22' height='34' fill='#d4a017'/>
+<rect x='668' y='130' width='22' height='34' fill='#2563eb'/>
+</svg>

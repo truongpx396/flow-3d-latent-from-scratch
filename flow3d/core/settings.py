@@ -83,6 +83,8 @@ class DecoderSettings:
     """The part that writes files."""
 
     name: str = "simple"
+    faces: int = 20000  # triangles in the finished mesh, for "clean_mesh"
+    texture: int = 1024  # pixels per side of its pictures
 
 
 @dataclass
@@ -194,6 +196,8 @@ POSITIVE = (
     "data.grid",
     "data.train_shapes",
     "data.test_shapes",
+    "decoder.faces",
+    "decoder.texture",
     "train.steps",
     "train.max_minutes",
     "train.batch_size",

@@ -6,6 +6,13 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Chapters 16 and 17** (2026-12-26): added as drafts, with tests, quizzes, exercises and worked solutions. They turn a generated shape into a clean mesh with materials, or into Gaussian splats. Until now, a result was a heavy, plain mesh.
+- **`flow3d export`** (2026-12-26): writes `.glb` files with materials, and `.ply` files with splats. It also reports how far the surface moved, so that nobody loses detail without noticing.
+- **`flow3d view`** (2026-12-26): now shows splat files, too. The viewer is our own and works without the internet.
+- **Decision guides** (2026-12-26): added "mesh or splats", with our own measurements.
+- **Debugging lab 5** (2026-12-26): added a file that is closed, and that still shows holes in every viewer.
+- **Failure gallery** (2026-12-26): added four pictures: a mesh with too few triangles, texture seams, needles in splats, and a wrong size in another program.
+- **ch03** (2026-12-26): the tool that closes holes made a mistake when the rim of a hole touched itself. It works now. Chapter 16 needs it for generated shapes.
 - **Chapters 12 to 15** (2026-12-26): added as drafts, with tests, quizzes, exercises and worked solutions. They work only where the surface is, build a rough shape first and its detail second, and paint it with color, roughness and metalness. The full-size runs have not happened yet.
 - **Staged generators** (2026-12-26): one command now trains several models in order. `structure.from_run` takes a finished rough stage from another run. `flow3d sample` also draws the rough shape. So learners can see which stage made a mistake.
 - **Decision guides** (2026-12-26): added a page that helps to choose a way to store shapes, and to choose between vector sets and sparse voxels. It uses our own measurements, also where the newer method loses.
