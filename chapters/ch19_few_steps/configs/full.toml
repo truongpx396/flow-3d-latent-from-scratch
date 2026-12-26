@@ -1,0 +1,63 @@
+# Full size: a fast copy of the full M3. For one graphics card with 24 GB.
+# Nobody has run this file yet. It needs the finished run "m3-image-to-3d-full" of chapter 11.
+# Steps, paths and learning rate are starting values from smaller tests.
+#
+# flow3d train distill --teacher runs/m3-image-to-3d-full writes the same settings for you.
+
+[run]
+name = "m3-image-to-3d-full-fast"
+size = "baseline"
+seed = 0
+
+[data]
+source = "pack"
+pack = "downloads/furniture-baseline"
+grid = 64
+
+[autoencoder]
+name = "vecset"
+latent_tokens = 512
+latent_channels = 32
+width = 512
+layers = 8
+points = 4096
+from_run = "runs/m3-image-to-3d-full"   # the same autoencoder as the teacher
+
+[generator]
+name = "few_step"        # this chapter
+width = 576
+layers = 8
+heads = 9
+predict = "velocity"
+
+[distill]
+from_run = "runs/m3-image-to-3d-full"   # the teacher
+generator = "photo_flow"                # its kind
+paths = 20000            # 3.3 GB on disk
+teacher_steps = 48
+
+[condition]
+image_encoder = "reused:dinov2-small"
+drop_rate = 0.1
+
+[train]
+stage = "generator"
+steps = 10000            # a tenth of the teacher's
+autoencoder_steps = 60000
+batch_size = 64
+max_minutes = 240
+save_every_minutes = 10
+
+[optim]
+name = "adamw"
+lr = 1e-4
+warmup_steps = 200
+
+[speed]
+precision = "bf16"
+compile = true
+
+[sample]
+steps = 4                # jumps of the student
+guidance = 3.0           # baked in
+count = 64

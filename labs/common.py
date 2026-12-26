@@ -162,7 +162,7 @@ def page(lab: DebuggingLab, root: Path = ROOT) -> str:
         for i, s in enumerate(lab.steps, 1)
     )
     seconds = round(lab.minutes * 60)
-    time = f"{seconds} seconds" if seconds < 60 else f"{lab.minutes:g} minutes"
+    time = f"{seconds} seconds" if seconds < 60 else f"{lab.minutes:g} minute{'' if lab.minutes == 1 else 's'}"
     changed = "\n".join(line for line in difference(lab.folder) if not line.startswith("@@"))
     return f"""{NOTE}# Lab {lab.id[3:]}: {lab.title}
 

@@ -1,0 +1,70 @@
+[[question]]
+ask = "A generator has 200 million weights in half precision. How much memory do the weights need?"
+choices = ["200 MB", "400 MB", "800 MB"]
+answer = 1
+why = [
+    "That would be 1 byte for each weight.",
+    "Half precision takes 2 bytes for each number: 200 million times 2.",
+    "This is the size in full precision, with 4 bytes for each weight.",
+]
+section = "How much memory does a model need?"
+
+[[question]]
+ask = "When does it help to load one network at a time?"
+choices = [
+    "Always, because it is faster",
+    "Never, because the shapes change",
+    "When the whole model does not fit on the graphics card",
+]
+answer = 2
+why = [
+    "It is slower, because the weights move for every shape.",
+    "The shapes stay exactly the same.",
+    "Then the largest network decides, and no longer the sum of all.",
+]
+section = "How much memory does a model need?"
+
+[[question]]
+ask = "Why does the demo always show the kinds of objects, even without a warning?"
+choices = [
+    "The checks miss some strange photos",
+    "The list makes the model better",
+    "The warning works only for furniture",
+]
+answer = 0
+why = [
+    "Some strange objects look like known ones from one side. So the user must know the limits, too.",
+    "The model does not read the page.",
+    "It is the other way around: it should appear for photos without furniture.",
+]
+section = "Know what you do not know"
+
+[[question]]
+ask = "How do we choose the limit for \"this photo is unusual\"?"
+choices = [
+    "We take the largest distance that we can find",
+    "95% of good photos that the model has never seen must pass",
+    "We use 0.5, because it is in the middle",
+]
+answer = 1
+why = [
+    "Then almost no photo would get a warning.",
+    "So we know how often we annoy people with good photos: about one time in 20 for each check.",
+    "Distances have their own scale. A fixed number would mean something else for every model.",
+]
+section = "Know what you do not know"
+
+[[question]]
+ask = "Our server uses the address 127.0.0.1. What does that mean?"
+choices = [
+    "Everybody in the same network can open the page",
+    "The page has a password",
+    "Only programs on the same computer can reach it",
+]
+answer = 2
+why = [
+    "That would happen with the address 0.0.0.0. Never use it for a demo without protection.",
+    "No password is needed, because nobody else can reach the page.",
+    "This address always means: this machine.",
+]
+section = "The page"

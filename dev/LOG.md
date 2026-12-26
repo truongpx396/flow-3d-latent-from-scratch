@@ -14,6 +14,50 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-26: quickstart check 18, a fast copy of M3
+
+- Question: is a distilled model at least 5 times as fast, and what does it cost in quality (US7.3, SC-011)?
+- Setup: `quickstart.md`, check 18, with our own small M3 run instead of a published checkpoint. Teacher with 25 steps and guidance, student with 4 steps. 32 unseen toys, 3 tries each. Apple laptop without an NVIDIA card
+- Result:
+
+  | | Teacher | Student |
+  |---|---|---|
+  | Generator alone, for each shape | 12.7 ms | 1.5 ms (8.5 times as fast) |
+  | Whole shape, with decoder | 23 ms | 11.5 ms (2 times as fast) |
+  | F-score between shape and photo object | 0.552 | 0.537 (no real difference) |
+  | Outline match with the photo | 0.826 | 0.828 (no real difference) |
+
+- Cost: free. The copy took 95 seconds to train
+- Decision: the goal is reached at laptop size, but only for the generator. After that, the decoder takes most of the time. The full-size run (T201) is still open, and only it can confirm SC-011.
+
+## 2026-12-26: does the demo notice a photo of something else?
+
+- Question: can a small model warn when the photo shows no furniture (US6.5)?
+- Setup: the lesson of chapter 22. Two checks: before the model runs, is the photo far from all training photos? Afterwards, does the outline of the new shape fit the photo? Seven objects that are not furniture, 4 photos each, and 32 photos of unseen toy furniture
+- Result: share of photos with a warning.
+
+  | Object | Before | After | Together |
+  |---|---|---|---|
+  | Ball | 100% | 0% | 100% |
+  | Ring | 75% | 25% | 75% |
+  | Bottle | 75% | 100% | 100% |
+  | Cross | 100% | 100% | 100% |
+  | Plane | 25% | 100% | 100% |
+  | Dog | 100% | 75% | 100% |
+  | Car | 0% | 0% | 0% |
+  | Unseen furniture (should be 0%) | 3% | 19% | 19% |
+
+- Cost: free
+- Decision: keep both checks, because they catch different objects. The car is never noticed, and about one good photo in five gets a needless warning. So the page always names the objects that the model knows, also without a warning. Test again with real photos and the full-size model.
+
+## 2026-12-26: a web page without Gradio
+
+- Question: which tool should show the demo of chapter 22?
+- Setup: the plan (R15) named Gradio. We built the page with the web server that is part of Python instead. We did not build a second page with Gradio to compare
+- Result: our page needs one HTML file and about 160 lines of Python. It adds no package and works offline. Every line that touches a photo can be read in the lesson. Gradio is a large extra install, and by default it keeps uploaded files in a temporary folder
+- Cost: free
+- Decision: the local demo uses Python's own server and listens only on this computer. That server is not made for the internet. The optional guide for sharing a demo therefore uses Gradio on a hosting service. `few_step.py` also became two files, because one lesson cell must stay short: `landmarks.py` holds the walk and the loss.
+
 ## 2026-12-26: quickstart checks 13 and 14
 
 - Question: does release 3 write files that other tools can use (US5.1, US5.2, US5.3)?

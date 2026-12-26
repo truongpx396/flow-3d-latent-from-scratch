@@ -1,0 +1,40 @@
+# A small generator to judge. No GPU needed.
+
+[run]
+name = "ch18"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+grid = 32
+train_shapes = 2000
+test_shapes = 64
+
+[autoencoder]
+name = "dense"           # chapter 06
+latent_tokens = 64
+latent_channels = 8
+width = 32
+
+[generator]
+name = "dense_flow"      # chapter 07
+width = 128
+layers = 4
+heads = 4
+
+[reporter]
+name = "full"            # this chapter
+
+[train]
+steps = 1000
+autoencoder_steps = 300
+batch_size = 64
+max_minutes = 25
+
+[optim]
+lr = 2e-3
+
+[sample]
+steps = 25
+count = 32

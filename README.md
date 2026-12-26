@@ -2,7 +2,7 @@
 
 Learn to build a small photo-to-3D model yourself. Start with basic Python. Finish with a model that turns one photo into one 3D object.
 
-> **Status: early construction.** Chapters 00 to 17 are drafts that run from start to end. No outside reader has tested them yet. The contents below link only to finished chapters.
+> **Status: early construction.** Chapters 00 to 19 and 22 are drafts that run from start to end. No outside reader has tested them yet. The contents below link only to finished chapters.
 
 ## How the finished model works
 
