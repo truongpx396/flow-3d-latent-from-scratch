@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-26 (Darwin arm64, CPU only, 5.8 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-26 (Darwin arm64, CPU only, 3.1 minutes in total). Your numbers may differ a little.
 
 <!-- cell cfc0c57b66f7 -->
 
@@ -21,107 +21,107 @@ No output.
 
 No output.
 
-<!-- cell f1b26396f796 -->
+<!-- cell 7c303952b962 -->
 
 ```text
 largest difference between both renderers: 0.015 (0 to 1)
 ```
 
-<!-- cell d211a49aaa60 -->
+<!-- cell 4449f4e9c1d1 -->
 
 No output.
 
-<!-- cell 10e409f6d5c6 -->
+<!-- cell 6965b0546660 -->
 
 ```text
-3,000 splats, 9 s
-average error from four new sides: 0.0073
+3,000 splats, 4 s
+average error from four new sides: 0.0074
 [picture] fitted.png: The true chair and its splats from four new sides
 ```
 
-<!-- cell 54460ba7384c -->
+<!-- cell 0f3ebf0b6a24 -->
 
 No output.
 
-<!-- cell 02166118e8ab -->
+<!-- cell 70bcec7746bb -->
 
 No output.
 
-<!-- cell e3d756eb562e -->
+<!-- cell 4cc497b6f45b -->
 
 No output.
 
-<!-- cell b9d93a76b5e7 -->
+<!-- cell d39164d7e8ed -->
 
 No output.
 
-<!-- cell f9da3da2a4c5 -->
+<!-- cell 780c5c7221bf -->
 
 No output.
 
-<!-- cell 42e5ff4f7f4c -->
+<!-- cell 24411453932f -->
 
 No output.
 
-<!-- cell 187258f6a932 -->
+<!-- cell 5258cf0129f3 -->
 
 ```text
-  step 100: loss 0.2786
+  step 100: loss 0.2767
   step 200: loss 0.1667
-  step 300: loss 0.2283
-autoencoder: 135 s
+  step 300: loss 0.2204
+autoencoder: 48 s
 ```
 
-<!-- cell 54a35b0f4602 -->
+<!-- cell 1c3c286773fb -->
 
 ```text
-2,400 pictures: 37 s
-  step 100: loss 0.0156
+2,400 pictures: 18 s
+  step 100: loss 0.0163
   step 200: loss 0.0140
-  step 300: loss 0.0090
-splat decoder: 148 s
+  step 300: loss 0.0086
+splat decoder: 104 s
 ```
 
-<!-- cell f029a7320128 -->
+<!-- cell d86ddfc97e87 -->
 
 ```text
-15,104 splats for each object on average
-average error: 0.0138 (one object by itself: 0.0073)
+15,105 splats for each object on average
+average error: 0.0140 (one object by itself: 0.0074)
 [picture] decoded.png: Six new objects and their splats, from the front and the back
 ```
 
-<!-- cell d70fef275553 -->
+<!-- cell 0e57f5ad64fe -->
 
 No output.
 
-<!-- cell e48ddc628e95 -->
+<!-- cell ceeb0d718d01 -->
 
 No output.
 
-<!-- cell ccd905071c98 -->
+<!-- cell c6d23ca7bb4d -->
 
 ```text
 0.69 MB, largest change in the picture: 0.0000
 ```
 
-<!-- cell f1ac3087d634 -->
+<!-- cell 0e2a21fb2cd0 -->
 
 No output.
 
-<!-- cell 942f90e36546 -->
+<!-- cell 15f670e90ccc -->
 
 ```text
-make:  mesh 1,553 ms, splats 23 ms
-parts: 1,000 triangles, 10,197 splats
-file:  mesh 0.14 MB, splats 0.69 MB
+make:  mesh 1,187 ms, splats 10 ms
+parts: 1,000 triangles, 10,086 splats
+file:  mesh 0.13 MB, splats 0.69 MB
 ```
 
-<!-- cell 94e73216659e -->
+<!-- cell 89ac403a68b5 -->
 
 ```text
 [picture] lights.png: The mesh changes with the light, and the splats do not
 ```
 
-<!-- cell 798b8a36fbb9 -->
+<!-- cell b92933ad11f6 -->
 
 No output.

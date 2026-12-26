@@ -199,8 +199,8 @@ some = Splats(torch.rand(60, 3, generator=random) - 0.5,
               torch.rand(60, 3, generator=random) * 0.08 + 0.005,
               torch.randn(60, 4, generator=random), torch.rand(60, generator=random),
               torch.rand(60, 3, generator=random))  # fmt: skip
-gap = (render_splats(some, size=48) - slow_render(some, 35.0, 25.0, 48)).abs().max().item()
-print(f"largest difference between both renderers: {gap:.3f} (0 to 1)")
+apart = (render_splats(some, size=48) - slow_render(some, 35.0, 25.0, 48)).abs().max().item()
+print(f"largest difference between both renderers: {apart:.3f} (0 to 1)")
 
 # %% [markdown]
 # The small rest comes from the edge: the quick version stops at three times the width of a splat. There, a blob has only 1% of its strength left.

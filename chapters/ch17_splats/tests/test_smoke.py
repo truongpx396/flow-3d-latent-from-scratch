@@ -14,7 +14,7 @@ def test_lesson(tmp_path):
     start = time.time()
     lesson, _ = run_chapter.run_lesson(CHAPTER, tmp_path)
     assert time.time() - start < 30 * 60  # hosted machines are slower than a laptop
-    assert lesson["gap"] < 0.02
+    assert lesson["apart"] < 0.02
     assert lesson["one_object"] < 0.01
     assert lesson["decoded"] < 0.025, "an empty picture would be wrong by about 0.1"
     assert lesson["change"] < 0.02

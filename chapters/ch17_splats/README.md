@@ -218,8 +218,8 @@ some = Splats(torch.rand(60, 3, generator=random) - 0.5,
               torch.rand(60, 3, generator=random) * 0.08 + 0.005,
               torch.randn(60, 4, generator=random), torch.rand(60, generator=random),
               torch.rand(60, 3, generator=random))  # fmt: skip
-gap = (render_splats(some, size=48) - slow_render(some, 35.0, 25.0, 48)).abs().max().item()
-print(f"largest difference between both renderers: {gap:.3f} (0 to 1)")
+apart = (render_splats(some, size=48) - slow_render(some, 35.0, 25.0, 48)).abs().max().item()
+print(f"largest difference between both renderers: {apart:.3f} (0 to 1)")
 ```
 
 Expected output:
@@ -304,8 +304,8 @@ show(make_sheet(rows), "fitted", "The true chair and its splats from four new si
 Expected output:
 
 ```text
-3,000 splats, 9 s
-average error from four new sides: 0.0073
+3,000 splats, 4 s
+average error from four new sides: 0.0074
 ```
 
 ![The true chair and its splats from four new sides](expected/images/fitted.png)
@@ -554,10 +554,10 @@ print(f"autoencoder: {seconds:.0f} s")
 Expected output:
 
 ```text
-  step 100: loss 0.2786
+  step 100: loss 0.2767
   step 200: loss 0.1667
-  step 300: loss 0.2283
-autoencoder: 135 s
+  step 300: loss 0.2204
+autoencoder: 48 s
 ```
 
 Then the pictures and the splat decoder. The tokens are computed once, because the autoencoder is finished.
@@ -588,11 +588,11 @@ print(f"splat decoder: {seconds:.0f} s")
 Expected output:
 
 ```text
-2,400 pictures: 37 s
-  step 100: loss 0.0156
+2,400 pictures: 18 s
+  step 100: loss 0.0163
   step 200: loss 0.0140
-  step 300: loss 0.0090
-splat decoder: 148 s
+  step 300: loss 0.0086
+splat decoder: 104 s
 ```
 
 We test it with objects that it has never seen, drawn at a higher resolution than in the training.
@@ -621,8 +621,8 @@ show(make_sheet(rows), "decoded", "Six new objects and their splats, from the fr
 Expected output:
 
 ```text
-15,104 splats for each object on average
-average error: 0.0138 (one object by itself: 0.0073)
+15,105 splats for each object on average
+average error: 0.0140 (one object by itself: 0.0074)
 ```
 
 ![Six new objects and their splats, from the front and the back](expected/images/decoded.png)
@@ -798,9 +798,9 @@ print(f"file:  mesh {mesh_path.stat().st_size / 1e6:.2f} MB, "
 Expected output:
 
 ```text
-make:  mesh 1,553 ms, splats 23 ms
-parts: 1,000 triangles, 10,197 splats
-file:  mesh 0.14 MB, splats 0.69 MB
+make:  mesh 1,187 ms, splats 10 ms
+parts: 1,000 triangles, 10,086 splats
+file:  mesh 0.13 MB, splats 0.69 MB
 ```
 
 And the most important difference. We carry both objects into the evening. The mesh knows its material, so we can light it again. The splats know only the light of the studio.
