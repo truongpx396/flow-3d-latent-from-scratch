@@ -6,6 +6,8 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Four-photo test** (2026-12-25): added a page that asks people which photo a generated shape was made from, and a command that counts the answers. Automatic scores judge shapes badly, so people decide the main quality claim.
+- **Capstone budget** (2026-12-25): added the trial code, and measured how many tokens real furniture needs. It is about 3,000 per object, not 2,000. The one-day budget must be proven before chapters 12 to 15 depend on it.
 - **Debugging labs** (2026-12-25): added three broken models with guiding questions, hints and an automatic check. Learners can practice finding a fault before they meet one in their own work.
 - **Failure gallery** (2026-12-25): added eight pictures of common failures, each with a cause, a check and a fix. The chapters link to them from "Pitfalls". Learners can compare their screen with a picture.
 - **Help pages** (2026-12-25): added [troubleshooting](docs/troubleshooting.md) and [ten good habits](docs/patterns.md), and five missing words in the glossary. Learners can solve most problems alone.

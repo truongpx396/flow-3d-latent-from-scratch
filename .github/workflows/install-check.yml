@@ -5,7 +5,12 @@ name: Install check
 on:
   workflow_dispatch:
   pull_request:
-    paths: [pyproject.toml, uv.lock, .github/workflows/install-check.yml]
+    paths:
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/install-check.yml
+      - dev/trials/**
+      - tests/trials/**
 
 permissions:
   contents: read
@@ -32,3 +37,5 @@ jobs:
       - run: uv sync --locked --group geometry
       - name: Mitsuba draws a shape on the processor, and libigl agrees with our distances
         run: uv run --group geometry pytest -v chapters/ch02_storing_shapes chapters/ch03_training_data -m "not smoke" -k "mitsuba or libigl" -rs
+      - name: The budget trial reads, measures and photographs shapes correctly
+        run: uv run --group geometry pytest -v tests/trials -rs
