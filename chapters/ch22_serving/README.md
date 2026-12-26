@@ -330,6 +330,8 @@ furniture         3%     19%       19%
 
 Read the last row first: it shows how often we annoy a user with a good photo. Then look at the others. The two checks catch different objects, so together they are better than each alone. But look at the car: it never gets a warning. Our car is a low box with a smaller box on top, and to this small model, that is a perfectly good sofa.
 
+Your table may look different, because each training gives a slightly different model. We ran this lesson on a second computer, too. There, the ball and the ring got a warning for only 25% of the photos. In return, only 3% of the good furniture photos got one, instead of 19%. This is the usual trade: a stricter limit catches more strange photos, and it also annoys more people. With four photos of each object, single rows are rough numbers anyway.
+
 So the warning is a help, not a promise. That is why our page *always* names the kinds of objects that it knows, also without a warning.
 
 ## From a photo to a file
@@ -660,7 +662,7 @@ If you want to show your model to others, let a hosting service do the hard part
 |---|---|---|
 | How to use it | One command for each photo | A page that stays open |
 | Loading the model | For every photo | Once |
-| A photo without furniture | No warning | A warning, and always the list of known objects |
+| A photo without furniture | No warning | Often a warning, and always the list of known objects |
 | Weights on the graphics card | All networks | With `--small-memory`, only the one in use |
 | Shapes for the same photo and seed | – | Exactly the same |
 

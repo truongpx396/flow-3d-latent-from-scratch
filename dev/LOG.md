@@ -47,8 +47,10 @@ Copy this format:
   | Car | 0% | 0% | 0% |
   | Unseen furniture (should be 0%) | 3% | 19% | 19% |
 
+  The same lesson on a Windows machine of GitHub gave another model. With both checks together: ball 25%, ring 25%, bottle 75%, cross, plane and dog 100%, car 0%, and furniture 3%. So on average, strange objects got a warning for 82% of the photos on the laptop, and for 61% on Windows
+
 - Cost: free
-- Decision: keep both checks, because they catch different objects. The car is never noticed, and about one good photo in five gets a needless warning. So the page always names the objects that the model knows, also without a warning. Test again with real photos and the full-size model.
+- Decision: keep both checks, because they catch different objects. The gap between strange objects and furniture is large in both runs, but the single rows are not stable. So the lesson test now checks the gap, and no longer counts the objects. The car is never noticed, and up to one good photo in five gets a needless warning. So the page always names the objects that the model knows, also without a warning. Test again with real photos and the full-size model.
 
 ## 2026-12-26: a web page without Gradio
 
