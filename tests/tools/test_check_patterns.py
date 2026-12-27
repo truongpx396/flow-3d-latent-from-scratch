@@ -38,7 +38,7 @@ def test_removed_code_is_found(project):
 def test_planned_chapters_are_marked(project):
     page = project / "docs" / "patterns.md"
     text = page.read_text(encoding="utf-8")
-    page.write_text(text.replace("chapter 18 (planned)", "chapter 18"), encoding="utf-8")
+    page.write_text(text.replace("chapter 20 (planned)", "chapter 20"), encoding="utf-8")
     assert any("is not written yet, so add" in p for p in patterns.problems(project))
     page.write_text(text.replace("chapter 02", "chapter 02 (planned)"), encoding="utf-8")
     assert any("exists now, so remove" in p for p in patterns.problems(project))

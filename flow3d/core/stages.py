@@ -20,26 +20,6 @@ from flow3d.core.settings import SettingsError
 
 KINDS = ("shape_source", "autoencoder", "generator", "decoder", "reporter")
 
-# Names that arrive in later chapters, so an early choice gives a helpful message.
-COMING = {
-    ("shape_source", "toy_furniture"): 8,
-    ("shape_source", "mesh_folder"): 3,
-    ("shape_source", "pack"): 3,
-    ("autoencoder", "dense"): 6,
-    ("autoencoder", "vecset"): 9,
-    ("autoencoder", "sparse"): 13,
-    ("autoencoder", "materials"): 15,
-    ("generator", "dense_flow"): 7,
-    ("generator", "vecset_flow"): 10,
-    ("generator", "photo_flow"): 11,
-    ("generator", "two_stage"): 14,
-    ("generator", "three_stage"): 15,
-    ("generator", "few_step"): 19,
-    ("decoder", "clean_mesh"): 16,
-    ("decoder", "splats"): 17,
-    ("reporter", "full"): 18,
-}
-
 _REGISTRY: dict[tuple[str, str], type] = {}
 
 
@@ -182,6 +162,13 @@ class Generator(nn.Module):
         """
         return [("generator", self, lambda model, latent, seen: model.loss(latent, seen))]
 
+    def prepare(self, latent: Latent, photos: torch.Tensor | None, folder: Path) -> None:
+        """Called once before the training, with all training latents. Most need nothing."""
+
+    def preparation_seconds(self, some: Latent, photo: torch.Tensor | None) -> float:
+        """How long `prepare` will take, measured with one batch."""
+        return 0.0
+
     def loss(self, latent: Latent, condition: torch.Tensor | None = None) -> torch.Tensor:
         """One number to make smaller during training."""
         raise NotImplementedError
@@ -243,8 +230,6 @@ def find(kind: str, name: str) -> type:
     load_all()
     if (kind, name) in _REGISTRY:
         return _REGISTRY[(kind, name)]
-    if (kind, name) in COMING:
-        raise SettingsError(f"{kind} {name!r} is built in chapter {COMING[(kind, name)]:02d}")
     known = names(kind)
     close = difflib.get_close_matches(name, known, n=1)
     hint = f" Did you mean {close[0]!r}?" if close else ""

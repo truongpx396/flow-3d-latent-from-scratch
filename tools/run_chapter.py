@@ -13,8 +13,10 @@ import datetime
 import io
 import os
 import platform
+import re
 import shutil
 import sys
+import tempfile
 import time
 import types
 from pathlib import Path
@@ -59,6 +61,11 @@ def run_lesson(chapter: Path, pictures: Path, skip: tuple = ("gpu", "long")) -> 
     return lesson.__dict__, printed
 
 
+def tidy(text: str) -> str:
+    """Write TEMP for a temporary folder: its long name differs on every computer."""
+    return re.sub(rf"(/private)?{re.escape(tempfile.gettempdir())}/(tmp\w+/)?", "TEMP/", text)
+
+
 def record(chapter: Path) -> float:
     """Run a lesson and save its outputs. Returns the seconds it took."""
     images = chapter / "expected" / "images"
@@ -81,7 +88,7 @@ def record(chapter: Path) -> float:
         "Your numbers may differ a little.\n"
     ]
     for key, text in zip(keys, printed, strict=True):
-        body = f"\n```text\n{text}\n```\n" if text else "\nNo output.\n"
+        body = f"\n```text\n{tidy(text)}\n```\n" if text else "\nNo output.\n"
         parts.append(f"\n<!-- cell {key} -->\n{body}")
     (chapter / "expected" / "outputs.md").write_text("".join(parts), encoding="utf-8", newline="\n")
     return seconds

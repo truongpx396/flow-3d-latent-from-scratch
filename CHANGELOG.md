@@ -6,6 +6,13 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Chapters 18, 19 and 22** (2026-12-26): added as drafts, with tests, quizzes, exercises and worked solutions. They judge a model fairly, teach it to need fewer steps, and put it on a page that turns a photo into a 3D file. Until now, learners could train a model, but not say how good it is.
+- **`flow3d eval`** (2026-12-26): writes a full report, or compares two runs. For each score, it says whether the difference is real or luck. Small tests show large differences by chance, and learners should not believe them.
+- **`flow3d train distill`** (2026-12-26): makes a fast copy of a finished run. In our small test, the copy made shapes 8.5 times as fast, and no quality score changed for certain.
+- **`flow3d demo`** (2026-12-26): opens a page on your own computer. It names the objects that the model knows, warns about other photos, and marks each file as generated. No photo is saved.
+- **`flow3d train`** (2026-12-26): the settings check now accepts `train.stage = "material_generator"`, which is the real name of that stage. Before, it accepted only a name that did not work.
+- **Debugging lab 6** (2026-12-26): added a training that goes on after a break, with a low loss and bad shapes. Long runs on rented computers are often interrupted, so learners should know this mistake.
+- **Report card** (2026-12-26): added four optional scores for variety, photos, loose parts and generator speed. Older reports stay valid.
 - **Chapters 16 and 17** (2026-12-26): added as drafts, with tests, quizzes, exercises and worked solutions. They turn a generated shape into a clean mesh with materials, or into Gaussian splats. Until now, a result was a heavy, plain mesh.
 - **`flow3d export`** (2026-12-26): writes `.glb` files with materials, and `.ply` files with splats. It also reports how far the surface moved, so that nobody loses detail without noticing.
 - **`flow3d view`** (2026-12-26): now shows splat files, too. The viewer is our own and works without the internet.

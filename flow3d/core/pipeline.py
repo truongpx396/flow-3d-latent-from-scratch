@@ -225,6 +225,8 @@ class Pipeline:
         if self._scale is not None:
             named = {"mean": self._scale[0], "std": self._scale[1]}
             self.folder.save("latent_scale", 0, named, self.source.card)
+        if not self.folder.finished("generator"):
+            self.generator.prepare(latent, photos, self.folder.path / "checkpoints")
 
         for stage, part, measure in self.generator.parts():
             steps = self._steps(stage)
@@ -296,6 +298,8 @@ class Pipeline:
             seen = self.photos("train")
             seen = None if seen is None else seen[repeat, 0]
             taken = self.settings.structure is not None and self.settings.structure.from_run
+            if left("generator"):
+                total.minutes += self.generator.preparation_seconds(fake, seen) / 60
             for stage, part, measure in self.generator.parts():
                 if stage in names and left(stage) and not (taken and "structure" in stage):
 
@@ -337,8 +341,7 @@ class Pipeline:
     @torch.no_grad()
     def rebuild(self, shapes: GridField) -> GridField:
         """Squeeze and unpack shapes, to see what the autoencoder loses."""
-        latent = self.autoencoder.encode(shapes.to(self.device))
-        return self._result(self.autoencoder.decode(latent), latent)
+        return self.unpack(self.autoencoder.encode(shapes.to(self.device)))
 
     @staticmethod
     def _result(field: stages.Field, latent: Latent) -> stages.Field:
@@ -353,20 +356,35 @@ class Pipeline:
             field.extra = field.extra | {name: v.cpu() for name, v in known.items()}
         return field
 
+    def _photos_for(self, count: int, condition):
+        """The given photos. Without any, a photo-guided generator gets those of the test shapes."""
+        if condition is None and self.photos("test") is not None:
+            photos = self.photos("test")
+            condition = photos[torch.arange(count) % len(photos), 0]
+        return condition
+
     @torch.no_grad()
+    def new_latent(self, seed: int, count: int, condition=None) -> Latent:
+        """New latents from the generator, with their scale."""
+        condition = self._photos_for(count, condition)
+        latent = self.generator.sample(condition, seed, count)
+        if self._scale is not None:
+            latent.mean, latent.std = self._scale
+        return latent
+
+    @torch.no_grad()
+    def unpack(self, latent: Latent) -> GridField:
+        """Turn latents into shapes."""
+        return self._result(self.autoencoder.decode(latent), latent)
+
     def sample(self, seed: int, count: int, condition=None) -> tuple[GridField, float]:
         """New shapes, and the seconds it took to make them.
 
         A photo-guided generator gets the first photos of the test shapes, unless it is told more.
         """
-        if condition is None and self.photos("test") is not None:
-            photos = self.photos("test")
-            condition = photos[torch.arange(count) % len(photos), 0]
+        condition = self._photos_for(count, condition)  # before the clock starts
         start = time.perf_counter()
-        latent = self.generator.sample(condition, seed, count)
-        if self._scale is not None:
-            latent.mean, latent.std = self._scale
-        field = self._result(self.autoencoder.decode(latent), latent)
+        field = self.unpack(self.new_latent(seed, count, condition))
         return field, time.perf_counter() - start
 
     def peak_memory_gb(self) -> float:

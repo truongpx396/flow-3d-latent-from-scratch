@@ -401,3 +401,107 @@ label = "measured"
 run = "chapters/ch17_splats/expected/outputs.md"
 hardware = "Apple laptop, 12 cores, no graphics card used"
 date = 2026-12-26
+
+[[target]]
+id = "ch18.alarms"
+owner = "ch18"
+source = "US7.2"
+what = "False alarms when both models are equal"
+low = 0
+high = 0.12
+unit = "share"
+label = "measured"
+run = "chapters/ch18_evaluation/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch18.found"
+owner = "ch18"
+source = "US7.2"
+what = "A real difference of 0.02 in the score that the test finds with pairs"
+low = 0.6
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch18_evaluation/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch18.minutes"
+owner = "ch18"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch18_evaluation/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch19.overlap"
+owner = "ch19"
+source = "US7.3"
+what = "Average overlap of the student's shapes (4 steps) with those of its teacher (24 steps)"
+low = 0.85
+high = 1
+unit = "share"
+label = "measured"
+run = "chapters/ch19_few_steps/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch19.minutes"
+owner = "ch19"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 2
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch19_few_steps/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch22.difference"
+owner = "ch22"
+source = "US7.4"
+what = "Largest difference between the normal and the small-memory mode"
+low = 0
+high = 0.0001
+unit = ""
+label = "measured"
+run = "chapters/ch22_serving/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch22.seconds"
+owner = "ch22"
+source = "SC-011"
+what = "Time from the photo to the 3D file, small model"
+low = 0
+high = 2
+unit = "seconds"
+label = "measured"
+run = "chapters/ch22_serving/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26
+
+[[target]]
+id = "ch22.minutes"
+owner = "ch22"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 3
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch22_serving/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-26

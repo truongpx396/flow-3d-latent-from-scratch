@@ -238,6 +238,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 
 - **Decision**: Zensical (MIT) for the site, Gradio (Apache-2.0) for the photo-to-3D demo, and Hugging Face Hub for checkpoints and data packs with checksums.
 - **Rationale**: ✅ Zensical 0.1.8 is current, and Material for MkDocs is in maintenance mode. Gradio gives image upload and a 3D viewer in one short file.
+- **Changed on 2026-12-26 (chapter 22)**: the local demo uses the small web server of Python itself. It needs no extra install, and learners can read every line that touches a photo. Gradio stays in the optional guide for putting a demo online. See `dev/LOG.md`.
 - **Fallback**: `mkdocs-material` reads nearly the same settings, if Zensical lacks something.
 - **Project licenses**: Apache-2.0 for code and CC BY 4.0 for text, as in Omni-from-Scratch.
 

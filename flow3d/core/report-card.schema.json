@@ -51,6 +51,8 @@
         "samples": { "type": "integer", "minimum": 1 },
         "coverage": { "$ref": "#/$defs/range01" },
         "nearest_train_fscore": { "$ref": "#/$defs/range01" },
+        "nearest_neighbor_accuracy": { "$ref": "#/$defs/range01" },
+        "photo_fscore": { "$ref": "#/$defs/range01" },
         "image_similarity": { "$ref": "#/$defs/range" },
         "human_match_rate": { "$ref": "#/$defs/range01" },
         "human_raters": { "type": "integer", "minimum": 1 }
@@ -62,6 +64,7 @@
       "properties": {
         "valid_file_rate": { "type": "number", "minimum": 0, "maximum": 1 },
         "clean_closed_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "one_piece_rate": { "type": "number", "minimum": 0, "maximum": 1 },
         "median_faces": { "type": "integer", "minimum": 0 }
       }
     },
@@ -70,6 +73,7 @@
       "required": ["seconds_per_asset", "sampling_steps", "peak_memory_gb"],
       "properties": {
         "seconds_per_asset": { "type": "number", "minimum": 0 },
+        "generator_seconds": { "type": "number", "minimum": 0 },
         "sampling_steps": { "type": "integer", "minimum": 1 },
         "peak_memory_gb": { "type": "number", "minimum": 0 }
       }

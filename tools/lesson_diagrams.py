@@ -405,7 +405,71 @@ def ch17_overview() -> Diagram:
     return d
 
 
+def ch18_overview() -> Diagram:
+    """Both halves of a model go through checks into one report card."""
+    d = Diagram(880, 300, "The autoencoder and the generator go through different checks, and all "
+                "results meet in one report card")  # fmt: skip
+    d.box("coder", 10, 40, "Autoencoder:\nrebuilt shapes", "network", width=145)
+    d.box("maker", 10, 180, "Generator:\nnew shapes", "network", width=145)
+    checks = (("Close to the original?\nSharp edges?", 40, "coder"),
+              ("Varied? Copied?\nFits the photo?", 125, "maker"),
+              ("Good files?\nFast? Small?", 210, "maker"))  # fmt: skip
+    d.box("report", 520, 125, "Report card:\nnumbers and pictures", "file", width=170)
+    for words, y, owner in checks:
+        d.box(words, 250, y, words, "loss", width=190)
+        d.arrow(owner, words)
+        d.arrow(words, "report")
+    d.box("people", 755, 40, "People:\nfour photos", "step", width=115)
+    d.box("compare", 755, 210, "Real or luck?\ntwo models", "step", width=115)
+    d.arrow("report", "people")
+    d.arrow("report", "compare")
+    return d
+
+
+def ch19_overview() -> Diagram:
+    """A teacher marks points on its path, and a student learns the jumps."""
+    d = Diagram(880, 230, "A teacher with many steps saves points of its path, and a student "
+                "learns to jump from one point to the next")  # fmt: skip
+    d.box("noise", 10, 85, "Noise", "noise", width=90)
+    d.box("teacher", 150, 85, "Teacher:\n24 short steps", "network", width=160)
+    d.box("paths", 360, 85, "Saved points\nof each path", "file", width=140)
+    d.box("student", 550, 85, "Student:\n4 long jumps", "network", width=150)
+    d.box("compare", 750, 20, "Quality:\nsame shape?", "loss", width=120)
+    d.box("speed", 750, 150, "Speed:\nseconds", "loss", width=120)
+    d.arrow("noise", "teacher")
+    d.arrow("teacher", "paths")
+    d.arrow("paths", "student")
+    d.arrow("student", "compare")
+    d.arrow("student", "speed")
+    return d
+
+
+def ch22_overview() -> Diagram:
+    """The way of a photo through the demo. Everything stays on one computer."""
+    d = Diagram(880, 250, "A browser sends a photo to a small server on the same computer. The "
+                "model makes a file, and two checks may add a warning")  # fmt: skip
+    d.box("page", 10, 95, "Page in\nyour browser", "step", width=130)
+    d.box("cut", 195, 95, "Cut out\nthe object", "step", width=120)
+    d.box("maker", 370, 20, "Generator\n(visits first)", "network", width=140)
+    d.box("decoder", 560, 20, "Decoder\n(visits second)", "network", width=145)
+    d.box("file", 750, 20, "Clean .glb,\nlabelled", "file", width=120)
+    d.box("before", 370, 170, "Unusual photo?", "loss", width=140)
+    d.box("after", 560, 170, "Does it fit\nthe photo?", "loss", width=145)
+    d.box("warn", 750, 170, "Warning", "step", width=120)
+    d.arrow("page", "cut")
+    d.arrow("cut", "maker")
+    d.arrow("maker", "decoder")
+    d.arrow("decoder", "file")
+    d.arrow("cut", "before")
+    d.arrow("before", "after")
+    d.arrow("after", "warn")
+    return d
+
+
 DIAGRAMS = {
+    "chapters/ch22_serving/images/overview.svg": ch22_overview,
+    "chapters/ch19_few_steps/images/overview.svg": ch19_overview,
+    "chapters/ch18_evaluation/images/overview.svg": ch18_overview,
     "chapters/ch17_splats/images/overview.svg": ch17_overview,
     "chapters/ch16_clean_mesh/images/overview.svg": ch16_overview,
     "chapters/ch15_materials/images/overview.svg": ch15_overview,

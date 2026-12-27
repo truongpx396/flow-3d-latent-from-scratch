@@ -1,0 +1,38 @@
+# The teacher of this chapter: milestone M2 from chapter 07. The student copies these settings.
+
+[run]
+name = "ch19"
+size = "smoke"
+seed = 0
+
+[data]
+source = "formula"       # spheres, boxes, cylinders, rings and capsules
+grid = 32
+train_shapes = 4000
+test_shapes = 256
+
+[autoencoder]
+name = "dense"           # chapter 06
+latent_tokens = 64
+latent_channels = 8
+width = 32
+
+[generator]
+name = "dense_flow"      # chapter 07
+width = 128
+layers = 4
+heads = 4
+predict = "velocity"
+
+[train]
+steps = 1200
+autoencoder_steps = 200
+batch_size = 64
+max_minutes = 25
+
+[optim]
+lr = 2e-3
+
+[sample]
+steps = 24
+count = 16

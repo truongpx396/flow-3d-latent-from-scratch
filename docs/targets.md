@@ -126,3 +126,26 @@ A range allows for luck and for different computers. Your result should lie insi
 |---|---|---|---|
 | Average difference between pictures of splats and of the true object, unseen toy furniture | 0.005 to 0.03 | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
 | Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 18
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| False alarms when both models are equal | 0% to 12% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| A real difference of 0.02 in the score that the test finds with pairs | 60% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 19
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Average overlap of the student's shapes (4 steps) with those of its teacher (24 steps) | 85% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time to run the whole chapter | 2 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 22
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Largest difference between the normal and the small-memory mode | 0 to 0.0001 | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time from the photo to the 3D file, small model | 0 to 2 seconds | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+| Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |

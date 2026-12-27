@@ -46,6 +46,12 @@ width = 512
 layers = 12
 heads = 8
 
+[distill]                        # only for "few_step", written by `flow3d train distill`
+from_run = "runs/m3-image-to-3d" # the finished run of the teacher
+generator = "photo_flow"         # dense_flow | vecset_flow | photo_flow: the teacher's generator
+paths = 2000                     # walks of the teacher to learn from
+teacher_steps = 24               # steps of each walk, a multiple of sample.steps
+
 [decoder]
 name = "simple"                  # simple | clean_mesh | splats
 faces = 20000                    # triangles in the finished mesh, for "clean_mesh"
@@ -60,7 +66,7 @@ drop_rate = 0.1                  # needed for guidance
 
 [train]
 stage = "generator"              # autoencoder | generator | structure_autoencoder |
-                                 # structure_generator | material_generator | splats | distill
+                                 # structure_generator | material_generator | splats
 steps = 100000
 autoencoder_steps = 0            # 0 means: the same as steps
 max_minutes = 720                # stops and saves here, even when steps are left
@@ -96,8 +102,9 @@ count = 16                       # shapes to make for the report
 - `width` must divide evenly by `heads`, in both `[generator]` and `[structure]`.
 - `photo_flow` needs an image encoder. Every other generator so far must have `"none"`.
 - `[structure]` is required for `two_stage` and `three_stage`, and an error otherwise. `structure.from_run` names a finished run whose structure models are taken over instead of trained.
+- `[distill]` is required for `few_step`, and an error otherwise. The student copies the form of its teacher, so staged generators cannot be teachers yet.
 - `three_stage` needs `autoencoder.name = "materials"`.
-- `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. A name whose chapter is not finished yet is an error that says which chapter adds it.
+- `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. All names in the lists above work now. An unknown name is an error with a suggestion.
 - A smoke file must not need a download or a GPU.
 - Only `train.max_minutes`, `train.save_every_minutes` and `train.stage` may change when a run is resumed. Any other change would make the result impossible to repeat.
 - The numbers above show the format. They are not tuned values.

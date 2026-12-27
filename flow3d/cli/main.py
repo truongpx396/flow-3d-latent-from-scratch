@@ -21,13 +21,14 @@ COMMANDS = {
     "data": ("flow3d.cli.data", "clean 3D files, and say what was repaired or rejected"),
     "fetch": ("flow3d.cli.fetch", "download a checkpoint or data pack"),
     "milestone": ("flow3d.cli.milestone", "train a milestone model and make its gallery"),
+    "eval": ("flow3d.cli.eval", "score a finished run, or compare two runs fairly"),
+    "demo": ("flow3d.cli.demo", "open a page that turns a photo into a 3D file"),
     "bench": ("flow3d.cli.bench", "measure each way to train faster on this computer"),
     "speedrun": ("flow3d.cli.speedrun", "run the whole project with one command"),
 }
 
 # Promised by the command contract, and built in a later chapter.
-COMING = {"eval": 18}
-COMING |= {"plan": 23, "demo": 20, "submit": 23}
+COMING = {"plan": 20, "submit": 23}
 
 MEMORY_FIXES = """Try these in order, and stop at the first one that works:
   1. Close other programs that use the same memory.

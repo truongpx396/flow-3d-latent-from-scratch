@@ -1,9 +1,11 @@
 """One source file makes every view of a chapter, and outdated views are found."""
 
 import json
+import tempfile
 
 import build_chapters as build
 import pytest
+from run_chapter import tidy
 
 MAIN = """# %% [markdown]
 # # Tiny lesson
@@ -157,3 +159,10 @@ def test_wrong_export_path_is_refused(project):
     main.write_text(text, encoding="utf-8")
     with pytest.raises(SystemExit, match="wrong export tag"):
         run(project)
+
+
+def test_recordings_do_not_name_temporary_folders():
+    """These names differ on every computer, and they mean nothing to a reader."""
+    folder = f"{tempfile.gettempdir()}/tmpar5f_4f8"
+    assert tidy(f"taken from {folder}/ch19, done") == "taken from TEMP/ch19, done"
+    assert tidy("runs/ch19 stays") == "runs/ch19 stays"

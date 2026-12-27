@@ -1,0 +1,74 @@
+[[question]]
+ask = "Why does a normal flow model make bad shapes with one single step?"
+choices = [
+    "The first arrow points to an average of many shapes",
+    "One step is too short to leave the noise",
+    "The decoder needs several latents",
+]
+answer = 0
+why = [
+    "At the start, the model sees only noise. Its best guess lies in the middle of everything.",
+    "One step covers the whole way from noise to data.",
+    "The decoder always gets one latent, whatever the number of steps.",
+]
+section = "Where the time goes"
+
+[[question]]
+ask = "What does the student learn in this chapter?"
+choices = [
+    "The arrow at the start of each step, like the teacher",
+    "The finished shapes of the training set",
+    "The average arrow of a whole jump",
+]
+answer = 2
+why = [
+    "Then it would be a copy with the same problem.",
+    "It never sees them. It learns only from the paths of the teacher.",
+    "Following the average arrow leads exactly to the next landmark, even when the path is bent.",
+]
+section = "Where the time goes"
+
+[[question]]
+ask = "The teacher asks its network twice per step, because it uses guidance. Why does the student ask only once?"
+choices = [
+    "It ignores the photo",
+    "Its lessons come from walks that already contain the guidance",
+    "It has two networks",
+]
+answer = 1
+why = [
+    "It sees the photo in every jump.",
+    "The landmarks lie where the guided teacher walked. So the guidance is baked in.",
+    "It has one network of the same size as the teacher.",
+]
+section = "A student for real generators"
+
+[[question]]
+ask = "A student with 4 jumps is nearly as good as its teacher with 25 steps, and much faster. What else must you compare it with?"
+choices = [
+    "Nothing else, the result is clear",
+    "The teacher with 4 and with 8 steps",
+    "A larger teacher",
+]
+answer = 1
+why = [
+    "Perhaps the teacher itself needs far fewer than 25 steps.",
+    "This is the cheapest way to save time. Distillation is only useful when it beats it.",
+    "A larger teacher answers another question.",
+]
+section = "Speed and quality, always together"
+
+[[question]]
+ask = "You go from 100 looks at the network to 4, but the whole model is only 8 times faster. Why?"
+choices = [
+    "The student has a larger network",
+    "The distillation has failed",
+    "The decoder takes as long as before",
+]
+answer = 2
+why = [
+    "Teacher and student have the same size.",
+    "Failure would show in the quality, not in the time.",
+    "Only the generator became faster. The rest of the time stays.",
+]
+section = "Speed and quality, always together"

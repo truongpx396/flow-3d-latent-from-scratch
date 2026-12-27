@@ -1,0 +1,74 @@
+[[question]]
+ask = "A chair without a leg gets an F-score of 0.95. Why so high?"
+choices = [
+    "The F-score has a mistake",
+    "A leg is only a small part of the surface, and the rest fits",
+    "The tolerance is too small",
+]
+answer = 1
+why = [
+    "It does exactly what it promises: it counts points.",
+    "The score is an average over the whole surface. It does not know what is important.",
+    "A smaller tolerance would make the score lower, but not because of the leg.",
+]
+section = "Break a chair on purpose"
+
+[[question]]
+ask = "The nearest-neighbor accuracy of a generator is 98%. What does that mean?"
+choices = [
+    "98% of its shapes are good",
+    "It copies the training shapes",
+    "Its shapes are easy to tell apart from real ones",
+]
+answer = 2
+why = [
+    "This score is best at 50%, not at 100%.",
+    "Copies of training shapes look like real shapes, so they get a value near 50%.",
+    "Almost every shape has its nearest neighbor in its own set, so both sets differ.",
+]
+section = "Score a whole set: variety"
+
+[[question]]
+ask = "Half of the new shapes have a very similar training shape. Is the model copying?"
+choices = [
+    "Only if unseen real shapes have one much less often",
+    "Yes, always",
+    "No, because 50% is pure luck",
+]
+answer = 0
+why = [
+    "Simple objects look alike. Unseen real shapes show how often this happens without copying.",
+    "Two simple stools look alike, even when nobody copied.",
+    "The 50% belong to another score, the nearest-neighbor accuracy.",
+]
+section = "Is it a copy?"
+
+[[question]]
+ask = "The range of a difference goes from −0.01 to +0.04. What may you say?"
+choices = [
+    "The new model is better by 0.015",
+    "We have not found a real difference with this test",
+    "Both models are equally good",
+]
+answer = 1
+why = [
+    "The range contains 0, so this gain can be luck.",
+    "More objects would make the range smaller. Then a difference may appear.",
+    "Our test is too small to know that.",
+]
+section = "Is the difference real?"
+
+[[question]]
+ask = "Why do we give both models the same photos?"
+choices = [
+    "It saves memory",
+    "It makes the scores higher",
+    "Hard photos are hard for both, and this cancels out in the difference",
+]
+answer = 2
+why = [
+    "The memory stays the same.",
+    "The scores stay the same. Only the range gets smaller.",
+    "With pairs, small gains become visible with fewer objects.",
+]
+section = "Is the difference real?"

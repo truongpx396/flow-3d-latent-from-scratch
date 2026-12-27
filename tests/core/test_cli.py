@@ -87,6 +87,38 @@ def test_sample_from_a_photo(config, capsys):
     assert "missing.jpg was not found" in capsys.readouterr().err
 
 
+def test_eval_distill_and_demo(config, monkeypatch, capsys):
+    """One photo model gets a report, a fast copy, a fair comparison, a people test and a page."""
+    more = ["data.test_shapes=48"]  # the people test needs several of each kind
+    follow = ["generator.name=photo_flow", "condition.image_encoder=scratch:tiny"]
+    assert (
+        train(config, "autoencoder.name=vecset", "data.source=toy_furniture", *follow, *more) == 0
+    )
+    run = config.parent / "runs" / "tiny"
+    assert main(["eval", "--run", str(run)]) == 0
+    assert (run / "images/report.png").exists()
+    fast = ["train", "distill", "--teacher", str(run), "--runs", str(run.parent)]
+    assert main([*fast, "distill.paths=8", "distill.teacher_steps=4", "sample.steps=2"]) == 0
+    copy = run.parent / "tiny-fast"
+    capsys.readouterr()
+    compare = ["eval", "--run", str(copy), "--compare", str(run), "--count", "8", "--seeds", "1"]
+    assert main(compare) == 0
+    shown = capsys.readouterr().out
+    assert "generator alone:" in shown and "times as fast" in shown
+    assert len(json.loads((copy / "comparison.json").read_text(encoding="utf-8"))["scores"]) > 3
+    assert main(["eval", "--run", str(run), "--people", "2"]) == 0
+    assert (run / "people/items.csv").exists()
+    assert main(["train", "distill", "--teacher", str(copy)]) == 2
+    assert "fast copy already" in capsys.readouterr().err
+
+    from http.server import ThreadingHTTPServer
+
+    monkeypatch.setattr(ThreadingHTTPServer, "serve_forever", lambda self: None)
+    assert main(["demo", "--run", str(run), "--port", "0", "--no-open"]) == 0
+    shown = capsys.readouterr().out
+    assert "http://127.0.0.1:" in shown and "chair" in shown
+
+
 def test_a_model_without_photos_cannot_follow_one(config, capsys):
     from flow3d.cli.milestone import ROOT
 
@@ -182,7 +214,11 @@ def test_other_settings_start_their_own_run(config):
         (["speedrun", "--size", "pro"], "Chapter 23"),
         (["milestone", "m1", "--continue", "--resume", "x"], "not both"),
         (["milestone", "m1", "--stop-after", "0"], "more than 0"),
-        (["eval"], "chapter 18"),
+        (["eval", "--run", "nowhere"], "not a run folder"),
+        (["demo", "--run", "nowhere"], "not a run folder"),
+        (["train", "distill"], "--teacher"),
+        (["train", "distill", "--teacher", "nowhere"], "not a run folder"),
+        (["plan"], "chapter 20"),
         (["export", "--run", "nowhere"], "not a run folder"),
         (["jump"], "invalid choice"),
     ],
@@ -196,7 +232,7 @@ def test_wrong_setting_gets_a_suggestion(config, capsys):
     assert train(config, "train.batchsize=8") == 2
     assert "batch_size" in capsys.readouterr().err
     assert train(config, "generator.name=few_step") == 2
-    assert "chapter 19" in capsys.readouterr().err
+    assert "--teacher" in capsys.readouterr().err
 
 
 def test_long_run_without_yes_leaves_no_folder(config, monkeypatch, capsys):
