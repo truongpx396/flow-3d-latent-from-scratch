@@ -29,7 +29,7 @@ Lines marked *planned* name a chapter that is not written yet.
 
 - **Why:** the decoder makes every shape. No generator can be better than its decoder.
 - **How:** rebuild unseen shapes first. Only when they look good, look at new shapes.
-- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L342) squeezes and unpacks real shapes.
+- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L347) squeezes and unpacks real shapes.
 - **Learn it in:** chapter 06, chapter 07
 
 ## 5. Change one thing at a time
@@ -43,7 +43,7 @@ Lines marked *planned* name a chapter that is not written yet.
 
 - **Why:** a fixed encoder gives the same latents every time. Computing them again in each step wastes hours.
 - **How:** encode all training shapes once, keep the result, and train on that.
-- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L159) encodes every training shape a single time.
+- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L163) encodes every training shape a single time.
 - **Learn it in:** chapter 07, chapter 08
 
 ## 7. Start small and grow
@@ -51,7 +51,7 @@ Lines marked *planned* name a chapter that is not written yet.
 - **Why:** a small run shows most mistakes in minutes. A large run shows the same ones after a day.
 - **How:** make the smallest version work first. Then grow the shapes, the network or the grid, and check again.
 - **See the code:** [`size = "smoke"`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch07_latent_generator/configs/smoke.toml#L5) marks the small settings that each chapter has.
-- **Learn it in:** chapter 00, chapter 20 (planned)
+- **Learn it in:** chapter 00, chapter 20
 
 ## 8. Estimate the cost before you train
 

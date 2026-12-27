@@ -120,14 +120,22 @@ def speed_up(loss: Callable, settings: Settings) -> Callable:
     return with_speed(loss, speed)
 
 
-def add_gradients(model: nn.Module, loss: Callable, step: int, parts: int) -> float:
-    """The gradients of one step, worked out in one or more smaller batches. Returns the loss."""
-    total = 0.0
-    for part in range(parts):
+def add_gradients(model: nn.Module, loss: Callable, step: int, parts: int, seed: int = 0) -> float:
+    """The gradients of one step, worked out in one or more smaller batches. Returns the loss.
+
+    Several workers share the parts, and add up their gradients. Every part has its own random
+    numbers, so it does not matter who works it out: the result is the same (chapter 20).
+    """
+    from flow3d.train.distributed import sum_gradients, team
+
+    total, (me, workers) = 0.0, team()
+    for part in range(me, parts, workers):
+        if part > 0:
+            set_seed(seed + part * 10**12)
         value = loss(model, step * parts + part) / parts
         value.backward()
         total += value.item()
-    return total
+    return sum_gradients(model, total)
 
 
 def _pack(model: nn.Module, average: nn.Module, optimizer: torch.optim.Optimizer) -> dict:
@@ -163,6 +171,8 @@ def fit(
     `loss(model, step)` picks a batch and returns one number to make smaller. `stop_at` is a moment
     of time.perf_counter() at which this session saves and stops, whatever is left to do.
     """
+    from flow3d.train.distributed import anybody, team
+
     saved = run.newest(stage)
     if run.finished(stage) and saved and int(saved[1]["step"]) >= steps:
         model.load_state_dict(averaged_weights(saved[0]))
@@ -189,6 +199,7 @@ def fit(
     run.cut_log(stage, start)  # a killed run may have logged steps that it did not save
 
     watch, last_save, recent = Stopwatch(run, stage), time.perf_counter(), []
+    device = next(model.parameters()).device
 
     def save(step: int) -> None:
         run.save(stage, step, _pack(model, average, optimizer), card)
@@ -196,14 +207,16 @@ def fit(
 
     with stop_politely() as asked_to_stop:
         for step in range(start, steps):
-            set_seed(settings.run.seed * 1_000_003 + step)
+            seed = settings.run.seed * 1_000_003 + step
+            set_seed(seed)
             for group in optimizer.param_groups:
                 group["lr"] = learning_rate(step, steps, o.lr, o.warmup_steps)
             optimizer.zero_grad()
             try:
-                value = add_gradients(model, loss, step, parts)
+                value = add_gradients(model, loss, step, parts, seed)
             except KeyboardInterrupt:  # nothing has changed in this step yet
-                save(step)
+                if team()[1] == 1:  # in a team, the others may be gone already
+                    save(step)
                 raise
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
@@ -217,25 +230,32 @@ def fit(
                 run.log(stage, step + 1, loss=round(shown, 6), minutes=round(watch.minutes(), 3))
                 say(f"  {stage}: step {step + 1}/{steps}, loss {shown:.4f}")
                 recent = []
-            left = step + 1 < steps
-            if left and asked_to_stop():
+            left, now = step + 1 < steps, time.perf_counter()
+            stop, over, limit, due = anybody(  # several workers must all decide the same
+                asked_to_stop(),
+                stop_at is not None and now > stop_at,
+                watch.minutes() > settings.train.max_minutes,
+                now - last_save > settings.train.save_every_minutes * 60,
+                device=device,
+            )
+            if left and stop:
                 save(step + 1)
                 say(f"  {stage}: saved at step {step + 1} of {steps}")
                 raise KeyboardInterrupt
-            if left and stop_at is not None and time.perf_counter() > stop_at:
+            if left and over:
                 save(step + 1)
                 raise TimeIsUp(
                     f"this session is over. {stage} is saved at step {step + 1} of {steps}. "
                     "Start the same command again with --continue."
                 )
-            if left and watch.minutes() > settings.train.max_minutes:
+            if left and limit:
                 save(step + 1)
                 raise TimeIsUp(
                     f"{stage} reached the limit of {settings.train.max_minutes:g} minutes at "
                     f"step {step + 1} of {steps}. It is saved. Resume with a higher "
                     "train.max_minutes, or use fewer steps."
                 )
-            if time.perf_counter() - last_save > settings.train.save_every_minutes * 60:
+            if due:
                 save(step + 1)
                 last_save = time.perf_counter()
     save(steps)

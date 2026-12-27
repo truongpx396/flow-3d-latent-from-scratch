@@ -27,6 +27,13 @@ def add_run_options(parser: argparse.ArgumentParser) -> None:
         metavar="MINUTES",
         help="save and stop this session after so many minutes, for machines with a time limit",
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        metavar="N",
+        help="share the training between N graphics cards, or N programs with --device cpu",
+    )
     parser.add_argument("--runs", type=Path, default=Path("runs"), help="where run folders go")
     parser.add_argument("--yes", action="store_true", help="do not ask before a long run")
     add_device(parser)
@@ -120,8 +127,11 @@ def change_safely(settings: Settings, changes: list[str]) -> None:
 
 def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict | None:
     """Show what the run needs, ask if it is long, then train and report."""
+    import torch
+
     from flow3d.core.estimate import confirm
     from flow3d.core.pipeline import Pipeline
+    from flow3d.core.team import check_team, run_together
 
     if args.stop_after is not None and args.stop_after <= 0:
         raise SettingsError("--stop-after must be more than 0 minutes")
@@ -131,17 +141,30 @@ def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict 
     settings, make_folder = open_or_create(args, config)
     pipeline = Pipeline(settings, args.device, model_id)
     pipeline.stop_at = stop_at
+    check_team(settings, args.workers, pipeline.device.type)
     if args.resume is not None:
         pipeline.folder = make_folder()
         if pipeline.folder.state == "done":
             print(f"{args.resume} is already finished. Its report is in {args.resume}/report.json")
             return pipeline.folder.report()
     print("Timing a few steps ...", flush=True)
-    confirm(pipeline.estimate(), args.runs, args.yes)
+    needs = pipeline.estimate()
+    if args.workers > 1:
+        needs.minutes /= args.workers
+        print(f"  {args.workers} workers: the time is the best case, the memory is for each one")
+    confirm(needs, args.runs, args.yes)
     if pipeline.folder is None:  # only now, so that a declined run leaves nothing behind
         pipeline.folder = make_folder()
     print(f"Run folder: {pipeline.folder.path}")
-    return pipeline.run()
+    if args.workers == 1:
+        return pipeline.run()
+    left = None if stop_at is None else (stop_at - time.perf_counter()) / 60
+    kind = pipeline.device.type
+    path = pipeline.folder.path
+    del pipeline  # its memory belongs to the workers now
+    if kind == "cuda":
+        torch.cuda.empty_cache()
+    return run_together(path, kind, model_id, left, args.workers)
 
 
 def add_to_finished(args: argparse.Namespace, name: str) -> bool:
@@ -157,6 +180,8 @@ def add_to_finished(args: argparse.Namespace, name: str) -> bool:
     folder = RunFolder(args.resume)
     if folder.state != "done":
         return False
+    if args.workers > 1:
+        raise SettingsError("a decoder for a finished run is trained by one worker")
     if args.changes or args.go_on:
         raise SettingsError("a finished run keeps its settings: give only --resume DIR")
     limit = None if args.stop_after is None else time.perf_counter() + args.stop_after * 60

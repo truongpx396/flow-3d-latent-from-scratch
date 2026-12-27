@@ -444,6 +444,26 @@ def ch19_overview() -> Diagram:
     return d
 
 
+def ch20_overview() -> Diagram:
+    """From a small test to a plan, and from a plan to a team."""
+    d = Diagram(880, 240, "A small test gives a speed. The planner turns speed, budget and data "
+                "into a plan. Several workers train together and share gradients")  # fmt: skip
+    d.box("test", 10, 20, "Small tests:\nspeed and loss", "step", width=140)
+    d.box("money", 10, 150, "Budget, card\nand objects", "file", width=140)
+    d.box("planner", 215, 85, "Planner", "step", width=110)
+    d.box("way", 390, 85, "Use, fine-tune\nor build", "step", width=140)
+    d.box("one", 610, 20, "Worker 1:\nhalf of the batch", "network", width=150)
+    d.box("two", 610, 150, "Worker 2:\nhalf of the batch", "network", width=150)
+    d.arrow("test", "planner")
+    d.arrow("money", "planner")
+    d.arrow("planner", "way")
+    d.arrow("way", "one")
+    d.arrow("way", "two")
+    d.arrow("one", "two", "gradients")
+    d.arrow("two", "one")
+    return d
+
+
 def ch22_overview() -> Diagram:
     """The way of a photo through the demo. Everything stays on one computer."""
     d = Diagram(880, 250, "A browser sends a photo to a small server on the same computer. The "
@@ -467,6 +487,7 @@ def ch22_overview() -> Diagram:
 
 
 DIAGRAMS = {
+    "chapters/ch20_scaling/images/overview.svg": ch20_overview,
     "chapters/ch22_serving/images/overview.svg": ch22_overview,
     "chapters/ch19_few_steps/images/overview.svg": ch19_overview,
     "chapters/ch18_evaluation/images/overview.svg": ch18_overview,

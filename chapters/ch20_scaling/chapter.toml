@@ -1,0 +1,30 @@
+id = "ch20"
+title = "Planning Bigger Models"
+part = "VI"
+story = [8]
+goals = [
+    "Estimate the time, the memory and the cost of a training before you pay for it",
+    "Predict the loss of a larger model from a few small tests",
+    "Train one model with several workers, and get the same result as with one",
+    "Pack a large data set so that no worker has to wait",
+    "Decide whether to use, fine-tune or build a model",
+]
+needs_chapters = ["ch07", "ch08", "ch11"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 45
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-27
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 4
+memory_gb = 2
+disk_gb = 0.1

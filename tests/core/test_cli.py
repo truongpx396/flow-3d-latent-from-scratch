@@ -218,7 +218,10 @@ def test_other_settings_start_their_own_run(config):
         (["demo", "--run", "nowhere"], "not a run folder"),
         (["train", "distill"], "--teacher"),
         (["train", "distill", "--teacher", "nowhere"], "not a run folder"),
-        (["plan"], "chapter 20"),
+        (["submit"], "chapter 23"),
+        (["plan"], "required"),
+        (["plan", "--gpu", "abacus", "--usd", "9", "--objects", "9"], "Known cards"),
+        (["plan", "--gpu", "A100", "--usd", "0", "--objects", "9"], "more than 0"),
         (["export", "--run", "nowhere"], "not a run folder"),
         (["jump"], "invalid choice"),
     ],
@@ -277,6 +280,17 @@ def test_page_needs_no_internet(tmp_path, ending):
     markup = page.split("<script>")[0]
     assert "data:model/gltf-binary;base64," in markup and "data:image/png;base64," in markup
     assert "http" not in markup and page.count("</script>") == 1
+
+
+def test_plan_prints_a_size_and_a_cost(capsys):
+    """The example of the lesson, and a real price."""
+    assert main(["plan", "--gpu", "4090", "--usd", "100", "--objects", "20000"]) == 0
+    text = capsys.readouterr().out
+    assert "build" in text and "generator.width=768" in text and "US$" in text
+    more = ["--objects", "300", "--usd-per-hour", "2"]
+    assert main(["plan", "--gpu", "RTX 3090", "--hours", "48", *more]) == 0
+    text = capsys.readouterr().out
+    assert "fine-tune" in text and "US$2.00 per hour" in text
 
 
 def test_every_promised_command_exists_or_names_its_chapter():
