@@ -1,7 +1,7 @@
 """Every score against a case with a known answer."""
 
 import math
-import time
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -205,9 +205,11 @@ def test_range_agrees_with_the_textbook():
     assert d["real"]
 
 
-def test_a_race_is_fair_and_skips_the_first_turn():
-    """The clock sees two pretend models. One is slow only in the first turn."""
-    order = []
+def test_a_race_is_fair_and_skips_the_first_turn(monkeypatch):
+    """A pretend clock times two pretend models. One is slow only in the first turn."""
+    order, clock = [], SimpleNamespace(now=0.0)
+    pretend = SimpleNamespace(perf_counter=lambda: clock.now)
+    monkeypatch.setattr("flow3d.eval.compare.time", pretend)
 
     class Runner:
         def __init__(self, name, walk, unpack, first=0.0):
@@ -215,16 +217,17 @@ def test_a_race_is_fair_and_skips_the_first_turn():
 
         def new_latent(self, seed, count):
             order.append(self.name)
-            time.sleep(self.walk + self.first)
+            clock.now += self.walk + self.first
             self.first = 0
             return Latent(torch.zeros(count, 1, 1))
 
         def unpack(self, latent):
-            time.sleep(self.rest)
+            clock.now += self.rest
 
-    slow, fast = race([Runner("a", 0.02, 0.01), Runner("b", 0.005, 0.01, 0.2)], 1, rounds=5)
-    assert order == ["a", "b"] * 6
-    assert slow[0] > 2 * fast[0] and slow[1] > slow[0] + 0.009 and fast[1] < 0.1
+    # One round that counts: the middle value of more rounds would hide a slow first turn.
+    slow, fast = race([Runner("a", 4.0, 2.0), Runner("b", 1.0, 2.0, first=50.0)], 2, rounds=1)
+    assert order == ["a", "b"] * 2
+    assert slow == pytest.approx((2.0, 3.0)) and fast == pytest.approx((0.5, 1.5))  # per shape
 
 
 def test_verdicts_know_which_direction_is_good():
