@@ -16,6 +16,7 @@ dist/
 .cache/
 *.safetensors
 !tests/**/*.safetensors
+!chapters/*/tests/reference/*.safetensors
 
 # Secrets
 .env
