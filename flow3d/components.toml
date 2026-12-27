@@ -28,3 +28,45 @@ commercial_use = true
 scope = "core"
 replacement = "A photo with a ready-made mask, or the plain remover of chapter 11 for even backgrounds"
 notes = "Its author allows commercial use. Some of its training pictures were non-commercial."
+
+[[component]]
+id = "shape_flow"
+name = "TripoSG-flow"
+revision = "2c1c516d22d58db486a058d98d31bb6177344e06"
+url = "https://huggingface.co/VAST-AI/TripoSG"
+file = "transformer/diffusion_pytorch_model.safetensors"
+sha256 = "9192b5923f7b605b394192809aa2ceb73bf0f4009674d8e3b999b45bb97d4bf2"
+bytes = 5758280104
+license = "MIT"
+commercial_use = true
+scope = "practitioner"
+replacement = "A generator of your own from chapter 10 or 11, as in the small run of chapter 21"
+notes = "1.4 billion weights. Only the weights are used, with our own code. Its background remover RMBG-1.4 is not for commercial use, so chapter 21 replaces it."
+
+[[component]]
+id = "shape_coder"
+name = "TripoSG-autoencoder"
+revision = "2c1c516d22d58db486a058d98d31bb6177344e06"
+url = "https://huggingface.co/VAST-AI/TripoSG"
+file = "vae/diffusion_pytorch_model.safetensors"
+sha256 = "a2e667c24927a5a35e5f19fcb4c75890e9399aa966b6db8131d7df733a750c8b"
+bytes = 970685468
+license = "MIT"
+commercial_use = true
+scope = "practitioner"
+replacement = "The autoencoder of chapter 09"
+notes = "Trained on about 2 million objects from Objaverse and Objaverse-XL, says its paper."
+
+[[component]]
+id = "large_image_encoder"
+name = "DINOv2-large"
+revision = "47b73eefe95e8d44ec3623f8890bd894b6ea2d6c"
+url = "https://huggingface.co/facebook/dinov2-large"
+file = "model.safetensors"
+sha256 = "399fba97a95f22c36834418bc69373364a99af3a1153da1c0fb31db567c92e23"
+bytes = 1217522888
+license = "Apache-2.0"
+commercial_use = true
+scope = "practitioner"
+replacement = "scratch:tiny, or DINOv2-small as in chapter 11"
+notes = "TripoSG was trained with it, so it cannot be exchanged there."

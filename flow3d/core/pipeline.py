@@ -86,11 +86,9 @@ class Pipeline:
         if self.settings.condition.image_encoder == "none":
             return None
         if split not in self._photos:
-            from flow3d.models.image_guidance import conditions  # built in chapter 11
-
             shapes = self.items(split)
             with first_worker_first():  # it may keep its results in a file for the others
-                self._photos[split] = conditions(
+                self._photos[split] = self.generator.photos(
                     self.source, shapes, split, self.settings, self.device
                 )
         return self._photos[split]
@@ -171,7 +169,8 @@ class Pipeline:
             real = (
                 latent.tokens.flatten(0, 1) if latent.mask is None else latent.tokens[latent.mask]
             )
-            mean, std = real.mean(0), real.std(0).clamp(min=1e-6)
+            mean, std = self.generator.scale or (real.mean(0), real.std(0).clamp(min=1e-6))
+            mean, std = mean.to(self.device), std.to(self.device)
             self._scale = (mean, std)
             latent = replace(latent, tokens=(latent.tokens - mean) / std, mean=mean, std=std)
         return latent
@@ -317,7 +316,8 @@ class Pipeline:
             size = shapes.values.numel() * 4
             e = estimate.from_steps(seconds, steps, model, size)
             total.minutes += e.minutes
-            total.memory_gb = max(total.memory_gb, e.memory_gb)
+            frozen = 0 if model is self.autoencoder else self.generator.frozen_bytes / 1e9
+            total.memory_gb = max(total.memory_gb, e.memory_gb + frozen)
             total.disk_gb += e.disk_gb
         total.minutes += 0.5  # shapes, pictures and the report
         return total

@@ -34,6 +34,7 @@ Thumbs.db
 .vscode/
 
 # Pictures made while running a lesson
+/output/
 /chapters/*/output/
 /appendix/*/output/
 /labs/*/output/

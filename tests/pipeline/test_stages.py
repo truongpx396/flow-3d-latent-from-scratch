@@ -34,6 +34,8 @@ def settings(**names):
         sections["condition"] = {"image_encoder": "scratch:tiny"}
     if names.get("generator") == "few_step":  # its loss works before a teacher is opened
         sections["distill"] = {"from_run": "a finished run"}
+    if names.get("generator") == "lora_flow":  # the test adds a finished run
+        sections["finetune"] = {"from_run": "a finished run", "rank": 2}
     if names.get("generator") in STAGED:
         sections["autoencoder"] = {"name": STAGED[names["generator"]], "width": 32}
         sections["structure"] = {"grid": 4, "latent_grid": 2, "width": 48, "layers": 2, "heads": 4}
@@ -76,6 +78,8 @@ def test_shape_source(name):
 
 @each("autoencoder")
 def test_autoencoder(name):
+    if name == "triposg":
+        pytest.skip("needs 1 GB of weights: tested with a tiny copy in chapter 21")
     torch.manual_seed(0)
     s = settings(autoencoder=name)
     coder = stages.build("autoencoder", name, s).eval()
@@ -115,10 +119,21 @@ def test_simple_autoencoder_keeps_axes_in_order():
 # ---------------------------------------------------------------------------------- generator
 
 
+def small_base(folder):
+    """A finished run that a fine-tuning can start from."""
+    from flow3d.core.pipeline import Pipeline
+
+    run = RunFolder.create(settings(generator="vecset_flow"), folder / "base")
+    Pipeline(run, "cpu", say=lambda _: None).run()
+    return run.path
+
+
 @each("generator")
 def test_generator(name, tmp_path):
     s = settings(generator=name)
     a = s.autoencoder
+    if name == "lora_flow":
+        s.finetune.from_run = str(small_base(tmp_path))
     torch.manual_seed(0)
     maker = stages.build("generator", name, s)
     if name in STAGED:

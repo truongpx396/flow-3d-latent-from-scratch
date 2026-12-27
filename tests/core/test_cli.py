@@ -119,6 +119,27 @@ def test_eval_distill_and_demo(config, monkeypatch, capsys):
     assert "http://127.0.0.1:" in shown and "chair" in shown
 
 
+def test_finetune_and_compare_with_the_base(config, capsys):
+    """A finished run learns something new, and one command shows before and after."""
+    parts = ["generator.name=vecset_flow", "autoencoder.name=vecset", "data.source=toy_furniture"]
+    assert train(config, *parts, "data.categories=['table','lamp']") == 0
+    run = config.parent / "runs" / "tiny"
+    tune = ["train", "finetune", "--base", str(run), "--runs", str(run.parent)]
+    assert main(tune) == 2
+    assert "new shapes are missing" in capsys.readouterr().err
+    assert main([*tune, "data.categories=['chair']", "finetune.rank=2", "train.steps=4"]) == 0
+    new = run.parent / "tiny-tuned"
+    assert "--compare base" in capsys.readouterr().out
+    weights = [f.stat().st_size for f in (new / "checkpoints").rglob("generator*")]
+    old = [f.stat().st_size for f in (run / "checkpoints").rglob("generator*")]
+    assert max(weights) < max(old) / 2, "only the additions are saved"
+    compare = ["eval", "--run", str(new), "--compare", "base", "--count", "8", "--seeds", "1"]
+    assert main(compare) == 0
+    assert (new / "comparison.json").exists()
+    assert main(["train", "finetune", "--base", str(new), "data.categories=['bed']"]) == 2
+    assert "cannot be fine-tuned" in capsys.readouterr().err
+
+
 def test_a_model_without_photos_cannot_follow_one(config, capsys):
     from flow3d.cli.milestone import ROOT
 
@@ -218,6 +239,9 @@ def test_other_settings_start_their_own_run(config):
         (["demo", "--run", "nowhere"], "not a run folder"),
         (["train", "distill"], "--teacher"),
         (["train", "distill", "--teacher", "nowhere"], "not a run folder"),
+        (["train", "finetune"], "--base"),
+        (["train", "finetune", "--base", "nowhere"], "not a run folder"),
+        (["train", "finetune", "--base", "triposg"], "settings file"),
         (["submit"], "chapter 23"),
         (["plan"], "required"),
         (["plan", "--gpu", "abacus", "--usd", "9", "--objects", "9"], "Known cards"),
@@ -236,6 +260,8 @@ def test_wrong_setting_gets_a_suggestion(config, capsys):
     assert "batch_size" in capsys.readouterr().err
     assert train(config, "generator.name=few_step") == 2
     assert "--teacher" in capsys.readouterr().err
+    assert train(config, "generator.name=lora_flow") == 2
+    assert "--base" in capsys.readouterr().err
 
 
 def test_long_run_without_yes_leaves_no_folder(config, monkeypatch, capsys):

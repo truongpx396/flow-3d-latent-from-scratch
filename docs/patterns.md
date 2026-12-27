@@ -36,14 +36,14 @@ Lines marked *planned* name a chapter that is not written yet.
 
 - **Why:** if you change two things and the result moves, you do not know which one did it.
 - **How:** keep the seed and all other settings. Change one value on the command line, and compare.
-- **See the code:** [`parse_change`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/settings.py#L341) reads a single change such as `train.steps=300`.
+- **See the code:** [`parse_change`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/settings.py#L358) reads a single change such as `train.steps=300`.
 - **Learn it in:** chapter 07, chapter 18
 
 ## 6. Precompute what does not change
 
 - **Why:** a fixed encoder gives the same latents every time. Computing them again in each step wastes hours.
 - **How:** encode all training shapes once, keep the result, and train on that.
-- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L163) encodes every training shape a single time.
+- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L161) encodes every training shape a single time.
 - **Learn it in:** chapter 07, chapter 08
 
 ## 7. Start small and grow
@@ -71,5 +71,5 @@ Lines marked *planned* name a chapter that is not written yet.
 
 - **Why:** a good result that nobody can repeat is only a nice memory.
 - **How:** save the settings, the seed, the version of the code, the data card and the scores in one folder.
-- **See the code:** [`settings_sha256`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/report.py#L93) is a fingerprint of all settings inside each report.
+- **See the code:** [`settings_sha256`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/report.py#L96) is a fingerprint of all settings inside each report.
 - **Learn it in:** chapter 00, chapter 18

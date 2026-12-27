@@ -63,6 +63,7 @@ nav = [
     { "Ten good habits" = "patterns.md" },
     { "Glossary" = "glossary.md" },
     { "Targets" = "targets.md" },
+    { "Frontier watch" = "frontier.md" },
     { "Resources" = "resources.md" },
     { "Diagram style" = "diagram-style.md" },
   ] },

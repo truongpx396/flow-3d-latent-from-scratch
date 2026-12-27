@@ -142,6 +142,22 @@ A range allows for luck and for different computers. Your result should lie insi
 | Average overlap of the student's shapes (4 steps) with those of its teacher (24 steps) | 85% to 100% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
 | Time to run the whole chapter | 2 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
 
+## Chapter 20
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Real loss of the next larger model, divided by the predicted one | 0.7 to 1.3 ratio | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-27 |
+| How many times faster two workers are than one, on one processor | 1.2 to 2 times | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-27 |
+| Time to run the whole chapter | 0.5 to 4 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-27 |
+
+## Chapter 21
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Overlap of new chairs with the closest held-out chair after fine-tuning, 0.20 before | 65% to 85% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-27 |
+| Share of the weights that are trained | 2% to 3% | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-27 |
+| Time to run the whole chapter | 2 to 8 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-27 |
+
 ## Chapter 22
 
 | What | Range | Label | Measured on |

@@ -2,7 +2,60 @@
 
 You have a project, and several ways to build it. These guides help you choose. Each one starts with a short answer, and then shows the numbers behind it.
 
-"Build, fine-tune or use a finished model" follows with a later chapter.
+1. [Build, fine-tune or use a finished model?](#build-fine-tune-or-use-a-finished-model)
+2. [Which way to store a shape?](#which-way-to-store-a-shape)
+3. [Vector sets or sparse voxels?](#vector-sets-or-sparse-voxels)
+4. [Mesh or splats?](#mesh-or-splats)
+
+## Build, fine-tune or use a finished model?
+
+**Short answer:** try them in the other order. Use a finished model first. Fine-tune when it is nearly right. Build only what nobody else has.
+
+### Ask these questions from top to bottom
+
+Stop at the first answer that fits.
+
+| Question | If yes |
+|---|---|
+| Does an open model make what you need? Test it with 20 of your own photos. | Use it |
+| May you use it for your purpose, with all the parts that it needs? | If *no*, go on as if it did not exist |
+| Are its shapes good in general, but wrong for your kind of object or your style? | Fine-tune it |
+| Do you have at least about 100 objects of this kind, and the right to use them? | If *no*, collect first, or use a model as it is |
+| Do you need something small, fast or special, such as one kind of object on a phone? | Build a narrow model |
+| Do you have about 2,000 objects of this kind or more? | You can build. With fewer, fine-tune |
+| Do you want one model for all objects of the world? | Use one. Building it is work for a large company |
+
+### What does each way cost?
+
+| | Use | Fine-tune | Build, narrow | Build, general |
+|---|---|---|---|---|
+| Objects | None | 100 to 10,000 | 2,000 to 50,000 | Millions |
+| Graphics card | One, often 8 to 24 GB | One with 24 GB | One with 24 GB | 100 and more |
+| Time on the cards | Seconds for each shape | 1 to 10 hours | A few hours to eight days | Weeks |
+| Money for one training | Nearly nothing | Less than US$10 | US$1 to US$100 | US$100,000 and more |
+| Your own work | Hours | Days, mostly for the data | Weeks | Years, for a team |
+| What you understand in the end | Little | Some | Everything | Everything |
+
+The column "general" uses published numbers: TripoSG needed about 3,400 card days for its generator. The other columns are our plans, made with the planner of [chapter 20](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch20_scaling/README.md). They are estimates and not measurements. Plan for three to five tries, because the first training is rarely the best one.
+
+### What we measured
+
+On our toys, in [chapter 21](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch21_fine_tuning/README.md), an old model that had never seen a chair learned chairs:
+
+| | Overlap with the closest unseen chair | Sign of copying (0 is right) |
+|---|---|---|
+| The old model, used as it is | 0.20 | – |
+| Fine-tuned with 150 chairs, 2.4% of the weights | 0.77 | -0.03 |
+| Fine-tuned with only 4 chairs | 0.80 | +0.22, it copies |
+| Built from zero with 150 chairs | 0.81 | +0.02 |
+
+With toys this easy, building is just as good as fine-tuning. The gain appears with large models, because building one is out of reach.
+
+### Signs that you have chosen the wrong way
+
+- *Use:* you repair every result by hand. Then fine-tune.
+- *Fine-tune:* the frozen autoencoder cannot store your objects. Then take another model, or build.
+- *Build:* after a week, a finished model still wins in a blind test. Then use it, and put your time into your data.
 
 ## Which way to store a shape?
 

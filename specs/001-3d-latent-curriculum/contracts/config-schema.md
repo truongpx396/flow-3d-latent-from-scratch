@@ -31,7 +31,7 @@ from_run = ""                    # take the trained autoencoder of this run fold
 
 [generator]
 name = "vecset_flow"             # simple | dense_flow | vecset_flow | photo_flow | two_stage |
-                                # three_stage | few_step
+                                # three_stage | few_step | lora_flow
 width = 512
 layers = 12
 heads = 8
@@ -51,6 +51,11 @@ from_run = "runs/m3-image-to-3d" # the finished run of the teacher
 generator = "photo_flow"         # dense_flow | vecset_flow | photo_flow: the teacher's generator
 paths = 2000                     # walks of the teacher to learn from
 teacher_steps = 24               # steps of each walk, a multiple of sample.steps
+
+[finetune]                       # only for "lora_flow", written by `flow3d train finetune`
+from_run = "runs/m2-vector-sets" # the finished run to start from, or "reused:triposg"
+rank = 8                         # how large the small extra matrices are
+scale = 1.0                      # how strongly they count. 0 gives back the old model
 
 [decoder]
 name = "simple"                  # simple | clean_mesh | splats
@@ -103,6 +108,7 @@ count = 16                       # shapes to make for the report
 - `photo_flow` needs an image encoder. Every other generator so far must have `"none"`.
 - `[structure]` is required for `two_stage` and `three_stage`, and an error otherwise. `structure.from_run` names a finished run whose structure models are taken over instead of trained.
 - `[distill]` is required for `few_step`, and an error otherwise. The student copies the form of its teacher, so staged generators cannot be teachers yet.
+- `[finetune]` is required for `lora_flow`, and an error otherwise. Only the extra matrices are trained and saved, so `from_run` must stay where it is. Generators with several stages cannot be fine-tuned yet.
 - `three_stage` needs `autoencoder.name = "materials"`.
 - `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. All names in the lists above work now. An unknown name is an error with a suggestion.
 - A smoke file must not need a download or a GPU.

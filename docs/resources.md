@@ -159,6 +159,9 @@ The official TRELLIS.2 code is tested only on Linux and needs an NVIDIA GPU with
 - [Direct3D-V3](https://arxiv.org/abs/2611.26511): no VAE.
 - [FLiTo](https://arxiv.org/abs/2612.29504): one-step image-to-3D.
 - [LATO.2](https://arxiv.org/abs/2607.10623): flow matching directly on mesh vertices and edges.
+- [PixGS](https://arxiv.org/abs/2607.01803): splats without a latent.
+- [OmniPart](https://arxiv.org/abs/2507.06165) ([code](https://github.com/HKU-MMLab/OmniPart), MIT): plans a box for each part, then fills all boxes.
+- [Frontier watch](frontier.md) sorts these by the part of the pipeline that they change.
 
 ### Surveys and running lists
 
@@ -245,9 +248,10 @@ TRELLIS.2 used 16 H100s for its VAEs and 32 H100s for each 1.3B DiT. I did not f
 - [MeshAnything V2](https://github.com/buaacyw/MeshAnythingV2): autoregressive, with training code. Non-commercial.
 - [BPT](https://github.com/Tencent-Hunyuan/bpt): compact mesh tokens. Tencent community license.
 - [TreeMeshGPT](https://github.com/sail-sg/TreeMeshGPT): MIT.
+- [PartDiffuser](https://arxiv.org/abs/2511.18801): part by part, with all triangles of one part together. Paper only.
 - [Meshtron](https://arxiv.org/abs/2412.09548): influential NVIDIA paper on meshes with up to 64K faces.
 
-**Quads.** [Instant Meshes](https://github.com/wjakob/instant-meshes) and [QuadriFlow](https://github.com/hjwdzh/QuadriFlow) are classic non-AI tools. [QuadLink](https://github.com/Graphic-Kiliani/QuadLink) is a 2026 learned method with no license file yet. Background: [quad remeshing explained](https://hwan-h-heo.github.io/blogs/posts/quad-remesh).
+**Quads.** [Instant Meshes](https://github.com/wjakob/instant-meshes) and [QuadriFlow](https://github.com/hjwdzh/QuadriFlow) are classic non-AI tools. [QuadLink](https://github.com/Graphic-Kiliani/QuadLink) is a 2026 learned method with no license file yet. [QuadGPT](https://arxiv.org/abs/2509.21420) writes quads one after the other. Background: [quad remeshing explained](https://hwan-h-heo.github.io/blogs/posts/quad-remesh).
 
 **Splats.** TRELLIS decodes the same latent to Gaussians or a mesh, which makes it the best teaching example. The original method is [3D Gaussian Splatting](https://arxiv.org/abs/2308.04079).
 

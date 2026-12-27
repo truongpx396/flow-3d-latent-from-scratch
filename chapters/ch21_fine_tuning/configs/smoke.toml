@@ -1,0 +1,6 @@
+# The lesson makes its own settings from those of chapter 10. This file only names the run.
+
+[run]
+name = "ch21"
+size = "smoke"
+seed = 0

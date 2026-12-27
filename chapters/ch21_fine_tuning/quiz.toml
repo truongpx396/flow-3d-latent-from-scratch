@@ -1,0 +1,74 @@
+[[question]]
+ask = "The second matrix of each pair starts with zeros. Why?"
+choices = [
+    "So that the model behaves at first exactly as before",
+    "So that the pair needs no memory",
+    "So that the first matrix is never trained",
+]
+answer = 0
+why = [
+    "The pair adds nothing in the beginning. The training starts from all that the model knows.",
+    "Zeros need as much memory as other numbers.",
+    "It is trained from the second step on, as soon as the second matrix is not zero anymore.",
+]
+section = "Work it out on paper"
+
+[[question]]
+ask = "The frozen autoencoder rebuilds your shoes with an overlap of 0.4. What should you do?"
+choices = [
+    "Train the generator longer",
+    "Choose another model, or train the autoencoder, too",
+    "Use a larger rank",
+]
+answer = 1
+why = [
+    "The generator can only make what the autoencoder can turn into a shape.",
+    "The shoes must be storable first. Everything else comes later.",
+    "The rank belongs to the generator, and the problem is in the autoencoder.",
+]
+section = "First check your objects"
+
+[[question]]
+ask = "New shapes are much closer to the training shapes than held-out objects are. What does this mean?"
+choices = [
+    "The model has learned very well",
+    "The held-out objects are of bad quality",
+    "The model copies its training shapes",
+]
+answer = 2
+why = [
+    "A good model makes shapes that are as new as real objects are.",
+    "Even good objects differ from each other by a certain amount. Compare with this amount.",
+    "This is overfitting. Collect more objects, stop earlier or lower the strength.",
+]
+section = "Is it learning, or only copying?"
+
+[[question]]
+ask = "Why does LoRA for TripoSG fit on one card, while training all its weights does not?"
+choices = [
+    "LoRA uses smaller photos",
+    "A frozen weight needs 2 bytes, and a trained one needs 16",
+    "LoRA removes most of the old weights",
+]
+answer = 1
+why = [
+    "The photos have the same size in both cases.",
+    "Gradients and the memory of the optimizer are needed only for the small pairs.",
+    "All old weights are still there and are still used.",
+]
+section = "Can your computer do it?"
+
+[[question]]
+ask = "An open model has the MIT license. May you sell what you build with it?"
+choices = [
+    "Yes, always",
+    "No, never",
+    "Only after you have checked every other part that it needs",
+]
+answer = 2
+why = [
+    "The program may use a background remover or a renderer with stricter terms.",
+    "The MIT license itself allows it.",
+    "TripoSG is free, but its background remover is not. So we replaced it.",
+]
+section = "Read the license first"
