@@ -40,6 +40,14 @@ nav = [
     { "13 Sparse autoencoder" = "chapters/ch13_sparse_autoencoder.md" },
     { "14 Rough shape, then detail" = "chapters/ch14_two_stage.md" },
     { "15 Color, roughness and metal" = "chapters/ch15_materials.md" },
+    { "16 A clean mesh for real tools" = "chapters/ch16_clean_mesh.md" },
+    { "17 From latent to Gaussian splats" = "chapters/ch17_splats.md" },
+    { "18 Is it really good?" = "chapters/ch18_evaluation.md" },
+    { "19 Fewer steps" = "chapters/ch19_few_steps.md" },
+    { "20 Planning bigger models" = "chapters/ch20_scaling.md" },
+    { "21 Fine-tuning a large open 3D model" = "chapters/ch21_fine_tuning.md" },
+    { "22 From photo to 3D on your computer" = "chapters/ch22_serving.md" },
+    { "23 Capstone: the 3D speedrun" = "chapters/ch23_capstone.md" },
   ] },
   { "Refreshers" = [
     { "A Tensors" = "chapters/A_tensors.md" },
@@ -55,6 +63,7 @@ nav = [
     { "Lab 3: It worked with seven photos" = "chapters/lab3_photo_to_3d.md" },
     { "Lab 4: Good blocks, bad object" = "chapters/lab4_detail_and_materials.md" },
     { "Lab 5: Holes that are not there" = "chapters/lab5_usable_assets.md" },
+    { "Lab 6: Worse after the break" = "chapters/lab6_going_pro.md" },
   ] },
   { "Look things up" = [
     { "Decision guides" = "decision-guides.md" },

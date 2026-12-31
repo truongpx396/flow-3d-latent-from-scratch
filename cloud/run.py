@@ -10,7 +10,7 @@
 # - Colab: *Runtime → Change runtime type → T4 GPU*
 # - Kaggle: *Settings → Accelerator → GPU T4 x2*, and switch *Internet* on
 #
-# Chapters 00 to 07 do not need a graphics card.
+# No lesson needs a graphics card. But on Colab, a T4 makes lessons that train a model many times faster.
 #
 # ## 1. Choose what to do
 #
@@ -34,11 +34,12 @@ VERSION = "main"  # a branch or tag
 #
 # The disk of a cloud computer is deleted after the session. So the runs go somewhere else:
 #
-# - **Colab** keeps them in your Google Drive, in the folder `flow3d-runs`. It asks for your permission first.
+# - **Colab** keeps them in your Google Drive, in the folder `flow3d-runs`. It asks for your permission first. A lesson or a test keeps nothing, so it does not ask.
 # - **Kaggle** keeps them as the output of this notebook. Use *Save Version → Save & Run All*. To continue later, add that output with *Add Input*, and this cell copies it back.
 
 # %%
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -49,6 +50,8 @@ from pathlib import Path
 def find_places() -> tuple[str, Path, Path]:
     """Name of the service, folder for the code, folder for the runs."""
     if "COLAB_RELEASE_TAG" in os.environ:
+        if TASK != "train":
+            return "Colab", Path("/content/flow3d"), Path("/content/flow3d-runs")
         from google.colab import drive
 
         drive.mount("/content/drive")
@@ -76,9 +79,18 @@ print(f"{SERVICE}: code in {CODE}, runs in {RUNS}")
 # %% [markdown]
 # ## 3. Get the project
 #
-# The first time takes a few minutes, because PyTorch is a large download. The function `call` starts a program and shows what it prints. When you press the stop button, it asks the program to save first.
+# The first time takes a few minutes, because PyTorch is a large download. The function `call` starts a program and shows what it prints. When you press the stop button, it asks the program to save first. `show_picture` displays the pictures of a lesson.
 
 # %%
+def show_picture(line: str) -> None:
+    """Display the picture that a lesson has just saved."""
+    found = re.match(r"\[(?:picture|3D shape)\] (\S+)\.\w+:", line)
+    for path in CODE.glob(f"*/{CHAPTER}*/output/{found[1]}.png") if found else []:
+        from IPython.display import Image, display
+
+        display(Image(filename=str(path)))
+
+
 def call(*words, check: bool = True) -> int:
     """Run a program inside the project folder, and show its output line by line."""
     folder = CODE if CODE.exists() else None
@@ -90,6 +102,7 @@ def call(*words, check: bool = True) -> int:
     try:
         for line in program.stdout:
             print(line, end="", flush=True)
+            show_picture(line)
     except KeyboardInterrupt:
         print("Saving. Please wait ...", flush=True)
         program.send_signal(signal.SIGTERM)
@@ -135,6 +148,7 @@ if TASK == "train":
     words += ["--stop-after", SESSION_MINUTES, "--device", "cuda" if HAS_GPU else "cpu"]
     result = call(*words, check=False)
 elif TASK == "lesson":
+    os.environ["FLOW3D_DEVICE"] = "cuda" if HAS_GPU else "cpu"  # for the small runs of a lesson
     result = call(*UV, "run", "python", "tools/run_chapter.py", CHAPTER, "--dry")
 elif TASK == "tests":
     chosen = "not smoke and not gpu and not multigpu and not net"
@@ -148,7 +162,9 @@ print("done" if result == 0 else "Not finished yet. Read the last lines above.")
 # %% [markdown]
 # ## 6. Look at the results
 #
-# Every run has a folder with a report, pictures, and pages that show the shapes in 3D. Download a page and open it in your browser.
+# Every training run has a folder with a report, pictures, and pages that show the shapes in 3D. Download a page and open it in your browser.
+#
+# A lesson has shown its pictures above. Its 3D shapes are files that end in `.glb`. The list below says where they are.
 
 # %%
 for report in sorted(RUNS.glob("*/report.json")):
@@ -156,3 +172,5 @@ for report in sorted(RUNS.glob("*/report.json")):
 for state in sorted(RUNS.glob("*/state.json")):
     if not (state.parent / "report.json").exists():
         print("not finished, run all cells again:", state.parent)
+for shape in sorted(CODE.glob(f"*/{CHAPTER}*/output/*.glb")):
+    print("3D shape:", shape)

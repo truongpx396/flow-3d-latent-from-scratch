@@ -46,7 +46,7 @@
 # 3. Generators: structure (6 h) and detail (8 h). Together 14 h.
 # 4. Report: 0.75 h.
 # 5. The sum: 1.25 + 6 + 14 + 0.75 = 22 h. So 24 − 22 = 2 h are left for surprises.
-# 6. The money: US$50 for 24 hours allows US$50 / 24 = US$2.08 for each hour.
+# 6. The money: US\$50 for 24 hours allows US\$50 / 24 = US\$2.08 for each hour.
 #
 # The generators get the most time, because they have the hardest job. Now the same in code, with the plan for eight cards beside it:
 
@@ -74,7 +74,7 @@ for size, plan in PLANNED.items():
           f"at most US${usd / hours:.2f} an hour")  # fmt: skip
 
 # %% [markdown]
-# In December 2026, a rented RTX 4090 costs about US$0.48 an hour, and eight H100 cards about US$31 together. So the baseline stays far below its money limit, and time decides. At the pro size, both limits are close.
+# In December 2026, a rented RTX 4090 costs about US\$0.48 an hour, and eight H100 cards about US\$31 together. So the baseline stays far below its money limit, and time decides. At the pro size, both limits are close.
 #
 # ## One recipe, three sizes
 #

@@ -70,9 +70,9 @@ The settings files for these runs are ready, but the runs have not happened. The
 | Chapter 23, final project at baseline size | 22 | 22 GB | 60 GB | US$11 |
 | Chapter 23, final project at pro size, 8 cards | 7.75 | 80 GB for each card | 200 GB | US$243 |
 
-The cost assumes a rented card with 24 GB at US$0.50 an hour. The pro size assumes eight H100 cards at US$31.36 an hour together, and a computer with at least 320 GB of memory. The optional parts of the baseline, `--add materials,splats`, come on top. The command prints their time before it starts.
+The cost assumes a rented card with 24 GB at US\$0.50 an hour. The pro size assumes eight H100 cards at US\$31.36 an hour together, and a computer with at least 320 GB of memory. The optional parts of the baseline, `--add materials,splats`, come on top. The command prints their time before it starts.
 
-Offers for such cards were between US$0.40 and US$1.00 an hour in December 2026.
+Offers for such cards were between US\$0.40 and US\$1.00 an hour in December 2026.
 
 Chapters 10 and 11 can share the autoencoder of chapter 09. Chapter 14 uses the one of chapter 13. So you pay for each of them once.
 

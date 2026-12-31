@@ -32,7 +32,7 @@ Stop at the first answer that fits.
 | Objects | None | 100 to 10,000 | 2,000 to 50,000 | Millions |
 | Graphics card | One, often 8 to 24 GB | One with 24 GB | One with 24 GB | 100 and more |
 | Time on the cards | Seconds for each shape | 1 to 10 hours | A few hours to eight days | Weeks |
-| Money for one training | Nearly nothing | Less than US$10 | US$1 to US$100 | US$100,000 and more |
+| Money for one training | Nearly nothing | Less than US\$10 | US\$1 to US\$100 | US\$100,000 and more |
 | Your own work | Hours | Days, mostly for the data | Weeks | Years, for a team |
 | What you understand in the end | Little | Some | Everything | Everything |
 

@@ -107,6 +107,11 @@ def test_website_shows_a_shape_that_can_be_turned():
     assert '<model-viewer src="ch01_tiny/r.glb" poster="ch01_tiny/r.png"' in page
 
 
+def test_website_formats_the_text_of_folded_answers():
+    page = build.website_page("<details><summary>Answer</summary>\n\n- A\n", "chapters/ch01_tiny")
+    assert page.startswith('<details markdown="1"><summary>Answer</summary>')
+
+
 @pytest.mark.parametrize(
     "folder, link, expected",
     [

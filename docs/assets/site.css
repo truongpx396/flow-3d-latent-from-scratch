@@ -4,3 +4,8 @@ model-viewer {
   background: #f5f6f8;
   border-radius: 0.4rem;
 }
+
+/* Tables without column names have no empty first row. */
+.md-typeset table thead:not(:has(th:not(:empty))) {
+  display: none;
+}

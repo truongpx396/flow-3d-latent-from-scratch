@@ -317,6 +317,7 @@ def website_page(text: str, rel: str) -> str:
         return f"{match.group(1)}{new})"  # fmt: skip
 
     text = re.sub(r"\[!\[([^\]]*)\]\((\S+?)\)\]\((\S+?\.glb)\)", shape, text)
+    text = text.replace("<details>", '<details markdown="1">')  # else lists inside stay raw text
     return re.sub(r"(\]\()([^)\s]+)\)", fix, text)
 
 

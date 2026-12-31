@@ -1,5 +1,5 @@
 [[question]]
-ask = "A run needs 22 hours, and the card costs US$2.50 an hour. The limits are 24 hours and US$50. What happens?"
+ask = "A run needs 22 hours, and the card costs US$2.50 an hour. The limits are 24 hours and 50 dollars. What happens?"
 choices = [
     "It fits, with 2 hours to spare",
     "It breaks the money limit",
@@ -8,7 +8,7 @@ choices = [
 answer = 1
 why = [
     "This is true for the time only. Look at the money, too.",
-    "22 hours cost US$55. At this price, US$50 buys only 20 hours.",
+    "22 hours cost US$55. At this price, 50 dollars buy only 20 hours.",
     "22 hours are less than 24.",
 ]
 section = "A budget for a day"

@@ -65,3 +65,23 @@ def test_other_checks_are_found_and_run(tmp_path):
 
 def test_the_project_passes():
     assert check.problems(ROOT) == []
+
+
+def test_a_lesson_outside_the_website_menu_is_named(tmp_path):
+    make(tmp_path, GOOD)
+    (tmp_path / "zensical.toml").write_text('nav = ["index.md"]\n', encoding="utf-8")
+    assert "chapters/ch01_x.md" in check.check_menu(tmp_path)[0]
+    (tmp_path / "zensical.toml").write_text('nav = ["chapters/ch01_x.md"]\n', encoding="utf-8")
+    assert check.check_menu(tmp_path) == []
+
+
+def test_two_prices_in_one_text_are_found(tmp_path):
+    page = tmp_path / "docs/a.md"
+    page.parent.mkdir()
+    good = (
+        "US\\$1 to US\\$2.\n\n| US$1 | US$2 |\n\nOne US$3. `US$1 US$2`\n\n```text\nUS$1 US$2\n```\n"
+    )
+    page.write_text(good, encoding="utf-8")
+    assert check.check_prices(tmp_path) == []
+    page.write_text(good + "Between US$1 and US$2.\n", encoding="utf-8")
+    assert len(check.check_prices(tmp_path)) == 1
