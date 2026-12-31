@@ -44,6 +44,8 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 | 17 Splats | 3.1 |
 | 18 Evaluation | 3.5 |
 | 19 Fewer steps | 2.8 |
+| 20 Bigger models | 0.9 |
+| 21 Fine-tuning | 2.9 |
 | 22 Photo demo | 3.4 |
 
 They use 1 to 3 GB of memory. The electricity costs less than one cent.
@@ -61,6 +63,7 @@ The settings files for these runs are ready, but the runs have not happened. The
 | Chapter 14, generator in two stages | 15 | 22 GB | 20 GB | US$8 |
 | Chapter 15, materials (optional) | 12 | 22 GB | 25 GB | US$6 |
 | Chapter 19, a fast copy of the photo model | 3 | 22 GB | 10 GB | US$1.5 |
+| Chapter 21, fine-tuning of TripoSG | 4 | 12 GB | 10 GB | US$2 |
 
 The cost assumes a rented card with 24 GB at US$0.50 an hour. Offers for such cards were between US$0.40 and US$1.00 an hour in December 2026.
 

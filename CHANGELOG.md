@@ -6,6 +6,12 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Chapters 20 and 21** (2026-12-27): added as drafts, with tests, quizzes, exercises and worked solutions. They plan larger models before anybody pays for them, share the work among several workers, and teach a finished model new shapes. Until now, the course ended with small models that learners had built alone.
+- **`flow3d plan`** (2026-12-27): suggests for a card, a budget and a number of objects whether to use, fine-tune or build a model, and how large it can be.
+- **`--workers N`** (2026-12-27): trains one model with several programs. Two workers give the same model as one. We have tested this only on processors so far.
+- **`flow3d train finetune`** (2026-12-27): teaches a finished run new shapes with small extra matrices. With `--base triposg`, it starts from a large open model, in our own code. `flow3d eval --compare base` shows before and after.
+- **Decision guides** (2026-12-27): added "build, fine-tune or use a finished model".
+- **Frontier watch** (2026-12-27): added a page about new research directions. It sorts each one by the part of the pipeline that it changes, so that learners can place the next paper alone.
 - **Chapters 18, 19 and 22** (2026-12-26): added as drafts, with tests, quizzes, exercises and worked solutions. They judge a model fairly, teach it to need fewer steps, and put it on a page that turns a photo into a 3D file. Until now, learners could train a model, but not say how good it is.
 - **`flow3d eval`** (2026-12-26): writes a full report, or compares two runs. For each score, it says whether the difference is real or luck. Small tests show large differences by chance, and learners should not believe them.
 - **`flow3d train distill`** (2026-12-26): makes a fast copy of a finished run. In our small test, the copy made shapes 8.5 times as fast, and no quality score changed for certain.

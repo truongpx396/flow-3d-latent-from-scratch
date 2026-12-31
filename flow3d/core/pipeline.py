@@ -11,9 +11,10 @@ import torch.nn.functional as F
 from flow3d.core import estimate, stages
 from flow3d.core.device import pick_device, seeded, set_seed
 from flow3d.core.fit import TimeIsUp, averaged_weights, fit, seconds_per_step
-from flow3d.core.runs import RunFolder
+from flow3d.core.runs import RunFolder, helper
 from flow3d.core.settings import Settings, SettingsError
 from flow3d.core.stages import GridField, Latent
+from flow3d.train.distributed import first_worker_first
 
 
 def join(parts: list[Latent]) -> Latent:
@@ -85,10 +86,11 @@ class Pipeline:
         if self.settings.condition.image_encoder == "none":
             return None
         if split not in self._photos:
-            from flow3d.models.image_guidance import conditions  # built in chapter 11
-
             shapes = self.items(split)
-            self._photos[split] = conditions(self.source, shapes, split, self.settings, self.device)
+            with first_worker_first():  # it may keep its results in a file for the others
+                self._photos[split] = self.generator.photos(
+                    self.source, shapes, split, self.settings, self.device
+                )
         return self._photos[split]
 
     # ------------------------------------------------------------------ training
@@ -167,7 +169,8 @@ class Pipeline:
             real = (
                 latent.tokens.flatten(0, 1) if latent.mask is None else latent.tokens[latent.mask]
             )
-            mean, std = real.mean(0), real.std(0).clamp(min=1e-6)
+            mean, std = self.generator.scale or (real.mean(0), real.std(0).clamp(min=1e-6))
+            mean, std = mean.to(self.device), std.to(self.device)
             self._scale = (mean, std)
             latent = replace(latent, tokens=(latent.tokens - mean) / std, mean=mean, std=std)
         return latent
@@ -226,7 +229,8 @@ class Pipeline:
             named = {"mean": self._scale[0], "std": self._scale[1]}
             self.folder.save("latent_scale", 0, named, self.source.card)
         if not self.folder.finished("generator"):
-            self.generator.prepare(latent, photos, self.folder.path / "checkpoints")
+            with first_worker_first():
+                self.generator.prepare(latent, photos, self.folder.path / "checkpoints")
 
         for stage, part, measure in self.generator.parts():
             steps = self._steps(stage)
@@ -308,11 +312,12 @@ class Pipeline:
 
                     parts.append((part, loss, max(0, self._steps(stage) - done(stage))))
         for model, loss, steps in parts:
-            seconds = seconds_per_step(model, loss)
+            seconds = seconds_per_step(model, loss) * t.accumulate  # each part is one batch
             size = shapes.values.numel() * 4
             e = estimate.from_steps(seconds, steps, model, size)
             total.minutes += e.minutes
-            total.memory_gb = max(total.memory_gb, e.memory_gb)
+            frozen = 0 if model is self.autoencoder else self.generator.frozen_bytes / 1e9
+            total.memory_gb = max(total.memory_gb, e.memory_gb + frozen)
             total.disk_gb += e.disk_gb
         total.minutes += 0.5  # shapes, pictures and the report
         return total
@@ -419,6 +424,8 @@ class Pipeline:
             if last != "generator":
                 self.folder.set_state("stopped")
                 self.say(f"  next: flow3d train generator --resume {self.folder.path}")
+                return None
+            if helper():  # the first worker writes the report
                 return None
             self.say("  report: scoring and drawing")
             report = self.reporter.report(self)

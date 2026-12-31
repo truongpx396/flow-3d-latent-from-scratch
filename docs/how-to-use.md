@@ -10,7 +10,7 @@
 | **A 3D artist or game developer who codes.** You want files for your own tools. | Chapter 00, then chapters 02 and 03 | Chapter 01, if you only want to use models | Chapters 16, 17 and 21 |
 | **A contributor.** You want to fix or add something. | The [chapters folder](https://github.com/truongpx396/flow-3d-latent-from-scratch/tree/main/chapters). Its page explains which file to edit. | Everything that your change does not touch | Your first pull request |
 
-Chapters 20, 21 and 23 are planned, but not written yet. The [roadmap](roadmap.md) shows the whole way.
+Chapter 23 is planned, but not written yet. The [roadmap](roadmap.md) shows the whole way.
 
 ## Set up once
 

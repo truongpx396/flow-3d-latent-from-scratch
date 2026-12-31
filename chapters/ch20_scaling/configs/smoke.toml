@@ -1,0 +1,6 @@
+# The lesson needs no settings. This file only names the run.
+
+[run]
+name = "ch20"
+size = "smoke"
+seed = 0

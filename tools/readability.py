@@ -32,7 +32,8 @@ RECAP_POINTS = 5
 MAX_CELL_LINES = 40
 MAX_LINE_WIDTH = 100
 KNOWN_SHORT = {"GPU", "CPU", "AI", "ML", "API", "RAM", "GB", "MB", "OK", "TODO", "PC", "PNG"}
-KNOWN_SHORT |= {"US", "CC", "BY", "II", "III", "IV", "VI", "NVIDIA"}
+KNOWN_SHORT |= {"US", "CC", "BY", "II", "III", "IV", "VI", "NVIDIA", "RTX"}
+KNOWN_SHORT |= {"MIT", "TRELLIS", "RMBG", "LATO", "LATTICE"}
 BANNED = ("simply", "obviously", "trivially")
 ORDERS = "run|use|add|call|write|open|copy|change|type|click|install|set|take|do|make|put"
 

@@ -89,6 +89,15 @@ class Distill:
 
 
 @dataclass
+class Finetune:
+    """How a finished generator learns something new."""
+
+    from_run: str = ""  # the finished run to start from, or "reused:triposg"
+    rank: int = 8  # how large the small extra matrices are
+    scale: float = 1.0  # how strongly they count. 0 gives back the old model
+
+
+@dataclass
 class DecoderSettings:
     """The part that writes files."""
 
@@ -164,6 +173,7 @@ class Settings:
     generator: GeneratorSettings = field(default_factory=GeneratorSettings)
     structure: Structure | None = None
     distill: Distill | None = None
+    finetune: Finetune | None = None
     decoder: DecoderSettings = field(default_factory=DecoderSettings)
     reporter: ReporterSettings = field(default_factory=ReporterSettings)
     condition: Condition = field(default_factory=Condition)
@@ -299,6 +309,13 @@ def check(s: Settings) -> None:
             "[distill] is needed for generator 'few_step', and only for it. "
             "Let flow3d train distill --teacher DIR write these settings"
         )
+    if (s.generator.name == "lora_flow") != (s.finetune is not None):
+        raise SettingsError(
+            "[finetune] is needed for generator 'lora_flow', and only for it. "
+            "Let flow3d train finetune --base DIR write these settings"
+        )
+    if s.finetune is not None and (s.finetune.rank < 1 or s.finetune.scale < 0):
+        raise SettingsError("finetune.rank must be at least 1, and finetune.scale at least 0")
     if s.distill is not None and (s.distill.paths < 1 or s.distill.teacher_steps % s.sample.steps):
         raise SettingsError(
             f"distill.teacher_steps ({s.distill.teacher_steps}) must be a multiple of "

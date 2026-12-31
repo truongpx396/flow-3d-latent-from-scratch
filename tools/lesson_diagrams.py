@@ -444,6 +444,48 @@ def ch19_overview() -> Diagram:
     return d
 
 
+def ch20_overview() -> Diagram:
+    """From a small test to a plan, and from a plan to a team."""
+    d = Diagram(880, 240, "A small test gives a speed. The planner turns speed, budget and data "
+                "into a plan. Several workers train together and share gradients")  # fmt: skip
+    d.box("test", 10, 20, "Small tests:\nspeed and loss", "step", width=140)
+    d.box("money", 10, 150, "Budget, card\nand objects", "file", width=140)
+    d.box("planner", 215, 85, "Planner", "step", width=110)
+    d.box("way", 390, 85, "Use, fine-tune\nor build", "step", width=140)
+    d.box("one", 610, 20, "Worker 1:\nhalf of the batch", "network", width=150)
+    d.box("two", 610, 150, "Worker 2:\nhalf of the batch", "network", width=150)
+    d.arrow("test", "planner")
+    d.arrow("money", "planner")
+    d.arrow("planner", "way")
+    d.arrow("way", "one")
+    d.arrow("way", "two")
+    d.arrow("one", "two", "gradients")
+    d.arrow("two", "one")
+    return d
+
+
+def ch21_overview() -> Diagram:
+    """A frozen model, small extra matrices, and two comparisons."""
+    d = Diagram(880, 250, "A finished model stays frozen. Small extra matrices learn from a few "
+                "objects. New shapes are compared with training and held-out ones")  # fmt: skip
+    d.box("old", 10, 20, "Finished model,\nfrozen", "network", width=150)
+    d.box("own", 10, 165, "Your objects,\nchecked", "file", width=150)
+    d.box("pairs", 245, 165, "Small pairs\nof matrices", "network", width=140)
+    d.box("both", 245, 20, "Model with\nits pairs", "network", width=140)
+    d.box("made", 470, 20, "New shapes", "latent", width=130)
+    d.box("held", 470, 165, "Objects that\nwere held out", "file", width=140)
+    d.box("close", 700, 20, "Copied from\ntraining?", "loss", width=160)
+    d.box("good", 700, 165, "Close to\nreal ones?", "loss", width=160)
+    d.arrow("old", "both")
+    d.arrow("own", "pairs", "train")
+    d.arrow("pairs", "both")
+    d.arrow("both", "made")
+    d.arrow("made", "close")
+    d.arrow("made", "good")
+    d.arrow("held", "good")
+    return d
+
+
 def ch22_overview() -> Diagram:
     """The way of a photo through the demo. Everything stays on one computer."""
     d = Diagram(880, 250, "A browser sends a photo to a small server on the same computer. The "
@@ -467,6 +509,8 @@ def ch22_overview() -> Diagram:
 
 
 DIAGRAMS = {
+    "chapters/ch20_scaling/images/overview.svg": ch20_overview,
+    "chapters/ch21_fine_tuning/images/overview.svg": ch21_overview,
     "chapters/ch22_serving/images/overview.svg": ch22_overview,
     "chapters/ch19_few_steps/images/overview.svg": ch19_overview,
     "chapters/ch18_evaluation/images/overview.svg": ch18_overview,

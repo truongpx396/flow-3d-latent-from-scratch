@@ -13,7 +13,10 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     """Command line options."""
     parser.add_argument("--run", type=Path, required=True, metavar="DIR", help="a finished run")
     parser.add_argument(
-        "--compare", type=Path, metavar="DIR", help="an older run, to see what has changed"
+        "--compare",
+        type=Path,
+        metavar="DIR",
+        help='an older run, or "base" for the model before its fine-tuning',
     )
     parser.add_argument("--count", type=int, default=32, help="objects for a comparison")
     parser.add_argument("--seeds", type=int, default=3, help="tries for each object")
@@ -68,7 +71,11 @@ def compare(args: argparse.Namespace, new) -> None:
     from flow3d.eval.compare import as_table, compare_scores, race
     from flow3d.eval.full import measure
 
-    old = finished(args.compare, args.device)
+    if args.compare == Path("base") and new.settings.finetune is not None:
+        old = finished(args.run, args.device)
+        old.generator.strength = 0.0  # without its additions, it is the old model again
+    else:
+        old = finished(args.compare, args.device)
     if old.settings.data != new.settings.data or old.settings.run.seed != new.settings.run.seed:
         raise SettingsError("both runs need the same [data] and run.seed, or the test is unfair")
     a, b = (measure(run, args.count, args.seeds) for run in (old, new))

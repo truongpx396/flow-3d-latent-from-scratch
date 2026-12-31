@@ -1,0 +1,70 @@
+[[question]]
+ask = "You double the width of a transformer and keep everything else. How much more work is a step?"
+choices = ["About twice as much", "About four times as much", "About eight times as much"]
+answer = 1
+why = [
+    "Both sides of each matrix grow, not only one.",
+    "The largest part of the formula contains the width squared.",
+    "The width appears squared, not cubed.",
+]
+section = "What does one step cost?"
+
+[[question]]
+ask = "A tiny test model ran 15 times slower than predicted. What does this say about the real, large model?"
+choices = [
+    "It will be 15 times slower, too",
+    "The formula is wrong",
+    "Almost nothing, because a tiny model spends its time on starting jobs",
+]
+answer = 2
+why = [
+    "Large matrices keep the computer busy, so this loss disappears.",
+    "The formula agrees with PyTorch's own counter within a few percent.",
+    "Measure the speed with a model that is close to the real size.",
+]
+section = "From operations to hours"
+
+[[question]]
+ask = "Small models of width 32, 48 and 64 lie on a straight line. What can you trust?"
+choices = [
+    "The next size, such as 96, will be close to the line",
+    "Every larger size will be on the line",
+    "Nothing, because only the full size counts",
+]
+answer = 0
+why = [
+    "In our test this worked. Then draw the line again with the new point.",
+    "In our test, width 160 was clearly above it. It needed more steps.",
+    "Then every experiment would cost as much as the full run.",
+]
+section = "Small tests predict larger ones"
+
+[[question]]
+ask = "One worker reaches its time limit and stops alone. What happens to the others?"
+choices = [
+    "They finish the training without it",
+    "They wait forever for its gradients",
+    "They take over its part of the batch",
+]
+answer = 1
+why = [
+    "Adding up the gradients needs everybody.",
+    "So all workers must decide together, as the function anybody does.",
+    "Nobody tells them that it has left.",
+]
+section = "Several workers, one model"
+
+[[question]]
+ask = "You have 250 scans of your own shoes and US$50. What is the best way?"
+choices = [
+    "Build a small model from scratch",
+    "Fine-tune a finished open model",
+    "Build a general model with many cards",
+]
+answer = 1
+why = [
+    "Even our smallest plan asks for about 2,000 objects.",
+    "It already knows what objects look like. It needs to learn only your shoes.",
+    "Such models cost more than a hundred thousand dollars.",
+]
+section = "What did the well-known models cost?"

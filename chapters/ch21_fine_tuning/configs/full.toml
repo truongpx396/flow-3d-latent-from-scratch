@@ -1,0 +1,55 @@
+# Teach TripoSG one kind of object. For one graphics card with 24 GB.
+# Nobody has run all of this file yet. We tried 82 steps on a laptop. It needs a data pack.
+# tools/packs/finetune_sample.py makes one with lamps, and script.py makes one from your files.
+#
+#   flow3d train finetune --base triposg --config chapters/ch21_fine_tuning/configs/full.toml
+
+[run]
+name = "triposg-lamps"
+size = "custom"
+seed = 0
+
+[data]
+source = "pack"
+pack = "downloads/finetune-sample"
+grid = 64                # only for scores and pictures
+
+[autoencoder]
+name = "triposg"         # finished, and never trained here
+latent_tokens = 2048     # as in its last training. With 512, it made only fragments of our lamps
+latent_channels = 64
+points = 16384
+
+[generator]
+name = "lora_flow"
+predict = "velocity"
+
+[finetune]
+from_run = "reused:triposg"
+rank = 16                # 9.3 million weights are trained, 1.4 billion stay as they are
+
+[condition]
+image_encoder = "reused:dinov2-large"
+drop_rate = 0.1
+
+[train]
+stage = "generator"
+steps = 4000             # each of about 230 objects is seen about 70 times
+batch_size = 4
+accumulate = 1
+max_minutes = 240
+save_every_minutes = 10
+
+[optim]
+name = "adamw"
+lr = 1e-4
+warmup_steps = 200
+
+[speed]
+precision = "bf16"
+grad_checkpointing = true
+
+[sample]
+steps = 50
+guidance = 7.0
+count = 16

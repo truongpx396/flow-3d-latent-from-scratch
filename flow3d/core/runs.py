@@ -39,6 +39,12 @@ def code_version() -> str:
     return done.stdout.strip() or "unknown"
 
 
+def helper() -> bool:
+    """True for every worker of a team except the first. Only the first one writes files."""
+    team = torch.distributed
+    return team.is_available() and team.is_initialized() and team.get_rank() > 0
+
+
 def _replace(temporary: Path, path: Path) -> None:
     """Put a finished file in place. It is on the disk first, in case the machine disappears."""
     with open(temporary, "rb+") as f:
@@ -135,12 +141,16 @@ class RunFolder:
         return self._facts["code_version"]
 
     def _save_facts(self) -> None:
+        if helper():
+            return
         _write_safely(self.path / "state.json", json.dumps(self._facts, indent=2))
 
     # ------------------------------------------------------------------ log
 
     def log(self, stage: str, step: int, **values) -> None:
         """Add one line of numbers to log.jsonl."""
+        if helper():
+            return
         line = json.dumps({"stage": stage, "step": step, **values})
         with open(self.path / "log.jsonl", "a", encoding="utf-8", newline="\n") as f:
             f.write(line + "\n")
@@ -163,6 +173,8 @@ class RunFolder:
 
     def cut_log(self, stage: str, step: int) -> None:
         """Forget lines after a step. A resumed run writes them again."""
+        if helper():
+            return
         kept = [x for x in self.read_log() if x["stage"] != stage or x["step"] <= step]
         _write_safely(self.path / "log.jsonl", "".join(json.dumps(x) + "\n" for x in kept))
 
@@ -202,7 +214,15 @@ class RunFolder:
 
     def save(self, stage: str, step: int, tensors: dict[str, torch.Tensor], card: str) -> Path:
         """Save tensors with the settings and data that made them. Keeps one older version."""
+        from flow3d.train.distributed import first_worker_first
+
         path = self.checkpoint(stage)
+        with first_worker_first():  # the others go on when the file is there
+            if not helper():
+                self._write_checkpoint(path, stage, step, tensors, card)
+        return path
+
+    def _write_checkpoint(self, path: Path, stage: str, step: int, tensors: dict, card: str):
         facts = {
             "step": str(step),
             "settings_sha256": self.settings.sha256(),
@@ -216,7 +236,6 @@ class RunFolder:
         if path.exists():
             os.replace(path, self._older(stage))
         _replace(temporary, path)
-        return path
 
     def load(self, stage: str) -> tuple[dict[str, torch.Tensor], dict[str, str]]:
         """Read a checkpoint: its tensors and its facts."""

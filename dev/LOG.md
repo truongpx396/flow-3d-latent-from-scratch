@@ -14,6 +14,65 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-27: a falling loss that meant nothing
+
+- Question: can our own code fine-tune TripoSG, and does it help on lamps that were held out?
+- Setup: `flow3d train finetune --base triposg`, 18 lamps to learn from and 6 held out, made by `tools/packs/finetune_sample.py`. Apple laptop with 24 GB of shared memory, half precision
+- First try: 512 vectors for each shape, batch 2, 200 steps. The loss fell from 0.88 to 0.50. The new lamps were still broken
+- Two mistakes, both ours:
+  1. *Too few vectors.* The published weights were trained last with 2,048 vectors. With 512, our simple toy chairs still worked (overlap 0.76 and 0.69), but real lamps became fragments. For one held-out lamp, the untouched model gives an overlap of 0.00 with 512 vectors and 0.60 with 2,048.
+  2. *No noise in the latents.* The encoder gives a middle and a spread. In 32 of the 64 channels, the middle is about 0 and the spread 0.99. All middles together had a spread of 0.66, and 1.02 with the noise. We trained on the middles alone. So the loss fell partly because the model learned that these channels are silent
+- Decision: use 2,048 vectors, and draw new noise in every step. A test now checks the noise. The lesson tells the story, because the falling loss looked like a success
+- Second try: 2,048 vectors, batch 1, noise in every step. The loss stayed between 1.44 and 1.67, as expected with 32 channels of pure noise. We stopped it at step 82 of 150, because the laptop ran out of memory (our program held a steady 7.0 GB, and other programs needed the rest)
+- Not measured: the comparison before and after on held-out lamps. It needs a graphics card (T221)
+- Cost: about 25 minutes, free
+
+## 2026-12-27: TripoSG in our own code
+
+- Question: do the published weights work in the parts that learners have built (T211, T219)?
+- Setup: tiny networks with random weights, run once by the original program (`dev/trials/triposg_reference.py`). Then the real weights on an Apple laptop with 24 GB of shared memory
+- Result: our networks give the same answers as the original. The largest difference was 0 for the generator, 2e-7 for the autoencoder and 0 for the photo encoder. Two toy chairs from one rendered photo each had an overlap of 0.76 and 0.69 with the real ones, without any turn
+- Memory for LoRA with rank 16, in half precision with gradient checkpointing (`dev/trials/triposg_memory.py`, 4 steps each):
+
+  | Vectors | Batch | Most memory | One step |
+  |---|---|---|---|
+  | 512 | 1 | 3.5 GB | 0.9 s |
+  | 512 | 4 | 4.6 GB | 3.6 s |
+  | 2,048 | 1 | 5.6 GB | 4.0 s |
+
+- Cost: nothing, except 8 GB of downloads
+- Decision: 24 GB should be enough for batch 4 with 2,048 vectors. T211 stays open until it has run for 100 steps on a graphics card
+
+## 2026-12-27: LoRA on toys
+
+- Question: how many objects, steps and weights does a fine-tuning need (chapter 21)?
+- Setup: the generator of chapter 10, trained on six kinds of toy furniture without chairs. Then LoRA on chairs, learning rate 5e-3. 64 new shapes, compared with 64 chairs that were held out. One run for each row
+- Result:
+
+  | Chairs | Steps | Rank | Overlap with the closest unseen chair |
+  |---|---|---|---|
+  | 0 | 0 | – | 0.20 |
+  | 150 | 50 | 8 | 0.42 |
+  | 150 | 100 | 8 | 0.60 |
+  | 150 | 400 | 2 | 0.68 |
+  | 150 | 400 | 8 | 0.77 |
+  | 150 | 400 | 32 | 0.79 |
+  | 4 | 1,200 | 8 | 0.80, but the sign of copying is +0.22 |
+
+- A miss: a new small model from zero reaches 0.81 with the same 150 chairs in 400 steps. Our toys are too easy to show why anyone needs LoRA. The lesson says so
+- A second miss: with one kind of toy, people cannot see the copies in a picture. The exercise uses three kinds instead
+- Cost: about 15 minutes, free
+- Decision: rank 8 and 400 steps
+
+## 2026-12-27: do small tests predict larger models?
+
+- Question: can the loss of three small models tell us the loss of a larger one (chapter 20)?
+- Setup: chapter 20, one run for each size
+- Result: widths 32, 48 and 64 gave 0.891, 0.684 and 0.469. For width 96 we expected 0.339 and got 0.293. For width 160 we expected 0.214 and got 0.245
+- A miss: our first text claimed that the line holds for every size. It bends, because the largest model needs more steps
+- Two workers on one processor: 39 ms for each step instead of 63 ms, and the same model up to 8e-8. Not measured on graphics cards yet (T214)
+- Decision: predict only the next size, and then draw the line again
+
 ## 2026-12-26: quickstart check 18, a fast copy of M3
 
 - Question: is a distilled model at least 5 times as fast, and what does it cost in quality (US7.3, SC-011)?

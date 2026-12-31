@@ -25,10 +25,8 @@ def photo_condition(pipeline, image: Path):
             "this run was trained without photos, so it cannot follow one. "
             "Train one that can: flow3d milestone m3"
         )
-    from flow3d.models.image_guidance import condition_from_file
-
     try:
-        return condition_from_file(image, pipeline.settings, pipeline.device)
+        return pipeline.generator.photo_from_file(image, pipeline.settings, pipeline.device)
     except ValueError as problem:  # no object found, or a tool is missing
         raise SettingsError(f"{image}: {problem}") from problem
 

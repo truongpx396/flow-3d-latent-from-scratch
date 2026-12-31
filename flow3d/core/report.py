@@ -61,10 +61,13 @@ def machine_memory_gb() -> float:
 
 def reused_parts(settings: Settings) -> list[dict]:
     """The pretrained parts that a run uses, with their licenses."""
-    if not settings.condition.image_encoder.startswith("reused:"):
-        return []
+    used = set()
+    if settings.finetune is not None and settings.finetune.from_run.startswith("reused:"):
+        used = {"shape_flow", "shape_coder", "large_image_encoder"}
+    elif settings.condition.image_encoder.startswith("reused:"):
+        used = {"image_encoder"}
     known = tomllib.loads(PARTS.read_text(encoding="utf-8"))["component"]
-    return [{"id": p["id"], "license": p["license"]} for p in known if p["id"] == "image_encoder"]
+    return [{"id": p["id"], "license": p["license"]} for p in known if p["id"] in used]
 
 
 def write_report(

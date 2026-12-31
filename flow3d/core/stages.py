@@ -154,6 +154,8 @@ class Generator(nn.Module):
 
     progress = 1.0  # how much of the training is done, from 0 to 1. The pipeline sets it.
     middle: torch.Tensor | None = None  # the rough structure of the last samples, if there is one
+    scale: tuple[torch.Tensor, torch.Tensor] | None = None  # mean and spread it was trained with
+    frozen_bytes = 0  # memory for weights that it uses, but does not train
 
     def parts(self) -> list[tuple[str, nn.Module, Callable]]:
         """The models to train, one after another: a stage name, a model and its loss.
@@ -164,6 +166,18 @@ class Generator(nn.Module):
 
     def prepare(self, latent: Latent, photos: torch.Tensor | None, folder: Path) -> None:
         """Called once before the training, with all training latents. Most need nothing."""
+
+    def photos(self, source, shapes, split: str, settings, device) -> torch.Tensor:
+        """What it looks at, for the photos of all shapes: (shapes, photos of each, ...)."""
+        from flow3d.models.image_guidance import conditions  # built in chapter 11
+
+        return conditions(source, shapes, split, settings, device)
+
+    def photo_from_file(self, path: Path, settings, device) -> torch.Tensor:
+        """The same for one photo of your own."""
+        from flow3d.models.image_guidance import condition_from_file
+
+        return condition_from_file(path, settings, device)
 
     def preparation_seconds(self, some: Latent, photo: torch.Tensor | None) -> float:
         """How long `prepare` will take, measured with one batch."""
@@ -248,7 +262,7 @@ def load_all() -> None:
     import flow3d
 
     root = Path(flow3d.__file__).parent
-    for package in ("simple", "data", "models", "geometry", "distill", "eval"):
+    for package in ("simple", "data", "models", "geometry", "distill", "finetune", "eval"):
         for file in sorted((root / package).rglob("*.py")):
             if file.stem != "__init__":
                 importlib.import_module(

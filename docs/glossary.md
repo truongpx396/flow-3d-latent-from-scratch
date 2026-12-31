@@ -38,6 +38,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | F-score | How well two surfaces agree: the share of points of each that lie very close to the other. 1 is perfect. | ch06 |
 | faces | The triangles of a mesh. Each one names three vertices by number. | ch02 |
 | farthest point sampling (FPS) | Picking points one by one, each as far as possible from those already chosen. | ch02 |
+| fine-tuning | Teaching a finished model something new with a small collection of examples. | ch21 |
 | fingerprint | A short text that changes when the data or weights behind it change. | ch08 |
 | flow matching | Training a network to predict the arrow that leads from noise to data. | ch04 |
 | generator | The part that turns noise into a new shape. | ch00 |
@@ -57,6 +58,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | license | The text that says what others may do with a work. | ch03 |
 | linear | Color numbers where twice the light gives twice the number. All calculations use them. Files use sRGB instead | ch15 |
 | loss | One number that says how wrong a model is. Training makes it smaller. | ch00 |
+| low-rank adaptation (LoRA) | Freezing a model and training only thin pairs of matrices next to its layers. | ch21 |
 | marching cubes | A way to turn a distance grid into triangles, one small cube at a time. | ch02 |
 | mesh | A shape stored as a list of points in space and a list of triangles that join them. | ch02 |
 | metalness | A number that says if a surface is metal (1) or not (0). The shine of metal has a color | ch15 |
@@ -84,11 +86,14 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | profile | A list of the parts of a program with the time that each one takes. | ch08 |
 | pruning | Dropping cells that a decoder does not believe in, before the next finer level | ch13 |
 | query | What a token is looking for in attention. | ch05 |
+| rank | How many numbers fit through the narrow middle of a pair of thin matrices. | ch21 |
 | renderer | A program that turns a 3D shape into a picture. | ch02 |
 | roughness | A number from 0 (a mirror) to 1 (chalk). It says how wide the shine on a surface is | ch15 |
 | sampling | Making something new with a trained model, by walking from noise to data. | ch04 |
+| scaling law | A simple rule that says how the loss falls when a model, its data or its training grows. | ch20 |
 | seed | A number that fixes all random choices. The same seed gives the same result again. | ch00 |
 | shape | The size of a tensor in each direction, such as `(8, 32, 32, 32)`. In 3D chapters, "a shape" can also mean an object. | ch01 |
+| shard | One of several large files that together hold a data set. Each contains many objects. | ch20 |
 | signed distance | How far a point is from the surface: negative inside, positive outside. | ch00 |
 | signed distance field (SDF) | A rule that gives the distance to the surface at any point, negative inside and positive outside. | ch02 |
 | softmax | A way to turn any numbers into positive shares that add up to 1. | ch05 |
@@ -114,3 +119,4 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | watertight | Without any holes, so that inside and outside are clear everywhere. | ch03 |
 | weight | A number inside a model that training may change. | ch01 |
 | winding number | How often a surface wraps around a point: 1 inside, 0 outside. | ch02 |
+| worker | One of several programs that train the same model together. Each usually has its own graphics card. | ch20 |
