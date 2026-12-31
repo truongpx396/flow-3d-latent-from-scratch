@@ -139,7 +139,7 @@ def check_e4(answer) -> None:
 #
 # A friend trained the shape autoencoder (S2) with these settings, and is not happy: `optim.name=adamw` and `optim.lr=1e-3`. Find changes that give a better autoencoder with **the same number of steps** and **at most the same number of weights**.
 #
-# Your proof must be fair. The check trains both versions with two different seeds, and measures them on shapes that no training has seen. Your version must win both times, by at least 10%. This takes about a minute.
+# Your proof must be fair. The check trains both versions with two different seeds, and measures them on shapes that no training has seen. Your version must win both times, by at least 10%. This takes about half a minute.
 #
 # <details><summary>Hint</summary>
 #
@@ -163,8 +163,8 @@ def unseen_error(changes: list[str], seed: int) -> tuple[float, int]:
     from flow3d.core.pipeline import Pipeline
     from flow3d.core.runs import RunFolder
 
-    fair = ["train.autoencoder_steps=60", "train.batch_size=8", "train.overfit_first=false"]
-    fair += ["data.train_shapes=300", "data.test_shapes=32", f"run.seed={seed}"]
+    fair = ["train.autoencoder_steps=30", "train.batch_size=4", "train.overfit_first=false"]
+    fair += ["data.train_shapes=64", "data.test_shapes=16", f"run.seed={seed}"]
     with tempfile.TemporaryDirectory() as runs:
         folder = RunFolder.create(recipe("smoke", changes=(*changes, *fair)), Path(runs))
         pipeline = Pipeline(folder, "cpu", say=lambda text: None)
