@@ -41,14 +41,18 @@ def people_test(pipeline, count: int) -> Path:
 
     from flow3d.core.human_test import make_page, read_items
     from flow3d.core.pictures import shade
+    from flow3d.core.stages import kinds_of
     from flow3d.eval.image_match import photos_shown
 
-    photos = photos_shown(pipeline, len(pipeline.items("test")))
+    photos = photos_shown(pipeline, min(len(pipeline.items("test")), max(64, 4 * count)))
     if photos is None:
         raise SettingsError("--people needs a model that follows photos, such as milestone m3")
-    objects = getattr(pipeline.source, "objects", None)  # toys know what they are
-    groups = objects("test").names() if objects else ["object"] * len(photos)
-    shapes, _ = pipeline.sample(pipeline.settings.run.seed, len(photos))
+    groups = kinds_of(pipeline.source, "test") or ["object"] * len(photos)
+    seen, renders = pipeline.photos("test")[:, 0], []
+    for start in range(0, len(photos), 16):  # a few at once: large shapes need much memory
+        some = seen[start : start + 16]
+        shapes, _ = pipeline.sample(pipeline.settings.run.seed + start, len(some), some)
+        renders += list(shade(shapes.small(128), 256))
     folder = pipeline.folder.path / "people"
     folder.mkdir(exist_ok=True)
     with open(folder / "items.csv", "w", newline="", encoding="utf-8") as f:
@@ -57,7 +61,7 @@ def people_test(pipeline, count: int) -> Path:
         for i in range(len(photos)):
             photo, render = f"photo-{i:03d}.png", f"shape-{i:03d}.png"
             Image.fromarray(photos[i].permute(1, 2, 0).numpy()).save(folder / photo)
-            Image.fromarray(shade(shapes.values[i : i + 1], 256)[0]).save(folder / render)
+            Image.fromarray(renders[i]).save(folder / render)
             rows.writerow([i, groups[i], i, photo, render])
     try:
         return make_page(read_items(folder / "items.csv"), folder, count)
@@ -112,9 +116,12 @@ def run(args: argparse.Namespace) -> int:
         compare(args, pipeline)
         return 0
     from flow3d.cli.common import show
+    from flow3d.core.report import save_report
     from flow3d.core.stages import build
 
-    pipeline.model_id = pipeline.folder.report()["model"]  # m1, m2, m3 or custom
-    show(build("reporter", "full", pipeline.settings).report(pipeline))
+    old = pipeline.folder.report()
+    pipeline.model_id = old["model"]  # m1, m2, m3 or custom
+    new = build("reporter", "full", pipeline.settings).report(pipeline)
+    show(save_report(pipeline.folder, new | {"cost": old["cost"]}))  # scoring again costs nothing
     print(f"  report:   {args.run / 'report.json'}\n  pictures: {args.run / 'images/report.png'}")
     return 0

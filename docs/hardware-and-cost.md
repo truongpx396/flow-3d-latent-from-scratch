@@ -47,6 +47,9 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 | 20 Bigger models | 0.9 |
 | 21 Fine-tuning | 2.9 |
 | 22 Photo demo | 3.4 |
+| 23 Capstone | 1.7 |
+
+The final project at its small size, `flow3d speedrun --size smoke`, takes about 10 minutes and 3 GB.
 
 They use 1 to 3 GB of memory. The electricity costs less than one cent.
 
@@ -64,8 +67,12 @@ The settings files for these runs are ready, but the runs have not happened. The
 | Chapter 15, materials (optional) | 12 | 22 GB | 25 GB | US$6 |
 | Chapter 19, a fast copy of the photo model | 3 | 22 GB | 10 GB | US$1.5 |
 | Chapter 21, fine-tuning of TripoSG | 4 | 12 GB | 10 GB | US$2 |
+| Chapter 23, final project at baseline size | 22 | 22 GB | 60 GB | US$11 |
+| Chapter 23, final project at pro size, 8 cards | 7.75 | 80 GB for each card | 200 GB | US$243 |
 
-The cost assumes a rented card with 24 GB at US$0.50 an hour. Offers for such cards were between US$0.40 and US$1.00 an hour in December 2026.
+The cost assumes a rented card with 24 GB at US$0.50 an hour. The pro size assumes eight H100 cards at US$31.36 an hour together, and a computer with at least 320 GB of memory. The optional parts of the baseline, `--add materials,splats`, come on top. The command prints their time before it starts.
+
+Offers for such cards were between US$0.40 and US$1.00 an hour in December 2026.
 
 Chapters 10 and 11 can share the autoencoder of chapter 09. Chapter 14 uses the one of chapter 13. So you pay for each of them once.
 
@@ -103,6 +110,7 @@ What to try first in each full run:
 | Chapter 11 | `speed.grad_checkpointing=true` | `train.batch_size=32 train.accumulate=2` |
 | Chapter 13 | `train.batch_size=8 train.accumulate=2` | `data.grid=128` |
 | Chapters 14 and 15 | `train.batch_size=8 train.accumulate=4` | `generator.width=768 generator.heads=12` |
+| Chapter 23, baseline | `train.batch_size=4 train.accumulate=2` | `generator.pack=2` |
 
 The full settings use half precision already. The image encoder of chapter 11 does not count here: it runs once, before the training, and its results are saved.
 

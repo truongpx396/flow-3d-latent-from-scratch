@@ -31,15 +31,15 @@ git clone https://github.com/truongpx396/flow-3d-latent-from-scratch.git
 cd flow-3d-latent-from-scratch
 uv sync
 uv run flow3d doctor                  # checks your computer
-uv run flow3d speedrun --size smoke   # shapes to report in a few minutes, no GPU needed
+uv run flow3d milestone m1            # your first new shapes in about 2 minutes, no GPU needed
 ```
 
 ## Your first results
 
 ```bash
-uv run flow3d milestone m1   # chapter 00: a few new shapes, in about 2 minutes
 uv run flow3d milestone m2   # chapter 07: your own 3D latent generator, in about 3 minutes
 uv run flow3d milestone m3   # chapter 11: a photo of toy furniture becomes a shape, in about 4 minutes
+uv run flow3d speedrun       # chapter 23: every stage of the course in one run, in about 10 minutes
 ```
 
 Each command trains a model on your computer. Then it lists pages where you can turn the new shapes with the mouse. A long run was stopped? Start the same command again with `--continue`.

@@ -25,10 +25,13 @@ NEXT = {
 
 
 def code_version() -> str:
-    """The git commit of this code, or "unknown" outside a git folder."""
+    """The git commit of this code, with "-changed" after it when files differ from the commit.
+
+    "unknown" outside a git folder.
+    """
     try:
         done = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", "describe", "--always", "--exclude=*", "--abbrev=40", "--dirty=-changed"],
             cwd=Path(__file__).parent,
             capture_output=True,
             text=True,

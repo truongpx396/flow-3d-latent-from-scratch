@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-26 (Darwin arm64, CPU only, 3.5 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-31 (Darwin arm64, CPU only, 5.5 minutes in total). Your numbers may differ a little.
 
 <!-- cell f88a00a9f321 -->
 
@@ -64,47 +64,47 @@ unseen real shapes that look like copies: 45%
 [picture] fooled.png: Eight perfect shapes above, and the same shapes with holes below
 ```
 
-<!-- cell 2c7e06bbeaea -->
+<!-- cell 5cf61afa4a43 -->
 
 No output.
 
-<!-- cell d0eb0ef57a29 -->
+<!-- cell 36b88d35780c -->
 
 No output.
 
-<!-- cell ba96bd513455 -->
+<!-- cell 7d7819911823 -->
 
 No output.
 
-<!-- cell b75781112361 -->
+<!-- cell 5e5be22da400 -->
 
 ```text
 right object 0.85, wrong object 0.55
 the right object is the best of all 24 for 75% of the photos
 ```
 
-<!-- cell 8abb2bc1ef47 -->
+<!-- cell 977e89689107 -->
 
 ```text
 [picture] outlines.png: A chair fits the outline of its own photo, not that of another
 ```
 
-<!-- cell c5d9d1215c07 -->
+<!-- cell 7c6b6e2b33e7 -->
 
 No output.
 
-<!-- cell 90384984bd2f -->
+<!-- cell 20f8386bf35d -->
 
 ```text
 the same chair: {'valid': True, 'closed': True, 'pieces': 1, 'crumbs': 0, 'triangles': 15676}
 with a crumb: {'valid': True, 'closed': True, 'pieces': 2, 'crumbs': 1, 'triangles': 15924}
 ```
 
-<!-- cell 64386a27562e -->
+<!-- cell d8a220da37db -->
 
 No output.
 
-<!-- cell bc89114f960f -->
+<!-- cell 8679b359f042 -->
 
 ```text
 equal models, 32 objects:            6% wrong alarms
@@ -112,47 +112,47 @@ equal models, 32 objects:            6% wrong alarms
 2% better, 32 objects, with pairs:   found in 78%
 ```
 
-<!-- cell 54a1f22f7305 -->
+<!-- cell 84a316bf1f6b -->
 
 No output.
 
-<!-- cell 84ea03261499 -->
+<!-- cell 500f63523669 -->
 
 No output.
 
-<!-- cell f3d39477502f -->
+<!-- cell 477dc36cebb6 -->
 
 No output.
 
-<!-- cell 87893b0d2117 -->
+<!-- cell d681992104bd -->
 
 No output.
 
-<!-- cell 83025c7d8336 -->
+<!-- cell cfd2b7598a59 -->
 
 No output.
 
-<!-- cell ce96daedccc9 -->
+<!-- cell e450cd6ebcbd -->
 
 No output.
 
-<!-- cell d6941ec0827b -->
+<!-- cell 56cda1b6ab27 -->
 
 No output.
 
-<!-- cell f79c40e83d37 -->
+<!-- cell ce538e9c324e -->
 
 No output.
 
-<!-- cell c30880c7460d -->
+<!-- cell 6ce0adea3266 -->
 
 No output.
 
-<!-- cell 8ef58507538b -->
+<!-- cell f71273fa1508 -->
 
 No output.
 
-<!-- cell 1308ec09e0a6 -->
+<!-- cell 9e08624acfc8 -->
 
 ```text
   autoencoder: one-batch check passed (loss fell to 11%)
@@ -170,62 +170,62 @@ the longer run:
     objects                     32
   generator
     samples                     32
-    coverage                    0.531
-    nearest_neighbor_accuracy   0.734
-    nearest_train_fscore        0.691
+    coverage                    0.500
+    nearest_neighbor_accuracy   0.750
+    nearest_train_fscore        0.683
   mesh
     valid_file_rate             1.0
     clean_closed_rate           1.0
-    one_piece_rate              0.375
-    median_faces                5036
+    one_piece_rate              0.28125
+    median_faces                4821
   speed
-    seconds_per_asset           0.005
-    generator_seconds           0.00697
+    seconds_per_asset           0.0163
+    generator_seconds           0.01884
     sampling_steps              25
-    peak_memory_gb              2.32
+    peak_memory_gb              1.43
 ```
 
-<!-- cell 99f46ee4dc33 -->
+<!-- cell 9aee5bdf98ee -->
 
 ```text
 [picture] report.png: The picture of the report: new, copied, unseen and rebuilt shapes
 ```
 
-<!-- cell d07393068a7e -->
+<!-- cell 703c3acfcd52 -->
 
 No output.
 
-<!-- cell 1c7b6bb8c44e -->
+<!-- cell 3dede7223057 -->
 
 ```text
-short  generator 8.0 ms, whole shape 8.9 ms
-long   generator 9.3 ms, whole shape 10.2 ms
+short  generator 9.5 ms, whole shape 10.5 ms
+long   generator 9.9 ms, whole shape 10.8 ms
 
 The same model twice
                                          first  second  range of the difference  second run is
 autoencoder: F-score at 2%               0.817   0.817  +0.000 to +0.000         no real difference
 autoencoder: angle between surfaces     29.344  29.344  +0.000 to +0.000         no real difference
 autoencoder: gap at sharp edges          0.025   0.025  +0.000 to +0.000         no real difference
-coverage                                 0.516   0.508  -0.142 to +0.126         no real difference
-nearest-neighbor accuracy                0.758   0.777  -0.094 to +0.131         no real difference
-shapes in one piece                      0.234   0.195  -0.173 to +0.105         no real difference
+coverage                                 0.516   0.555  -0.079 to +0.160         no real difference
+nearest-neighbor accuracy                0.754   0.770  -0.098 to +0.129         no real difference
+shapes in one piece                      0.227   0.180  -0.181 to +0.087         no real difference
 
 Short training, then long training
                                          first  second  range of the difference  second run is
 autoencoder: F-score at 2%               0.817   0.817  +0.000 to +0.000         no real difference
 autoencoder: angle between surfaces     29.344  29.344  +0.000 to +0.000         no real difference
 autoencoder: gap at sharp edges          0.025   0.025  +0.000 to +0.000         no real difference
-coverage                                 0.445   0.516  -0.079 to +0.230         no real difference
-nearest-neighbor accuracy                0.828   0.758  -0.180 to +0.043         no real difference
-shapes in one piece                      0.055   0.234  +0.077 to +0.282         better
+coverage                                 0.445   0.516  -0.082 to +0.236         no real difference
+nearest-neighbor accuracy                0.828   0.754  -0.174 to +0.037         no real difference
+shapes in one piece                      0.055   0.227  +0.070 to +0.274         better
 ```
 
-<!-- cell 0fe7e46f222d -->
+<!-- cell 72d262b5e7b8 -->
 
 ```text
 [picture] pairs.png: Eight shapes of the short and of the long training
 ```
 
-<!-- cell ed5d05a0e364 -->
+<!-- cell 8b48c3a1df90 -->
 
 No output.

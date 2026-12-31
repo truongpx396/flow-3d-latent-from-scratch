@@ -77,6 +77,21 @@ class Field:
         """Color, roughness and metalness (batch, count, 5), or None when there are none."""
         return None
 
+    def small(self, side: int = 64, device=None) -> torch.Tensor:
+        """Grids with at most `side` cells per side, for comparing many shapes with each other.
+
+        Thousands of full grids would not fit into the memory. `device` may do the work.
+        """
+        if self.grid_size <= side:
+            return self.values
+        step = self.grid_size // side
+        parts = [self[i : i + 4].values[:, None].float() for i in range(0, len(self), 4)]
+        return torch.cat([F.avg_pool3d(p.to(device), step)[:, 0].cpu() for p in parts])
+
+    def memory(self) -> int:
+        """How many bytes the shapes need."""
+        return self.values.numel() * 4
+
     def __len__(self) -> int:
         raise NotImplementedError
 
@@ -129,6 +144,15 @@ class ShapeSource:
     def meshes(self, split: str) -> list:
         """The same shapes as triangles, for sources that can make pictures of them."""
         raise SettingsError(f"the shape source {type(self).__name__} cannot make photos")
+
+
+def kinds_of(source: ShapeSource, split: str) -> list[str]:
+    """What each shape of a split is, such as "chair". Empty when the source does not know."""
+    if hasattr(source, "objects"):  # toys know what they are
+        return source.objects(split).names()
+    rows = getattr(source, "report", {}).get("shapes", [])
+    kinds = [r.get("group") for r in rows if r["kept"] and r["split"] == split]
+    return kinds if all(isinstance(kind, str) for kind in kinds) else []
 
 
 class Autoencoder(nn.Module):

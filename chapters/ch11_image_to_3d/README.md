@@ -89,7 +89,14 @@ from flow3d.data.background import cut_out, frame, open_photo
 from flow3d.flow.sampler import euler
 from flow3d.geometry.render import render
 from flow3d.models.vecset_flow import VecSetFlow
-from flow3d.nn.image_encoder import SIZES, Features, TinyImageEncoder, encode_photos, load_dino
+from flow3d.nn.image_encoder import (
+    SIZES,
+    WIDTHS,
+    Features,
+    TinyImageEncoder,
+    encode_photos,
+    load_dino,
+)
 from flow3d.train.precompute import fingerprint, remember
 
 WIDE = 75.0  # the camera moves up to this many degrees to the left and to the right
@@ -276,7 +283,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-SIZES = {"scratch:tiny": 64, "reused:dinov2-small": 224}  # pixels along each side of a photo
+# Pixels along each side of a photo, and how many numbers each token of a finished encoder has.
+SIZES = {"scratch:tiny": 64, "reused:dinov2-small": 224, "reused:dinov2-base": 224}
+WIDTHS = {"reused:dinov2-small": 384, "reused:dinov2-base": 768}
 
 
 class TinyImageEncoder(nn.Module):
@@ -341,7 +350,7 @@ Second, the size. The network gives 16 × 16 patches. We average each group of 2
 
 ```python
 class DinoEncoder(nn.Module):
-    """Photos (batch, 3, 224, 224) as bytes to 65 tokens with 384 numbers."""
+    """Photos (batch, 3, 224, 224) as bytes to 65 tokens with 384 numbers, or 768 for "base"."""
 
     def __init__(self, width: int = 384, layers: int = 12, heads: int = 6):
         super().__init__()
@@ -403,19 +412,22 @@ NEW_NAMES = {
 }
 
 
-def load_dino(device="cpu") -> DinoEncoder:
-    """DINOv2 with its published weights. The first call downloads 88 MB."""
+PARTS = {"reused:dinov2-small": "image_encoder", "reused:dinov2-base": "image_encoder_base"}
+
+
+def load_dino(device="cpu", name: str = "reused:dinov2-small") -> DinoEncoder:
+    """DINOv2 with its published weights. The first call downloads 88 MB, or 346 MB for "base"."""
     from safetensors.torch import load_file
 
     from flow3d.core.download import reused_part
 
     weights = {}
-    for name, values in load_file(str(reused_part("image_encoder"))).items():
+    for old, values in load_file(str(reused_part(PARTS[name]))).items():
         for theirs, ours in NEW_NAMES.items():
-            name = name.replace(theirs, ours)
-        weights[name] = values
+            old = old.replace(theirs, ours)
+        weights[old] = values
     weights.pop("embeddings.mask_token")  # only its own training needs this
-    model = DinoEncoder()
+    model = DinoEncoder(WIDTHS[name], heads=WIDTHS[name] // 64)
     model.load_state_dict(weights)
     return model.eval().requires_grad_(False).to(device)
 
@@ -448,7 +460,8 @@ class PhotoFlow(VecSetFlow):
         name, width = settings.condition.image_encoder, settings.generator.width
         if name == "none":
             raise SettingsError("generator 'photo_flow' needs condition.image_encoder")
-        eye = TinyImageEncoder(width) if name.startswith("scratch:") else Features()
+        tiny = name.startswith("scratch:")
+        eye = TinyImageEncoder(width) if tiny else Features(width=WIDTHS[name])
         super().__init__(settings, other=eye.width)
         self.eye = eye
         self.nothing = nn.Parameter(torch.zeros(1, eye.count, eye.width))  # means "no photo"
@@ -497,7 +510,7 @@ def conditions(source, shapes: GridField, split: str, settings: Settings, device
         photos = photos_of(source.meshes(split), count, size, settings.run.seed + len(split))
     if name.startswith("scratch:"):
         return photos.to(device)
-    encoder = load_dino(device)
+    encoder = load_dino(device, name)
     key, flat = fingerprint(encoder, photos), photos.flatten(0, 1)
     path = Path(f"output/features/{split}-{key}.safetensors")
     saved = remember(path, key, lambda: {"tokens": encode_photos(encoder, flat)})["tokens"]
@@ -510,7 +523,7 @@ def condition_from_file(path, settings: Settings, device, tool: str = "auto") ->
     photo = (frame(cut_out(open_photo(path), tool), SIZES[name]) * 255).round().byte()[None]
     if name.startswith("scratch:"):
         return photo.to(device)
-    return encode_photos(load_dino(device), photo).to(device)
+    return encode_photos(load_dino(device, name), photo).to(device)
 ```
 
 ## Train it
@@ -539,8 +552,8 @@ print(f"loss {log[0]:.2f} -> {log[-1]:.2f}")
 Expected output:
 
 ```text
-autoencoder: 100 s
-photos and generator: 105 s
+autoencoder: 103 s
+photos and generator: 125 s
 loss 1.64 -> 0.48
 ```
 

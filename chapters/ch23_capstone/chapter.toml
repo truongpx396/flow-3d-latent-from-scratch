@@ -1,0 +1,30 @@
+id = "ch23"
+title = "Capstone: the 3D speedrun"
+part = "VI"
+story = [6]
+goals = [
+    "Explain the whole system on one page, from a shape to a finished file",
+    "Divide a budget of hours and money between the stages, and check it before you pay",
+    "Pack eight tokens into one, so that fine shapes stay affordable",
+    "Run all stages with one command, stop it, and continue without any difference",
+    "Read a report card, and say honestly what a model can and cannot do",
+]
+needs_chapters = ["ch14", "ch16", "ch18", "ch20", "ch22"]
+needs_artifacts = []
+makes_artifacts = []
+changes_stage = "none"
+reading_minutes = 35
+reused_parts = []
+status = "drafted"
+last_verified = 2026-12-31
+
+[tracks]
+laptop = "required"
+single_gpu = "required"
+scale_up = "required"
+practitioner = "required"
+
+[smoke]
+minutes = 4
+memory_gb = 2
+disk_gb = 0.1

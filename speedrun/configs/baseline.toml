@@ -1,0 +1,56 @@
+# The capstone on one graphics card with 24 GB: real furniture, 256 cells per side, shape only.
+# Goal: at most 24 hours and US$50. Nobody has run this file yet, and the data pack
+# "furniture-baseline" with fine bands is not published. Steps and learning rates are starting
+# values from smaller tests, and the budget comes from the formulas of chapter 20.
+
+extends = "recipe.toml"
+
+[run]
+name = "speedrun-baseline"
+size = "baseline"
+seed = 0
+
+[data]
+source = "bands"
+pack = "downloads/furniture-baseline"
+categories = ["bed", "cabinet", "chair", "lamp", "sofa", "stool", "table"]
+grid = 256
+
+[autoencoder]
+latent_channels = 16
+width = 512                      # about 32 million weights
+
+[structure]
+grid = 32
+latent_grid = 8                  # 512 tokens
+width = 512                      # about 68 million weights
+layers = 12
+heads = 8
+
+[generator]
+width = 512                      # about 68 million weights, about 3,000 tokens
+layers = 12
+heads = 8
+
+[decoder]
+faces = 20000
+texture = 1024
+
+[train]
+steps = 75000                    # 600,000 shapes for the detail
+autoencoder_steps = 40000        # for both autoencoders
+structure_batch = 32             # 2.4 million shapes for the structure, which has few tokens
+batch_size = 8
+max_minutes = 900                # for one stage. The whole run also has its limit of 24 hours
+save_every_minutes = 10
+
+[optim]
+lr = 5e-4
+warmup_steps = 1000
+
+[speed]
+precision = "bf16"
+grad_checkpointing = true
+
+[sample]
+guidance = 3.0

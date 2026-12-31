@@ -13,16 +13,27 @@ from flow3d.core.surface import grid_to_mesh, mesh_points
 
 def overlap_matrix(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     """Overlap (shared volume / joined volume) of every shape in `a` with every shape in `b`."""
-    x, y = (a < 0).flatten(1).float(), (b < 0).flatten(1).float()
-    shared = x @ y.T
-    joined = x.sum(1)[:, None] + y.sum(1)[None] - shared
-    return shared / joined.clamp(min=1)
+    x, rows = (a < 0).flatten(1).float(), []
+    for part in b.split(512):  # thousands of shapes at once would need too much memory
+        y = (part < 0).flatten(1).float()
+        shared = x @ y.T
+        joined = x.sum(1)[:, None] + y.sum(1)[None] - shared
+        rows.append(shared / joined.clamp(min=1))
+    return torch.cat(rows, dim=1)
 
 
 def overlap(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     """Overlap of each shape in `a` with the shape at the same place in `b`."""
     x, y = (a < 0).flatten(1), (b < 0).flatten(1)
     return (x & y).sum(1).float() / (x | y).sum(1).clamp(min=1)
+
+
+def shrink(grid: torch.Tensor, side: int = 64) -> torch.Tensor:
+    """One distance grid (n, n, n) with at most `side` cells per side."""
+    step = grid.shape[-1] // side
+    if step <= 1:
+        return grid
+    return torch.nn.functional.avg_pool3d(grid[None, None].float(), step)[0, 0]
 
 
 def nearest_training_shape(

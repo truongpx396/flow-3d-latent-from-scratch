@@ -14,6 +14,40 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-31: one speedrun on a laptop
+
+- Question: does the capstone recipe work from shapes to report, inside 30 minutes (SC-006, US6.1)?
+- Setup: `flow3d speedrun --size smoke`, Apple laptop with 12 cores and 24 GB, no graphics card used. Other small jobs ran at the same time
+- Result: 9.6 minutes, 3.0 GB of memory. Autoencoder F-score 0.99, photo F-score 0.30 (0.18 to 0.42), 16 of 16 meshes clean and closed, no copies
+- With `--add materials,splats` and 3 steps for each generator: all eight stages ran, too. This tests the way, not the quality
+- Cost: free
+- Decision: the smoke size is ready. The large sizes wait for a data pack and a budget (T232, T237)
+
+## 2026-12-31: which stage may be packed?
+
+- Question: the pro size has eight times as many small blocks. Can the generators work with 2 x 2 x 2 of them in one token?
+- Setup: the smoke recipe with `generator.pack=2`, the same autoencoder, one seed. `flow3d eval --compare` with 64 photos and 2 seeds. Then each stage alone
+- Result:
+
+  | Overlap with the true object | Plain | Packed | Packed, twice as wide |
+  |---|---|---|---|
+  | Structure stage alone | 0.53 | 0.26 | 0.29 |
+  | Detail stage in the true structure | 0.65 | 0.63 | 0.63 |
+  | F-score with the photo, whole model | 0.36 | 0.14 | 0.15 |
+
+- Cost: free, about 25 minutes
+- Decision: pack only the detail and the materials. The structure stage of the pro size keeps 4,096 tokens and gets a network with 68 instead of 270 million weights, so that it still fits into its hour. The old plan (R7) packed both stages
+- Check: a run with only the detail packed has a photo F-score of 0.35, and the plain one 0.36 (difference -0.01 to +0.04, no real difference). The outline match is 0.74 against 0.75. The whole model makes shapes 1.8 times as fast
+- Not measured: whether packing is still nearly free at the pro size
+
+## 2026-12-31: a rehearsal for fine grids
+
+- Question: would the baseline start at all on a rented machine?
+- Setup: made-up shapes with 128 cells per side in the form of a real data pack, small networks, 2 steps for each stage (`tests/pipeline/test_recipe.py`)
+- Result: no. The estimate and both reporters unpacked all training shapes to full grids. With 5,800 shapes and 256 cells, that is about 390 GB
+- Decision: they now use coarse grids made from the bands. A test fails when a full set is unpacked again. Coarse grids agree with the true ones by 99.7% or more
+- Cost: free
+
 ## 2026-12-27: a falling loss that meant nothing
 
 - Question: can our own code fine-tune TripoSG, and does it help on lamps that were held out?

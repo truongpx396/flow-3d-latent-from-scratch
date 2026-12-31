@@ -61,10 +61,13 @@ def test_command_line_changes_win_over_the_file(tmp_path):
         st.load(path, ["steps=9"])
 
 
-def test_extends_works_for_one_level_only(tmp_path):
+def test_extends_works_for_two_levels_only(tmp_path):
     write(tmp_path / "base.toml", "[run]\nseed = 3\n[train]\nsteps = 5\nbatch_size = 2\n")
     middle = write(tmp_path / "mid.toml", 'extends = "base.toml"\n[train]\nsteps = 7\n')
     s = st.load(middle)
     assert (s.run.seed, s.train.steps, s.train.batch_size) == (3, 7, 2)
-    with pytest.raises(st.SettingsError, match="one level"):
-        st.load(write(tmp_path / "top.toml", 'extends = "mid.toml"\n'))
+    top = write(tmp_path / "top.toml", 'extends = "mid.toml"\n[train]\nbatch_size = 3\n')
+    s = st.load(top)
+    assert (s.run.seed, s.train.steps, s.train.batch_size) == (3, 7, 3)
+    with pytest.raises(st.SettingsError, match="two levels"):
+        st.load(write(tmp_path / "over.toml", 'extends = "top.toml"\n'))

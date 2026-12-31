@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-26 (Darwin arm64, CPU only, 5.1 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-31 (Darwin arm64, CPU only, 5.4 minutes in total). Your numbers may differ a little.
 
 <!-- cell 63dc3d609d1c -->
 
@@ -10,69 +10,69 @@ strength 1: 5
 strength 3: 11
 ```
 
-<!-- cell 0fb3a3f1f55b -->
+<!-- cell 8a1f5391a700 -->
 
 No output.
 
-<!-- cell 72c46d6ed310 -->
+<!-- cell 5f8838d2f828 -->
 
 No output.
 
-<!-- cell 94ed17d99e15 -->
+<!-- cell dbe7e4f67c7a -->
 
 No output.
 
-<!-- cell 3ea113ff30dd -->
+<!-- cell 5340a555a41c -->
 
 No output.
 
-<!-- cell a71fd27db49d -->
+<!-- cell e5a299939741 -->
 
 ```text
 [picture] photos.png: Training photos, real photos, and the real photos after cleaning
 ```
 
-<!-- cell c3bd63ff1b95 -->
+<!-- cell 7a58b7d82395 -->
 
 No output.
 
-<!-- cell d3c963a3e84d -->
+<!-- cell 8a1d8154d7da -->
 
 No output.
 
-<!-- cell 5035b61c796b -->
+<!-- cell 4cb78ba0c4e5 -->
 
 No output.
 
-<!-- cell c608e370b217 -->
+<!-- cell 088ae26d3282 -->
 
 No output.
 
-<!-- cell bfc58b6b7769 -->
+<!-- cell bd5ef1edad3d -->
 
 No output.
 
-<!-- cell 8b6bfda9421f -->
+<!-- cell 46ac6e09b39f -->
 
 No output.
 
-<!-- cell cf9cc01df1f9 -->
+<!-- cell 9769d7c4cc3d -->
 
 No output.
 
-<!-- cell b9b64c0068d7 -->
+<!-- cell 45ceb8ba6c51 -->
 
 No output.
 
-<!-- cell df217e9b4a06 -->
+<!-- cell e1057a15303f -->
 
 ```text
-autoencoder: 100 s
-photos and generator: 105 s
+autoencoder: 103 s
+photos and generator: 125 s
 loss 1.64 -> 0.48
 ```
 
-<!-- cell 87a4d7601e90 -->
+<!-- cell f08226c764c0 -->
 
 ```text
 [picture] from_photos.png: Unseen photos, the true shapes, and what the model made
@@ -80,7 +80,7 @@ overlap with the shape in the photo: 0.54
 overlap with the shape in another photo: 0.16
 ```
 
-<!-- cell 624225d9a654 -->
+<!-- cell fc8f989e525d -->
 
 ```text
 strength   match   variety   in one piece
@@ -92,7 +92,7 @@ strength   match   variety   in one piece
 [picture] strengths.png: The same photos and the same noise with five strengths
 ```
 
-<!-- cell a400699bbc03 -->
+<!-- cell c0eb2b103377 -->
 
 ```text
 outlines from the front: overlap between tries 0.75
@@ -100,7 +100,7 @@ outlines from the side: overlap between tries 0.65
 [picture] hidden.png: Front photos, and three tries for each, seen from the side
 ```
 
-<!-- cell ddca32a52a8b -->
+<!-- cell 74b41f51a050 -->
 
 ```text
 all steps            match 0.54
@@ -109,12 +109,12 @@ not framed           match 0.11
 [picture] steps.png: The same toys with all steps, and with one step left out
 ```
 
-<!-- cell 75d6fcd1d0b9 -->
+<!-- cell 8632e896f745 -->
 
 ```text
 [picture] real_photos.png: Real photos, and what our toy model makes of them
 ```
 
-<!-- cell 5311b3e9e4c4 -->
+<!-- cell a5da1c7a14c9 -->
 
 No output.

@@ -388,6 +388,7 @@ import torch
 import torch.nn.functional as F
 
 from flow3d.core.conventions import cell_centers
+from flow3d.core.metrics import shrink
 from flow3d.core.pictures import view_axes
 from flow3d.data.background import GREY, frame
 from flow3d.models.image_guidance import photos_of
@@ -416,6 +417,7 @@ The outlines of a shape need no renderer. We take the centers of all cells insid
 ```python
 def outlines(grid: torch.Tensor, views: list[tuple]) -> torch.Tensor:
     """The outlines (views, SIZE, SIZE) of one distance grid from several sides."""
+    grid = shrink(grid)  # 64 cells per side are enough for 32 pixels
     n, inside = grid.shape[-1], cell_centers(grid.shape[-1])[grid < 0]
     out = torch.zeros(len(views), SIZE, SIZE, dtype=torch.bool)
     if len(inside) == 0:
@@ -740,15 +742,18 @@ Now all scores of the generator, for each seed:
 ```python
 def score_generator(run, count: int, seeds: int, scores: Scores) -> None:
     """Make new shapes with several seeds. Compare them with real ones and with the photos."""
-    real, training = run.items("test").values[:count], run.items("train").values
+    unseen = run.items("test")[slice(0, count)]
+    real, coarse = unseen.values, unseen.small()  # coarse grids are enough to compare many shapes
+    training = run.items("train").small(device=run.device)
     photos, found = photos_shown(run, count), {}
     run.sample(0, 1)  # the first call is always slow, so it does not count
     for seed in range(seeds):
         made, seconds = run.sample(run.settings.run.seed + seed, count)
         scores.seconds.append(seconds / count)
         scores.walking.append(walking_time(run, count))
-        covered, same_set = variety(made.values, real)
-        copied = copying(made.values, training, real)
+        new = made.small()
+        covered, same_set = variety(new, coarse)
+        copied = copying(new, training, coarse)
         whole = torch.tensor([float(pieces(g) == 1) for g in made.values])
         one = {"covered": covered, "same set": same_set, "one piece": whole}
         if photos is not None:
@@ -793,7 +798,7 @@ Three small helpers follow: one score of the old report card, the words, and the
 ```python
 def closest_fscore(run, s: Scores) -> dict:
     """The F-score of each new shape with the training shape that is most similar."""
-    training = run.items("train").values[s.facts["which"].cpu()]
+    training = run.items("train")[s.facts["which"].cpu()].values
     pairs = zip(training, s.shapes["new"], strict=True)
     return average_with_range(
         [shape_error(grid_to_mesh(a), grid_to_mesh(b))["fscore_2pct"] for a, b in pairs]
@@ -812,7 +817,7 @@ def limits(s: Scores) -> str:
 
 def draw(run, s: Scores) -> None:
     """New shapes, their closest training shapes, and originals with their rebuilt versions."""
-    training = run.items("train").values[s.facts["which"].cpu()]
+    training = run.items("train")[s.facts["which"].cpu()].values
     rows = [("new shapes", s.shapes["new"], BLUE), ("closest training shapes", training, GREY),
             ("unseen shapes", s.shapes["test"], GREY),
             ("rebuilt by the autoencoder", s.shapes["rebuilt"], BLUE)]  # fmt: skip
@@ -979,19 +984,19 @@ the longer run:
     objects                     32
   generator
     samples                     32
-    coverage                    0.531
-    nearest_neighbor_accuracy   0.734
-    nearest_train_fscore        0.691
+    coverage                    0.500
+    nearest_neighbor_accuracy   0.750
+    nearest_train_fscore        0.683
   mesh
     valid_file_rate             1.0
     clean_closed_rate           1.0
-    one_piece_rate              0.375
-    median_faces                5036
+    one_piece_rate              0.28125
+    median_faces                4821
   speed
-    seconds_per_asset           0.005
-    generator_seconds           0.00697
+    seconds_per_asset           0.0163
+    generator_seconds           0.01884
     sampling_steps              25
-    peak_memory_gb              2.32
+    peak_memory_gb              1.43
 ```
 
 Always look at the picture beside the numbers:
@@ -1037,26 +1042,26 @@ print(as_table(rows))
 Expected output:
 
 ```text
-short  generator 8.0 ms, whole shape 8.9 ms
-long   generator 9.3 ms, whole shape 10.2 ms
+short  generator 9.5 ms, whole shape 10.5 ms
+long   generator 9.9 ms, whole shape 10.8 ms
 
 The same model twice
                                          first  second  range of the difference  second run is
 autoencoder: F-score at 2%               0.817   0.817  +0.000 to +0.000         no real difference
 autoencoder: angle between surfaces     29.344  29.344  +0.000 to +0.000         no real difference
 autoencoder: gap at sharp edges          0.025   0.025  +0.000 to +0.000         no real difference
-coverage                                 0.516   0.508  -0.142 to +0.126         no real difference
-nearest-neighbor accuracy                0.758   0.777  -0.094 to +0.131         no real difference
-shapes in one piece                      0.234   0.195  -0.173 to +0.105         no real difference
+coverage                                 0.516   0.555  -0.079 to +0.160         no real difference
+nearest-neighbor accuracy                0.754   0.770  -0.098 to +0.129         no real difference
+shapes in one piece                      0.227   0.180  -0.181 to +0.087         no real difference
 
 Short training, then long training
                                          first  second  range of the difference  second run is
 autoencoder: F-score at 2%               0.817   0.817  +0.000 to +0.000         no real difference
 autoencoder: angle between surfaces     29.344  29.344  +0.000 to +0.000         no real difference
 autoencoder: gap at sharp edges          0.025   0.025  +0.000 to +0.000         no real difference
-coverage                                 0.445   0.516  -0.079 to +0.230         no real difference
-nearest-neighbor accuracy                0.828   0.758  -0.180 to +0.043         no real difference
-shapes in one piece                      0.055   0.234  +0.077 to +0.282         better
+coverage                                 0.445   0.516  -0.082 to +0.236         no real difference
+nearest-neighbor accuracy                0.828   0.754  -0.174 to +0.037         no real difference
+shapes in one piece                      0.055   0.227  +0.070 to +0.274         better
 ```
 
 The first table says "no real difference" everywhere, although the numbers are not equal. In the second table, only one score of the generator gets the word "better". The autoencoder is shared, so its rows cannot change.

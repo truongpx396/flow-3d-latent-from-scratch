@@ -5,7 +5,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-SIZES = {"scratch:tiny": 64, "reused:dinov2-small": 224}  # pixels along each side of a photo
+# Pixels along each side of a photo, and how many numbers each token of a finished encoder has.
+SIZES = {"scratch:tiny": 64, "reused:dinov2-small": 224, "reused:dinov2-base": 224}
+WIDTHS = {"reused:dinov2-small": 384, "reused:dinov2-base": 768}
 
 
 class TinyImageEncoder(nn.Module):
@@ -54,7 +56,7 @@ class DinoBlock(nn.Module):
 
 
 class DinoEncoder(nn.Module):
-    """Photos (batch, 3, 224, 224) as bytes to 65 tokens with 384 numbers."""
+    """Photos (batch, 3, 224, 224) as bytes to 65 tokens with 384 numbers, or 768 for "base"."""
 
     def __init__(self, width: int = 384, layers: int = 12, heads: int = 6):
         super().__init__()
@@ -110,19 +112,22 @@ NEW_NAMES = {
 }
 
 
-def load_dino(device="cpu") -> DinoEncoder:
-    """DINOv2 with its published weights. The first call downloads 88 MB."""
+PARTS = {"reused:dinov2-small": "image_encoder", "reused:dinov2-base": "image_encoder_base"}
+
+
+def load_dino(device="cpu", name: str = "reused:dinov2-small") -> DinoEncoder:
+    """DINOv2 with its published weights. The first call downloads 88 MB, or 346 MB for "base"."""
     from safetensors.torch import load_file
 
     from flow3d.core.download import reused_part
 
     weights = {}
-    for name, values in load_file(str(reused_part("image_encoder"))).items():
+    for old, values in load_file(str(reused_part(PARTS[name]))).items():
         for theirs, ours in NEW_NAMES.items():
-            name = name.replace(theirs, ours)
-        weights[name] = values
+            old = old.replace(theirs, ours)
+        weights[old] = values
     weights.pop("embeddings.mask_token")  # only its own training needs this
-    model = DinoEncoder()
+    model = DinoEncoder(WIDTHS[name], heads=WIDTHS[name] // 64)
     model.load_state_dict(weights)
     return model.eval().requires_grad_(False).to(device)
 

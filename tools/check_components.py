@@ -6,7 +6,7 @@ from pathlib import Path
 FIELDS = ("id", "name", "revision", "url", "license", "commercial_use", "scope")
 FIELDS += ("replacement", "notes")
 SCOPES = ("core", "practitioner", "bonus")
-CORE_IDS = ("image_encoder", "background_remover")
+CORE_IDS = ("image_encoder", "image_encoder_base", "background_remover")
 
 
 def problems(root: Path) -> list[str]:

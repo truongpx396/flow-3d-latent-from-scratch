@@ -1,0 +1,23 @@
+# The capstone recipe with only a few steps, to see every stage of the machine in a few minutes.
+# The shapes are bad. For better ones, use: flow3d speedrun --size smoke
+
+extends = "../../../speedrun/configs/smoke.toml"
+
+[run]
+name = "ch23"
+
+[data]
+train_shapes = 200
+test_shapes = 16
+
+[train]
+steps = 40
+autoencoder_steps = 40
+batch_size = 8
+overfit_first = false
+
+[decoder]
+faces = 500000    # a bad shape has very many triangles, and reducing them would take minutes
+
+[sample]
+count = 4

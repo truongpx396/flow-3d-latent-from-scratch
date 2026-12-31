@@ -76,5 +76,5 @@ def run(args: argparse.Namespace) -> int:
             line(True, f"GPU {i}", f"{facts.name}, {gpus[-1]:.0f} GB")
     track, reason = suggest_track(gpus)
     print(f"\nSuggested track: {track} ({reason}).")
-    print("Next: flow3d speedrun --size smoke")
+    print("Next: flow3d milestone m1")
     return 3 if failed else 0

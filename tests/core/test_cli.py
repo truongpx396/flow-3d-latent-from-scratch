@@ -152,7 +152,7 @@ def test_a_model_without_photos_cannot_follow_one(config, capsys):
 
 def test_speedrun_writes_a_report_and_a_second_start_changes_nothing(tmp_path, capsys):
     small = ["train.steps=3", "train.batch_size=4", "data.train_shapes=16", "sample.count=2"]
-    small += ["data.test_shapes=8", "train.overfit_first=false"]
+    small += ["data.test_shapes=8", "train.overfit_first=false", "train.autoencoder_steps=3"]
     assert main(["speedrun", "--size", "smoke", "--runs", str(tmp_path), *small]) == 0
     run = tmp_path / "speedrun-smoke"
     before = (run / "report.json").read_bytes()
@@ -232,7 +232,8 @@ def test_other_settings_start_their_own_run(config):
         (["train", "generator", "--resume", "nowhere"], "not a run folder"),
         (["sample", "--run", "nowhere"], "not a run folder"),
         (["view", "nothing.glb"], "no such file"),
-        (["speedrun", "--size", "pro"], "Chapter 23"),
+        (["speedrun", "--add", "wheels"], "--add knows"),
+        (["speedrun", "--size", "baseline", "--device", "cpu"], "data.pack"),
         (["milestone", "m1", "--continue", "--resume", "x"], "not both"),
         (["milestone", "m1", "--stop-after", "0"], "more than 0"),
         (["eval", "--run", "nowhere"], "not a run folder"),
@@ -242,7 +243,8 @@ def test_other_settings_start_their_own_run(config):
         (["train", "finetune"], "--base"),
         (["train", "finetune", "--base", "nowhere"], "not a run folder"),
         (["train", "finetune", "--base", "triposg"], "settings file"),
-        (["submit"], "chapter 23"),
+        (["submit"], "required"),
+        (["submit", "nowhere/report.json"], "no such file"),
         (["plan"], "required"),
         (["plan", "--gpu", "abacus", "--usd", "9", "--objects", "9"], "Known cards"),
         (["plan", "--gpu", "A100", "--usd", "0", "--objects", "9"], "more than 0"),

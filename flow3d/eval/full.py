@@ -62,15 +62,18 @@ def walking_time(run, count: int) -> float:
 
 def score_generator(run, count: int, seeds: int, scores: Scores) -> None:
     """Make new shapes with several seeds. Compare them with real ones and with the photos."""
-    real, training = run.items("test").values[:count], run.items("train").values
+    unseen = run.items("test")[slice(0, count)]
+    real, coarse = unseen.values, unseen.small()  # coarse grids are enough to compare many shapes
+    training = run.items("train").small(device=run.device)
     photos, found = photos_shown(run, count), {}
     run.sample(0, 1)  # the first call is always slow, so it does not count
     for seed in range(seeds):
         made, seconds = run.sample(run.settings.run.seed + seed, count)
         scores.seconds.append(seconds / count)
         scores.walking.append(walking_time(run, count))
-        covered, same_set = variety(made.values, real)
-        copied = copying(made.values, training, real)
+        new = made.small()
+        covered, same_set = variety(new, coarse)
+        copied = copying(new, training, coarse)
         whole = torch.tensor([float(pieces(g) == 1) for g in made.values])
         one = {"covered": covered, "same set": same_set, "one piece": whole}
         if photos is not None:
@@ -109,7 +112,7 @@ def check_files(run, made, count: int) -> list[dict]:
 
 def closest_fscore(run, s: Scores) -> dict:
     """The F-score of each new shape with the training shape that is most similar."""
-    training = run.items("train").values[s.facts["which"].cpu()]
+    training = run.items("train")[s.facts["which"].cpu()].values
     pairs = zip(training, s.shapes["new"], strict=True)
     return average_with_range(
         [shape_error(grid_to_mesh(a), grid_to_mesh(b))["fscore_2pct"] for a, b in pairs]
@@ -128,7 +131,7 @@ def limits(s: Scores) -> str:
 
 def draw(run, s: Scores) -> None:
     """New shapes, their closest training shapes, and originals with their rebuilt versions."""
-    training = run.items("train").values[s.facts["which"].cpu()]
+    training = run.items("train")[s.facts["which"].cpu()].values
     rows = [("new shapes", s.shapes["new"], BLUE), ("closest training shapes", training, GREY),
             ("unseen shapes", s.shapes["test"], GREY),
             ("rebuilt by the autoencoder", s.shapes["rebuilt"], BLUE)]  # fmt: skip

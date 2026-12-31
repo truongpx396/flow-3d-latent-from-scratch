@@ -6,6 +6,14 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Continued runs** (2026-12-31): a run that stopped while a 3D convolution was learning could differ in the last digit after `--continue` on Windows. Now it matches an unbroken run exactly there, too. GitHub's Windows machines found it.
+- **Chapter 23, exercise 5** (2026-12-31): the check now takes about half a minute instead of more than a minute. It still shows a clear difference.
+- **Chapter 23** (2026-12-31): added as a draft, with tests, a quiz, exercises and worked solutions. It joins all parts, plans a day of training by hand, and shows that a stopped run gives the same model as an unbroken one. Now the course has an end that proves everything before it.
+- **`flow3d speedrun`** (2026-12-31): now follows one sparse recipe at three sizes. It checks the data, shows the time of every stage, and refuses to start when the time or the money is not enough. `--add materials,splats` and `--from-scratch-encoder` are new. Nobody has run the two large sizes yet.
+- **`flow3d submit`** (2026-12-31): checks a report card and prepares an entry for the new [leaderboard](LEADERBOARD.md). It sends nothing.
+- **First steps** (2026-12-31): the front page and `flow3d doctor` now send beginners to `flow3d milestone m1`. The speedrun has grown to about 10 minutes, and a first success should come sooner.
+- **Report card** (2026-12-31): the hours now also count preparing and scoring, not only training. With `--usd-per-hour`, the report shows the cost. A version of the code with changed files is now marked with `-changed`.
+- **Fine shapes** (2026-12-31): reports and estimates no longer unpack all training shapes at once. With 256 cells per side, this would have needed hundreds of gigabytes. We found it in a rehearsal, before anybody paid for a graphics card.
 - **Chapters 20 and 21** (2026-12-27): added as drafts, with tests, quizzes, exercises and worked solutions. They plan larger models before anybody pays for them, share the work among several workers, and teach a finished model new shapes. Until now, the course ended with small models that learners had built alone.
 - **`flow3d plan`** (2026-12-27): suggests for a card, a budget and a number of objects whether to use, fine-tune or build a model, and how large it can be.
 - **`--workers N`** (2026-12-27): trains one model with several programs. Two workers give the same model as one. We have tested this only on processors so far.

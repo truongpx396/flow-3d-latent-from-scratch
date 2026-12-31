@@ -1,0 +1,89 @@
+[run]
+name = "speedrun-smoke"
+size = "smoke"
+seed = 0
+
+[data]
+source = "toy_furniture"
+pack = ""
+folder = ""
+categories = [
+    "bed",
+    "chair",
+    "lamp",
+    "shelf",
+    "sofa",
+    "stool",
+    "table",
+]
+grid = 64
+train_shapes = 2000
+test_shapes = 64
+
+[autoencoder]
+name = "sparse"
+latent_tokens = 64
+latent_channels = 8
+width = 96
+layers = 3
+points = 512
+from_run = ""
+
+[generator]
+name = "two_stage"
+width = 128
+layers = 4
+heads = 4
+predict = "clean"
+time_sampling = "middle"
+grow_from = 0
+pack = 1
+
+[structure]
+grid = 8
+latent_grid = 4
+width = 96
+layers = 4
+heads = 4
+from_run = ""
+
+[decoder]
+name = "clean_mesh"
+faces = 2000
+texture = 512
+
+[reporter]
+name = "full"
+
+[condition]
+image_encoder = "scratch:tiny"
+drop_rate = 0.1
+
+[train]
+stage = "generator"
+steps = 1000
+autoencoder_steps = 300
+structure_steps = 0
+structure_batch = 0
+material_steps = 0
+max_minutes = 60.0
+batch_size = 16
+accumulate = 1
+save_every_minutes = 5.0
+overfit_first = true
+
+[optim]
+name = "muon"
+lr = 0.01
+weight_decay = 0.01
+warmup_steps = 50
+
+[speed]
+precision = "fp32"
+compile = false
+grad_checkpointing = false
+
+[sample]
+steps = 25
+guidance = 2.0
+count = 16

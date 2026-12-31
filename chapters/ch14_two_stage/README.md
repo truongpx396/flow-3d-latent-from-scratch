@@ -163,7 +163,7 @@ print(f"tokens for each object: {codes.mask.sum(1).float().mean():.0f} on averag
 Expected output:
 
 ```text
-shape autoencoder: 71 s, overlap 0.89
+shape autoencoder: 82 s, overlap 0.89
 tokens for each object: 136 on average
 ```
 
@@ -265,7 +265,7 @@ print(f"structure autoencoder: {seconds:.0f} s, unseen structures agree by {roug
 Expected output:
 
 ```text
-structure autoencoder: 12 s, unseen structures agree by 100.0%
+structure autoencoder: 14 s, unseen structures agree by 100.0%
 ```
 
 ## Tokens that know their place
@@ -285,7 +285,7 @@ from flow3d.flow.paths import mix, velocity_target
 from flow3d.flow.sampler import euler
 from flow3d.flow.time_sampling import middle_times, uniform_times
 from flow3d.models.image_guidance import follow
-from flow3d.nn.image_encoder import Features, TinyImageEncoder
+from flow3d.nn.image_encoder import WIDTHS, Features, TinyImageEncoder
 from flow3d.nn.positions import grid_positions
 from flow3d.nn.set_transformer import SetTransformer
 
@@ -298,7 +298,8 @@ class PlacedFlow(nn.Module):
         super().__init__()
         name, self.eye, other = settings.condition.image_encoder, None, 0
         if name != "none":
-            self.eye = TinyImageEncoder(size.width) if name.startswith("scratch:") else Features()
+            tiny = name.startswith("scratch:")
+            self.eye = TinyImageEncoder(size.width) if tiny else Features(width=WIDTHS[name])
             other = self.eye.width
             self.nothing = nn.Parameter(torch.zeros(1, self.eye.count, other))  # "no photo"
         channels = settings.autoencoder.latent_channels
@@ -425,7 +426,7 @@ print(f"with another object: {agree(made, test_cubes.roll(1, 0)):.0%}")
 Expected output:
 
 ```text
-stage 1: 82 s
+stage 1: 100 s
 new structures agree with the object in the photo by 73%
 with another object: 30%
 ```
@@ -538,7 +539,7 @@ show(make_sheet(rows), "stage2", "Seven photos, the result after each stage, and
 Expected output:
 
 ```text
-stage 2: 80 s
+stage 2: 99 s
 ```
 
 ![Seven photos, the result after each stage, and the true objects](expected/images/stage2.png)

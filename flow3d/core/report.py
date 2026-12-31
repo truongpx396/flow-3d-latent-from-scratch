@@ -64,9 +64,10 @@ def reused_parts(settings: Settings) -> list[dict]:
     used = set()
     if settings.finetune is not None and settings.finetune.from_run.startswith("reused:"):
         used = {"shape_flow", "shape_coder", "large_image_encoder"}
-    elif settings.condition.image_encoder.startswith("reused:"):
-        used = {"image_encoder"}
     known = tomllib.loads(PARTS.read_text(encoding="utf-8"))["component"]
+    encoder = settings.condition.image_encoder
+    if not used and encoder.startswith("reused:"):
+        used = {p["id"] for p in known if p["name"].lower() == encoder[7:]}
     return [{"id": p["id"], "license": p["license"]} for p in known if p["id"] in used]
 
 
@@ -113,7 +114,27 @@ def write_report(
     }
     if notes:
         report["notes"] = notes
+    return save_report(run, report)
+
+
+def save_report(run: RunFolder, report: dict) -> dict:
+    """Check a report card and write it into its run folder."""
     check_report(report)
     text = json.dumps(report, indent=2) + "\n"
     (run.path / "report.json").write_text(text, encoding="utf-8", newline="\n")
     return report
+
+
+def correct_hours(run: RunFolder, report: dict, usd_per_hour: float | None = None) -> dict:
+    """Write the final hours into a report, and the cost when the price of an hour is known.
+
+    A report cannot know its own time while it is being made, so this happens afterward.
+    """
+    cost = report["cost"]
+    hours = run.seconds() / 3600
+    cost["wall_hours"] = round(hours, 4)
+    cost["stage_hours"] = {k: round(v / 3600, 4) for k, v in run.seconds_by_stage().items()}
+    if usd_per_hour is not None:
+        cost["usd"] = round(hours * usd_per_hour, 2)
+        cost["price_source"] = f"US${usd_per_hour:g} an hour for the whole computer, as given"
+    return save_report(run, report)
