@@ -15,7 +15,7 @@ chapters/chNN_slug/
 ├── solutions.py        # worked answers
 ├── tests/              # reference, equivalence, overfit, smoke
 ├── expected/           # outputs.md, images, and train_log.jsonl for full runs
-└── bonus/              # optional
+└── bonus/              # optional pages that no lesson needs (CONTRIBUTING.md)
 ```
 
 ## Sections of `main.py`, in order

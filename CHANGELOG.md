@@ -8,6 +8,9 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 - **Continued runs** (2026-12-31): a run that stopped while a 3D convolution was learning could differ in the last digit after `--continue` on Windows. Now it matches an unbroken run exactly there, too. GitHub's Windows machines found it.
 - **Chapter 23, exercise 5** (2026-12-31): the check now takes about half a minute instead of more than a minute. It still shows a clear difference.
+- **Contribution guide** (2026-12-31): added [CONTRIBUTING.md](CONTRIBUTING.md). It shows how to correct a lesson, add a chapter or a bonus topic, and change what the course promises. Learners often see best what is unclear.
+- **Links** (2026-12-31): every change now checks links to files and headings. A monthly report checks all web pages, licenses and dates, and keeps one issue up to date.
+- **Resources** (2026-12-31): the table of tools now states the license of every tool, so that nobody builds on one that forbids commercial use.
 - **Chapter 23** (2026-12-31): added as a draft, with tests, a quiz, exercises and worked solutions. It joins all parts, plans a day of training by hand, and shows that a stopped run gives the same model as an unbroken one. Now the course has an end that proves everything before it.
 - **`flow3d speedrun`** (2026-12-31): now follows one sparse recipe at three sizes. It checks the data, shows the time of every stage, and refuses to start when the time or the money is not enough. `--add materials,splats` and `--from-scratch-encoder` are new. Nobody has run the two large sizes yet.
 - **`flow3d submit`** (2026-12-31): checks a report card and prepares an entry for the new [leaderboard](LEADERBOARD.md). It sends nothing.

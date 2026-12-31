@@ -44,7 +44,7 @@ uv run flow3d speedrun       # chapter 23: every stage of the course in one run,
 
 Each command trains a model on your computer. Then it lists pages where you can turn the new shapes with the mouse. A long run was stopped? Start the same command again with `--continue`.
 
-No good computer at hand? Run the course on a [free cloud computer](docs/free-cloud.md), such as Google Colab or Kaggle. Something broken? Look at the [failure gallery](gallery/README.md) and at [troubleshooting](docs/troubleshooting.md). New here? Read [how to use this course](docs/how-to-use.md), or look at the [roadmap](docs/roadmap.md) first. Before you share a model or a shape, read about [responsible use](docs/responsible-use.md).
+No good computer at hand? Run the course on a [free cloud computer](docs/free-cloud.md), such as Google Colab or Kaggle. Something broken? Look at the [failure gallery](gallery/README.md) and at [troubleshooting](docs/troubleshooting.md). New here? Read [how to use this course](docs/how-to-use.md), or look at the [roadmap](docs/roadmap.md) first. Before you share a model or a shape, read about [responsible use](docs/responsible-use.md). Do you want to improve a lesson? The [contribution guide](CONTRIBUTING.md) shows how.
 
 ## Contents
 

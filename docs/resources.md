@@ -97,7 +97,7 @@ The original summary is right about the main idea. The guide should be more care
 | [UltraShape 1.0](https://github.com/PKU-YuanGroup/UltraShape-1.0) · [paper](https://arxiv.org/abs/2512.21185) | Refinement stage | Refinement VAE and DiT | Tencent community |
 | [3DTopia-XL](https://github.com/3DTopia/3DTopia-XL) · [paper](https://arxiv.org/abs/2409.12957) | Primitives | Fitting, VAE and DiT, with PBR | Apache-2.0 |
 | [XCube](https://github.com/nv-tlabs/XCube) · [paper](https://arxiv.org/abs/2312.03806) | Sparse voxel hierarchy | VAE and diffusion; has ShapeNet configs | NVIDIA, non-commercial |
-| [LiTo](https://github.com/apple/ml-lito) and [FLiTo](https://github.com/apple-aiml-research/ml-flito) · [paper](https://arxiv.org/abs/2612.29504) | Surface light field | Tokenizer, generator, one-step distillation | Apple; FLiTo weights are research-only |
+| [LiTo](https://github.com/apple-aiml-research/ml-lito) and [FLiTo](https://github.com/apple-aiml-research/ml-flito) · [paper](https://arxiv.org/abs/2612.29504) | Surface light field | Tokenizer, generator, one-step distillation | Apple; FLiTo weights are research-only |
 
 ### Inference only, or no training script found
 
@@ -188,19 +188,25 @@ Data preparation code: [TRELLIS.2 data toolkit](https://github.com/microsoft/TRE
 
 ## 6. Tools
 
-| Job | Tools |
-|---|---|
-| Load and inspect meshes | [trimesh](https://github.com/mikedh/trimesh), [Open3D](https://github.com/isl-org/Open3D), [Polyscope](https://github.com/nmwsharp/polyscope), [PyVista](https://github.com/pyvista/pyvista) |
-| Make watertight, sample, compute SDF | [point-cloud-utils](https://github.com/fwilliams/point-cloud-utils), [cubvh](https://github.com/ashawkey/cubvh), [Manifold](https://github.com/elalish/manifold) |
-| Render training images | [BlenderProc](https://github.com/DLR-RM/BlenderProc), [Blender Python API](https://docs.blender.org/api/current/) |
-| Differentiable rendering | [nvdiffrast](https://github.com/NVlabs/nvdiffrast), [Kaolin](https://github.com/NVIDIAGameWorks/kaolin), [PyTorch3D](https://github.com/facebookresearch/pytorch3d) |
-| Sparse convolution | [FlexGEMM](https://github.com/JeffreyXiang/FlexGEMM) (used by TRELLIS.2), [spconv](https://github.com/traveller59/spconv), [fVDB](https://github.com/openvdb/fvdb-core) |
-| Field to mesh | [PyMCubes](https://github.com/pmneila/PyMCubes), [FlexiCubes](https://github.com/nv-tlabs/FlexiCubes), [FaithC](https://github.com/Luo-Yihao/FaithC) |
-| Mesh cleanup and UVs | [CuMesh](https://github.com/JeffreyXiang/CuMesh), [xatlas](https://github.com/jpcy/xatlas) |
-| Gaussian splats | [gsplat](https://github.com/nerfstudio-project/gsplat) (Apache-2.0) |
-| Image encoder | [DINOv2](https://github.com/facebookresearch/dinov2) (Apache-2.0), [DINOv3](https://github.com/facebookresearch/dinov3) (gated weights, custom license) |
-| Training at scale | [Accelerate](https://github.com/huggingface/accelerate), [Diffusers](https://github.com/huggingface/diffusers) |
-| View and check output | [model-viewer](https://github.com/google/model-viewer), [glTF Validator](https://github.khronos.org/glTF-Validator/) |
+| Job | Tools | License |
+|---|---|---|
+| Load and inspect meshes | [trimesh](https://github.com/mikedh/trimesh), [Polyscope](https://github.com/nmwsharp/polyscope), [PyVista](https://github.com/pyvista/pyvista), [Open3D](https://github.com/isl-org/Open3D) | MIT |
+| Make watertight, sample, compute SDF | [point-cloud-utils](https://github.com/fwilliams/point-cloud-utils), [cubvh](https://github.com/ashawkey/cubvh) | MIT |
+| Combine and repair solid meshes | [Manifold](https://github.com/elalish/manifold) | Apache-2.0 |
+| Render training images | [BlenderProc](https://github.com/DLR-RM/BlenderProc), [Blender Python API](https://docs.blender.org/api/current/) | GPL. The license covers the tools, not the pictures that they make. |
+| Differentiable rendering | [Kaolin](https://github.com/NVIDIAGameWorks/kaolin) | Apache-2.0 |
+| Differentiable rendering | [PyTorch3D](https://github.com/facebookresearch/pytorch3d) | BSD-3-Clause |
+| Differentiable rendering | [nvdiffrast](https://github.com/NVlabs/nvdiffrast) | NVIDIA, research or evaluation only |
+| Sparse convolution | [FlexGEMM](https://github.com/JeffreyXiang/FlexGEMM) (used by TRELLIS.2) | MIT |
+| Sparse convolution | [spconv](https://github.com/traveller59/spconv), [fVDB](https://github.com/openvdb/fvdb-core) | Apache-2.0 |
+| Field to mesh | [PyMCubes](https://github.com/pmneila/PyMCubes) | BSD-3-Clause |
+| Field to mesh | [FlexiCubes](https://github.com/nv-tlabs/FlexiCubes), [FaithC](https://github.com/Luo-Yihao/FaithC) | Apache-2.0 |
+| Mesh cleanup and UVs | [CuMesh](https://github.com/JeffreyXiang/CuMesh), [xatlas](https://github.com/jpcy/xatlas) | MIT |
+| Gaussian splats | [gsplat](https://github.com/nerfstudio-project/gsplat) | Apache-2.0 |
+| Image encoder | [DINOv2](https://github.com/facebookresearch/dinov2) | Apache-2.0 |
+| Image encoder | [DINOv3](https://github.com/facebookresearch/dinov3) | Custom; gated weights |
+| Training at scale | [Accelerate](https://github.com/huggingface/accelerate), [Diffusers](https://github.com/huggingface/diffusers) | Apache-2.0 |
+| View and check output | [model-viewer](https://github.com/google/model-viewer), [glTF Validator](https://github.com/KhronosGroup/glTF-Validator) ([try it online](https://github.khronos.org/glTF-Validator/)) | Apache-2.0 |
 
 ## 7. What training costs
 

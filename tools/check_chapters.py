@@ -42,7 +42,23 @@ def chapter_folders(root: Path, ids: list[str]) -> list[Path]:
 def check_files(chapter: Path) -> list[str]:
     """Required files. An appendix is only a lesson, without exercises or runs."""
     needed = FILES if chapter.parent.name == "chapters" else ("chapter.toml", "main.py")
-    return [f"add {name}" for name in needed if not (chapter / name).exists()]
+    how = {n: f"start from templates/chapter/{n}" for n in needed}
+    how["expected/outputs.md"] = f"run python tools/run_chapter.py {chapter.name.split('_')[0]}"
+    return [f"add {n}: {how[n]}" for n in needed if not (chapter / n).exists()]
+
+
+def check_bonus(chapter: Path) -> list[str]:
+    """Bonus topics say what they are, and no lesson code needs them."""
+    out = []
+    for page in sorted(chapter.glob("bonus/*.md")):
+        if "This is a bonus topic. No later chapter needs it." not in page.read_text("utf-8"):
+            name = page.relative_to(chapter).as_posix()
+            out.append(f"begin {name} with 'This is a bonus topic. No later chapter needs it.'")
+    path = chapter / "main.py"
+    cells = build_chapters.read_cells(path) if path.exists() else []
+    if any(re.search(r"\bbonus[/.]", c["source"]) for c in cells if c["kind"] == "code"):
+        out.append("main.py uses a file from bonus/: move what the lesson needs into the lesson")
+    return out
 
 
 def check_sections(chapter: Path) -> list[str]:
@@ -144,8 +160,9 @@ def problems(root: Path, ids: list[str] | None = None) -> list[str]:
             own += [f"chapter.toml: {p}" for p in chapter_facts.check_facts(chapter, facts, root)]
             own += check_sections(chapter)
         own += check_unfilled(chapter) + check_pictures(chapter) + check_outputs(chapter)
+        own += check_bonus(chapter)
         found += [f"{name}: {p}" for p in own]
-        for path in readability.files_of(chapter):
+        for path in [*readability.files_of(chapter), *sorted(chapter.glob("bonus/*.md"))]:
             found += [str(p) for p in readability.check_file(path, root)]
     if ids:
         return found

@@ -16,7 +16,7 @@ reading_minutes = 45              # TODO(fill): measure it
 reused_parts = []                 # ids from flow3d/components.toml
 status = "drafted"                # planned, drafted, then finished after five learners tested it
 last_verified = @TODAY@
-# outside_reader = "tester 1"    # needed for "finished": who tried it, as a code, never a name
+# outside_reader = { name = "tester 1", date = @TODAY@ }  # needed for "finished": who tried it, as a code, never a name
 # gpu_verified = @TODAY@         # when the full run last worked
 
 [tracks]                          # required, optional or skip
