@@ -19,7 +19,7 @@ uv run flow3d doctor
 | # | Do this | Expect | Proves |
 |---|---|---|---|
 | 1 | `uv run flow3d milestone m1` | New 3D shapes you can rotate, in under 10 minutes | US1.1, SC-001 |
-| 2 | `uv run flow3d speedrun --size smoke` | Every simple stage runs, then writes a valid report, in under 30 minutes | FR-007, US6.1 |
+| 2 | `uv run flow3d speedrun --size smoke` | Every stage of the capstone runs, then writes a valid report, in under 30 minutes | FR-007, US6.1 |
 | 3 | `uv run flow3d data data/samples/broken_chair.glb` | Repairs listed. A hopeless mesh is rejected with a reason. | US1.2 |
 | 4 | `uv run pytest chapters/ch04_flow_matching` | The hand-worked numbers and the reference test pass | US1.3 |
 | 5 | `uv run flow3d milestone m2` | Rebuilt shapes, new shapes and nearest training shapes side by side, in under 10 minutes | US1.4, US1.5 |

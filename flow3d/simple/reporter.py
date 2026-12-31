@@ -19,19 +19,21 @@ class SimpleReporter(Reporter):
     def report(self, run) -> dict:
         """`run` is a finished `flow3d.core.pipeline.Pipeline`."""
         s, count = self.settings, self.settings.sample.count
-        train, test = run.items("train").values, run.items("test").values
+        train, unseen = run.items("train"), run.items("test")
+        test = unseen[slice(0, max(count, 8))].values
 
-        rebuilt = run.rebuild(run.items("test")[slice(0, min(count, len(test)))]).values
+        rebuilt = run.rebuild(unseen[slice(0, min(count, len(unseen)))]).values
         pairs = [metrics.shape_scores(a, b) for a, b in zip(rebuilt, test, strict=False)]
 
         made, seconds = run.sample(s.run.seed, count)
-        best, which = metrics.nearest_training_shape(made.values, train)
+        coarse = made.small()  # coarse grids are enough to find the most similar shape
+        best, which = metrics.nearest_training_shape(coarse, train.small(device=run.device))
+        nearest = train[which].values
         copies = [
-            metrics.shape_scores(a, train[i])["fscore"]
-            for a, i in zip(made.values, which.tolist(), strict=True)
+            metrics.shape_scores(a, b)["fscore"] for a, b in zip(made.values, nearest, strict=True)
         ]
-        covered = metrics.overlap_matrix(made.values, test).argmax(dim=1).unique()
-        share = len(covered) / min(count, len(test))
+        covered = metrics.overlap_matrix(coarse, unseen.small()).argmax(dim=1).unique()
+        share = len(covered) / min(count, len(unseen))
 
         meshes = [grid_to_mesh(g) for g in made.values]
         closed = [metrics.mesh_is_closed(m) for m in meshes]
@@ -40,7 +42,7 @@ class SimpleReporter(Reporter):
         shown = min(8, count)
         rows = [
             (f"new shapes ({s.run.size})", shade(made.values[:shown], color=BLUE)),
-            ("nearest training shapes", shade(train[which[:shown]], color=GREY)),
+            ("nearest training shapes", shade(nearest[:shown], color=GREY)),
             ("test shapes", shade(test[:shown], color=GREY)),
             ("rebuilt by the autoencoder", shade(rebuilt[:shown], color=BLUE)),
         ]

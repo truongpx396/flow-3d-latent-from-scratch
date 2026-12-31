@@ -5,6 +5,7 @@ import torch
 import torch.nn.functional as F
 
 from flow3d.core.conventions import cell_centers
+from flow3d.core.metrics import shrink
 from flow3d.core.pictures import view_axes
 from flow3d.data.background import GREY, frame
 from flow3d.models.image_guidance import photos_of
@@ -30,6 +31,7 @@ def photo_outline(photo: torch.Tensor) -> torch.Tensor:
 
 def outlines(grid: torch.Tensor, views: list[tuple]) -> torch.Tensor:
     """The outlines (views, SIZE, SIZE) of one distance grid from several sides."""
+    grid = shrink(grid)  # 64 cells per side are enough for 32 pixels
     n, inside = grid.shape[-1], cell_centers(grid.shape[-1])[grid < 0]
     out = torch.zeros(len(views), SIZE, SIZE, dtype=torch.bool)
     if len(inside) == 0:

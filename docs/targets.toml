@@ -583,3 +583,55 @@ label = "measured"
 run = "chapters/ch22_serving/expected/outputs.md"
 hardware = "Apple laptop, 12 cores, no graphics card used"
 date = 2026-12-26
+
+[[target]]
+id = "ch23.difference"
+owner = "ch23"
+source = "US6.4"
+what = "Largest difference between a stopped and an unbroken run"
+low = 0
+high = 0
+unit = ""
+label = "measured"
+run = "chapters/ch23_capstone/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-31
+
+[[target]]
+id = "ch23.packing"
+owner = "ch23"
+source = "lesson"
+what = "Speed-up of one step with eight tokens packed into one"
+low = 3
+high = 12
+unit = "times"
+label = "measured"
+run = "chapters/ch23_capstone/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-31
+
+[[target]]
+id = "ch23.smoke_run"
+owner = "ch23"
+source = "SC-006"
+what = "Time of the whole capstone at smoke size"
+low = 5
+high = 30
+unit = "minutes"
+label = "measured"
+run = "dev/LOG.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-31
+
+[[target]]
+id = "ch23.minutes"
+owner = "ch23"
+source = "SC-013"
+what = "Time to run the whole chapter"
+low = 1
+high = 10
+unit = "minutes"
+label = "measured"
+run = "chapters/ch23_capstone/expected/outputs.md"
+hardware = "Apple laptop, 12 cores, no graphics card used"
+date = 2026-12-31

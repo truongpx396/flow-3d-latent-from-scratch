@@ -916,9 +916,16 @@ class PackShapes(ShapeSource):
     def __init__(self, settings):
         self.folder, self.grid = Path(settings.data.pack), settings.data.grid
         if not settings.data.pack or not (self.folder / "report.json").exists():
-            raise SettingsError("data.pack must name a folder made by: flow3d data FOLDER --pack")
+            raise SettingsError(
+                f"data.pack={settings.data.pack!r} is not a data pack. "
+                "Make one with: flow3d data FOLDER --pack"
+            )
         self.report = json.loads((self.folder / "report.json").read_text(encoding="utf-8"))
-        self.card = self.folder.name
+        self.card, wanted = self.folder.name, set(settings.data.categories)
+        rows = self.report["shapes"]
+        if wanted - {r.get("group") for r in rows}:
+            raise SettingsError(f"{self.folder} does not know all of data.categories: {wanted}")
+        self.report["shapes"] = [r for r in rows if not wanted or r.get("group") in wanted]
 
     def items(self, split: str) -> GridField:
         """The distance grids of one split, with points and photos if the pack has them."""

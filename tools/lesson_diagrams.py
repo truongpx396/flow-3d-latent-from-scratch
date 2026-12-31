@@ -508,7 +508,31 @@ def ch22_overview() -> Diagram:
     return d
 
 
+def ch23_overview() -> Diagram:
+    """All stages of the capstone, from the shapes to the report card."""
+    d = Diagram(880, 270, "Shapes train two autoencoders. Their latents and photos train the "
+                "structure and the detail generator. A report card comes out")  # fmt: skip
+    d.box("data", 10, 105, "S0: shapes,\nchecked", "file", width=120)
+    d.box("rough", 180, 20, "S1: structure\nautoencoder", "network", width=145)
+    d.box("fine", 180, 190, "S2: shape\nautoencoder", "network", width=145)
+    d.box("saved", 375, 105, "S3: latents and\nphoto features", "latent", width=145)
+    d.box("where", 570, 20, "S4: structure\ngenerator", "network", width=145)
+    d.box("what", 570, 190, "S5: detail\ngenerator", "network", width=145)
+    d.box("report", 755, 105, "S7: report\ncard", "file", width=115)
+    d.arrow("data", "rough")
+    d.arrow("data", "fine")
+    d.arrow("rough", "saved")
+    d.arrow("fine", "saved")
+    d.arrow("saved", "where")
+    d.arrow("saved", "what")
+    d.arrow("where", "what", "")
+    d.arrow("where", "report")
+    d.arrow("what", "report")
+    return d
+
+
 DIAGRAMS = {
+    "chapters/ch23_capstone/images/overview.svg": ch23_overview,
     "chapters/ch20_scaling/images/overview.svg": ch20_overview,
     "chapters/ch21_fine_tuning/images/overview.svg": ch21_overview,
     "chapters/ch22_serving/images/overview.svg": ch22_overview,

@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-26 (Darwin arm64, CPU only, 0.3 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-31 (Darwin arm64, CPU only, 0.6 minutes in total). Your numbers may differ a little.
 
 <!-- cell 007ed74a42c1 -->
 
@@ -160,15 +160,15 @@ vase             test
 
 No output.
 
-<!-- cell 985005816e89 -->
+<!-- cell d752e1c3b415 -->
 
 No output.
 
-<!-- cell 9c28210f3986 -->
+<!-- cell 56b6000bb774 -->
 
 No output.
 
-<!-- cell f83be1eb7759 -->
+<!-- cell 21acd26497e7 -->
 
 ```text
 turned faces    before 0.43, after 1.00
@@ -178,6 +178,6 @@ repeated faces  before 0.97, after 1.00
 average         before 0.60, after 1.00
 ```
 
-<!-- cell cf6e427c4ff6 -->
+<!-- cell 85ddc05cf8c4 -->
 
 No output.

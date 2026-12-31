@@ -18,10 +18,10 @@ Everything a learner runs is one command, `flow3d`, or a chapter's `script.py`.
 | `flow3d bench` | Measures each efficiency technique on this machine |
 | `flow3d plan --gpu NAME (--hours N \| --usd N) --objects N [--goal {narrow,general}] [--workers N] [--usd-per-hour N]` | Suggests a path, model size and cost. `--gpu here` measures this machine |
 | `flow3d demo --run DIR [--port N] [--small-memory] [--no-open]` | Starts the photo-to-3D web page on this computer. It names what the model knows, and warns about other photos |
-| `flow3d speedrun --size {smoke,baseline,pro}` | Runs the capstone, which is milestone M4 |
-| `flow3d submit REPORT` | Checks a report card and prepares a leaderboard entry |
+| `flow3d speedrun --size {smoke,baseline,pro}` | Runs the capstone, which is milestone M4. Checks the data first, shows each stage with its time, and refuses a run that needs more than the limit of its size (SC-006). The smoke size has no such stop |
+| `flow3d submit REPORT [--name NAME]` | Checks the report card of a finished capstone run, writes an entry into `leaderboard/entries/` and makes `LEADERBOARD.md` again. It sends nothing, and shortens full folder names |
 
-Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume DIR`.
+Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume DIR`, `--usd-per-hour N` (the rent of the whole computer, for the cost and the money limit), and `--over-limit` (start although the limit will be missed).
 
 ## Shared behavior
 

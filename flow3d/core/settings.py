@@ -64,6 +64,7 @@ class GeneratorSettings:
     predict: str = "clean"
     time_sampling: str = "middle"
     grow_from: int = 0
+    pack: int = 1  # 2 joins 2 x 2 x 2 tokens of the detail into one, only for staged generators
 
 
 @dataclass
@@ -127,7 +128,10 @@ class Train:
 
     stage: str = "generator"
     steps: int = 1000
-    autoencoder_steps: int = 0
+    autoencoder_steps: int = 0  # for every autoencoder and the splats. 0 means: same as steps
+    structure_steps: int = 0  # for the structure generator. 0 means: same as steps
+    structure_batch: int = 0  # its tokens are few, so it can take more shapes. 0: same batch_size
+    material_steps: int = 0  # for the material generator. 0 means: same as steps
     max_minutes: float = 60.0
     batch_size: int = 64
     accumulate: int = 1
@@ -304,6 +308,10 @@ def check(s: Settings) -> None:
         raise SettingsError(
             "[structure] is needed for generator 'two_stage' or 'three_stage', and only for them"
         )
+    if s.generator.pack not in ((1, 2) if staged else (1,)):
+        raise SettingsError(
+            "generator.pack must be 1, or 2 for generator 'two_stage' or 'three_stage'"
+        )
     if (s.generator.name == "few_step") != (s.distill is not None):
         raise SettingsError(
             "[distill] is needed for generator 'few_step', and only for it. "
@@ -369,7 +377,7 @@ def parse_change(text: str) -> tuple[str, str, object]:
 
 
 def load(path: Path | str, changes: list[str] | tuple = ()) -> Settings:
-    """Read a settings file, apply `extends` (one level) and command-line changes."""
+    """Read a settings file, apply `extends` (at most two levels) and command-line changes."""
     path = Path(path)
     if not path.exists():
         raise SettingsError(f"no such settings file: {path}")
@@ -381,14 +389,15 @@ def load(path: Path | str, changes: list[str] | tuple = ()) -> Settings:
             raise SettingsError(f"{p.name} is not valid TOML: {problem}") from None
 
     raw = read(path)
-    if "extends" in raw:
+    for level in range(3):
+        if "extends" not in raw:
+            break
         parent = path.parent / raw.pop("extends")
         if not parent.exists():
             raise SettingsError(f"{path.name} extends {parent.name}, which does not exist")
-        base = read(parent)
-        if "extends" in base:
-            raise SettingsError(f"{parent.name} extends another file: only one level is allowed")
-        raw = merge(base, raw)
+        if level == 2:
+            raise SettingsError(f"{path.name} extends another file: only two levels are allowed")
+        raw, path = merge(read(parent), raw), parent
     for change in changes:
         section, name, value = parse_change(change)
         if section not in raw:

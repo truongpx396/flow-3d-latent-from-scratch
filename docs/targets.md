@@ -165,3 +165,12 @@ A range allows for luck and for different computers. Your result should lie insi
 | Largest difference between the normal and the small-memory mode | 0 to 0.0001 | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
 | Time from the photo to the 3D file, small model | 0 to 2 seconds | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
 | Time to run the whole chapter | 3 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-26 |
+
+## Chapter 23
+
+| What | Range | Label | Measured on |
+|---|---|---|---|
+| Largest difference between a stopped and an unbroken run | 0 to 0 | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-31 |
+| Speed-up of one step with eight tokens packed into one | 3 to 12 times | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-31 |
+| Time of the whole capstone at smoke size | 5 to 30 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-31 |
+| Time to run the whole chapter | 1 to 10 minutes | measured | Apple laptop, 12 cores, no graphics card used, 2026-12-31 |

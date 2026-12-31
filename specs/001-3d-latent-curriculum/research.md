@@ -101,10 +101,10 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
   | Part | Baseline | Pro |
   |---|---|---|
   | Shape stored as | Narrow-band distance field at 256³ | 512³ |
-  | Structure autoencoder | 32³ occupancy → 8³ latent (512 tokens) | 64³ → 16³ latent, patched to 512 tokens |
+  | Structure autoencoder | 32³ occupancy → 8³ latent (512 tokens) | 64³ → 16³ latent (4,096 tokens, not packed) |
   | Shape autoencoder | Tokens on active 32³ cells, 8 times smaller per side | Tokens on active 64³ cells |
-  | Structure flow model | ~60M parameters | ~300M |
-  | Detail flow model | ~60M, ~3,000 tokens ✅ | ~300M, up to ~4,000 tokens after 2³ packing ⚠️ |
+  | Structure flow model | ~68M parameters | ~68M |
+  | Detail flow model | ~68M, ~3,000 tokens ✅ | ~270M, ~3,000 tokens after 2³ packing ⚠️ |
   | Image features | DINOv2-small | DINOv2-base |
   | Materials | Optional | Included: color, roughness and metalness on the same cells |
 
@@ -122,6 +122,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
   | **Average, weighted by group size** | **3,007** | | **709** | |
 
   The first estimate for 256³ was 2,000, which is 50% too low. At 256³, 18% of the objects have more than 4,096 tokens, and 1% have more than 8,192. Lower detail saves a factor of 4.2.
+- **Packing** ✅ (2026-12-31, `dev/LOG.md`): the first plan packed the structure tokens, too. At smoke size, this halved the overlap of new structures (0.53 to 0.26), and a network with four times the weights did not repair it (0.29). Packing the detail cost almost nothing (0.65 to 0.63). So only the detail and the materials are packed.
 - **Flow convention**: `t = 0` is noise, `t = 1` is data, and velocity is `data − noise`. Start with timesteps weighted toward the middle, and compare with uniform sampling in chapter 05.
 - **Sparse operations**: written in plain PyTorch, using sorted cell coordinates and neighbor lookup. FlexGEMM (MIT) is an optional faster version.
 - **Open surfaces**: chapter 13 builds a small dual-grid version that handles thin and open shapes, and compares it. The capstone keeps distance fields, because they are simpler and furniture is mostly solid.

@@ -3,7 +3,7 @@
 Settings are TOML files loaded into typed Python classes. Comments are encouraged, because learners read these files.
 
 ```toml
-extends = "full.toml"            # optional, one level only
+extends = "full.toml"            # optional, at most two levels
 
 [run]
 name = "m3-image-to-3d"
@@ -38,6 +38,7 @@ heads = 8
 predict = "velocity"             # velocity | clean
 time_sampling = "middle"         # middle | uniform
 grow_from = 0                    # only vector sets: start with this many vectors. 0 means all
+pack = 1                         # only staged generators: 2 joins 2 x 2 x 2 tokens of the detail
 
 [structure]                      # only for "two_stage" and "three_stage"; [generator] then describes the detail model
 grid = 32                        # cells per side of the rough structure
@@ -66,7 +67,7 @@ texture = 1024                   # pixels per side of its pictures
 name = "simple"                  # simple | full
 
 [condition]
-image_encoder = "reused:dinov2-small"   # or "scratch:tiny", or "none" without images
+image_encoder = "reused:dinov2-small"   # or "reused:dinov2-base", "scratch:tiny", or "none"
 drop_rate = 0.1                  # needed for guidance
 
 [train]
@@ -74,6 +75,9 @@ stage = "generator"              # autoencoder | generator | structure_autoencod
                                  # structure_generator | material_generator | splats
 steps = 100000
 autoencoder_steps = 0            # 0 means: the same as steps
+structure_steps = 0              # for the structure generator. 0 means: the same as steps
+material_steps = 0               # for the material generator. 0 means: the same as steps
+structure_batch = 0              # for the structure generator. 0 means: the same as batch_size
 max_minutes = 720                # stops and saves here, even when steps are left
 batch_size = 32
 accumulate = 1                   # batches to add up before the network changes
@@ -110,6 +114,8 @@ count = 16                       # shapes to make for the report
 - `[distill]` is required for `few_step`, and an error otherwise. The student copies the form of its teacher, so staged generators cannot be teachers yet.
 - `[finetune]` is required for `lora_flow`, and an error otherwise. Only the extra matrices are trained and saved, so `from_run` must stay where it is. Generators with several stages cannot be fine-tuned yet.
 - `three_stage` needs `autoencoder.name = "materials"`.
+- `generator.pack` may be 2 only for `two_stage` and `three_stage`.
+- For sources that read a pack, `data.categories` chooses groups of the pack. An unknown group is an error. Empty means all.
 - `data.source` and the `name` in `[autoencoder]`, `[generator]`, `[decoder]` and `[reporter]` pick the five pipeline stages. All names in the lists above work now. An unknown name is an error with a suggestion.
 - A smoke file must not need a download or a GPU.
 - Only `train.max_minutes`, `train.save_every_minutes` and `train.stage` may change when a run is resumed. Any other change would make the result impossible to repeat.

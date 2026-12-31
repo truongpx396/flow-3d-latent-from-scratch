@@ -1,12 +1,12 @@
 # Expected outputs
 
-Recorded on 2026-12-26 (Darwin arm64, CPU only, 2.5 minutes in total). Your numbers may differ a little.
+Recorded on 2026-12-31 (Darwin arm64, CPU only, 3.5 minutes in total). Your numbers may differ a little.
 
-<!-- cell bd85ed47979d -->
+<!-- cell 9a645c63afe7 -->
 
 No output.
 
-<!-- cell 241834ce8965 -->
+<!-- cell 1d9c69e64146 -->
 
 ```text
 cells per side   numbers in the cube   numbers in the band   share
@@ -15,60 +15,64 @@ cells per side   numbers in the cube   numbers in the band   share
            128             2,097,152               211,712   10.1%
 ```
 
-<!-- cell 1933387fd298 -->
+<!-- cell acef06b6e403 -->
 
 No output.
 
-<!-- cell 07056247a7f2 -->
+<!-- cell 0378656954ec -->
 
 ```text
 every cell is on the right side: True
 largest error near the surface: 0.0e+00
 ```
 
-<!-- cell cb89b0f1db8f -->
+<!-- cell 6717448424ee -->
 
 No output.
 
-<!-- cell 9a1edf02d3ab -->
+<!-- cell 38367c0ebefc -->
 
 No output.
 
-<!-- cell 5c0ece4a89b7 -->
+<!-- cell cc9b3a3cb26d -->
+
+No output.
+
+<!-- cell 2b06fae7a105 -->
 
 ```text
 flat   [-1.0, 1.0, 1.0, 3.0] -> [1.0, 2.0, 2.0] -> [-1.0, 1.0, 1.0, 3.0]
 corner [-1.0, 1.0, 1.0, 1.0] -> [0.5, 1.0, 1.0] -> [-0.5, 0.5, 0.5, 1.5]
 ```
 
-<!-- cell caf2721926cd -->
+<!-- cell e21e3be5d540 -->
 
 No output.
 
-<!-- cell 046e8bd2dffd -->
+<!-- cell fbaba44c1869 -->
 
 No output.
 
-<!-- cell c5e84c3d83e4 -->
+<!-- cell 64e9a6351136 -->
 
 No output.
 
-<!-- cell 98568fca0ff1 -->
+<!-- cell 4c8d2106f25b -->
 
 No output.
 
-<!-- cell e538166c3ee0 -->
+<!-- cell 9165c4ad805a -->
 
 No output.
 
-<!-- cell eaafeffe2cca -->
+<!-- cell 805983c9657c -->
 
 ```text
-1,126,696 weights, 300 steps in 69 s
+1,126,696 weights, 300 steps in 96 s
 loss: 0.38 -> 0.069
 ```
 
-<!-- cell c662bd1fca25 -->
+<!-- cell f38ada7bdd41 -->
 
 ```text
 tokens: 153 on average, 264 at most
@@ -77,19 +81,19 @@ children chosen rightly: 98.6%
 [picture] rebuilt.png: Seven unseen pieces of furniture, and the rebuilt versions
 ```
 
-<!-- cell 4fcee7261732 -->
+<!-- cell fcaee08a3dea -->
 
 ```text
 model    steps   tokens   overlap   F-score   angle
-dense      811      512      0.90     0.995     15°
+dense      888      512      0.91     0.995     15°
 sparse     300      153      0.91     0.987     14°
 ```
 
-<!-- cell a99b39efdcdc -->
+<!-- cell b4bee07b4dff -->
 
 No output.
 
-<!-- cell 5ec40946e03c -->
+<!-- cell 519fb5a21789 -->
 
 ```text
 cells per side   cells inside, if the sheet is 0.02 thick   thickness in cells
@@ -99,15 +103,15 @@ cells per side   cells inside, if the sheet is 0.02 thick   thickness in cells
            128                                     13,948                 2.56
 ```
 
-<!-- cell 7c455aea3e71 -->
+<!-- cell 42d4ed69a740 -->
 
 No output.
 
-<!-- cell 0ffb4fcc1e69 -->
+<!-- cell 69bbfce45d0b -->
 
 No output.
 
-<!-- cell 03d08d72e598 -->
+<!-- cell cdbd302bb880 -->
 
 ```text
 share of the true surface that is found, and triangles
@@ -117,7 +121,7 @@ flat board              0%        100%       0   450
 wavy sheet             45%        100%     672   802
 ```
 
-<!-- cell 54ef5edac746 -->
+<!-- cell 0b9d1048553e -->
 
 ```text
 [picture] open.png: Three objects: the true surface, and what two grids with 16 cells per side keep of it

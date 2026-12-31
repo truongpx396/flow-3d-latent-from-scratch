@@ -16,6 +16,20 @@ replacement = "scratch:tiny, a small image encoder that is trained together with
 notes = "Trained on LVD-142M, a set of web images that was never published."
 
 [[component]]
+id = "image_encoder_base"
+name = "DINOv2-base"
+revision = "a1d738ccfa7ae170945f210395d99dde8adb1805"
+url = "https://huggingface.co/facebook/dinov2-with-registers-base"
+file = "model.safetensors"
+sha256 = "7a6f7b3b9fa4b8732e707476a03cd6cdce210048582f21aafb7991c17d98e362"
+bytes = 346358296
+license = "Apache-2.0"
+commercial_use = true
+scope = "core"
+replacement = "scratch:tiny, or DINOv2-small as in chapter 11"
+notes = "Only the pro size of the capstone uses it. Trained on the same pictures as DINOv2-small."
+
+[[component]]
 id = "background_remover"
 name = "BiRefNet-lite"
 revision = "de15b22ba131738a16dff04aab8bdf8dc32e3ac1"

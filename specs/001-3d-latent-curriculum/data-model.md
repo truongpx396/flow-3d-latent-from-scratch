@@ -149,7 +149,7 @@ At least 20 entries (FR-022).
 
 | Field | Rule |
 |---|---|
-| `id` | Default capstone: only `image_encoder` and `background_remover` |
+| `id` | Default capstone: only `image_encoder` (at pro size `image_encoder_base`) and `background_remover` |
 | `name`, `revision`, `url`, `license` | Required |
 | `commercial_use` | True for core parts |
 | `scope` | `core`, `practitioner` or `bonus` |

@@ -1,0 +1,34 @@
+# The recipe of the capstone. All three sizes share this file, and change only settings.
+#
+#   flow3d speedrun --size smoke       a laptop, without a graphics card
+#   flow3d speedrun --size baseline    one graphics card with 24 GB
+#   flow3d speedrun --size pro         one computer with 8 large graphics cards
+#
+# This file alone is not a run. It has no size and no data.
+
+[autoencoder]
+name = "sparse"          # chapter 13. "materials" (chapter 15) adds colors to it
+
+[structure]              # which blocks of the cube are used (chapter 14)
+grid = 32                # data.grid / 8
+latent_grid = 8
+
+[generator]
+name = "two_stage"       # chapter 14. "three_stage" (chapter 15) adds materials
+
+[condition]
+image_encoder = "reused:dinov2-small"   # chapter 11
+drop_rate = 0.1
+
+[decoder]
+name = "clean_mesh"      # chapter 16
+
+[reporter]
+name = "full"            # chapter 18
+
+[optim]
+name = "muon"            # chapter 08
+
+[sample]
+steps = 25
+count = 16               # shapes for the report

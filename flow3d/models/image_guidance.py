@@ -13,7 +13,14 @@ from flow3d.data.background import cut_out, frame, open_photo
 from flow3d.flow.sampler import euler
 from flow3d.geometry.render import render
 from flow3d.models.vecset_flow import VecSetFlow
-from flow3d.nn.image_encoder import SIZES, Features, TinyImageEncoder, encode_photos, load_dino
+from flow3d.nn.image_encoder import (
+    SIZES,
+    WIDTHS,
+    Features,
+    TinyImageEncoder,
+    encode_photos,
+    load_dino,
+)
 from flow3d.train.precompute import fingerprint, remember
 
 WIDE = 75.0  # the camera moves up to this many degrees to the left and to the right
@@ -47,7 +54,8 @@ class PhotoFlow(VecSetFlow):
         name, width = settings.condition.image_encoder, settings.generator.width
         if name == "none":
             raise SettingsError("generator 'photo_flow' needs condition.image_encoder")
-        eye = TinyImageEncoder(width) if name.startswith("scratch:") else Features()
+        tiny = name.startswith("scratch:")
+        eye = TinyImageEncoder(width) if tiny else Features(width=WIDTHS[name])
         super().__init__(settings, other=eye.width)
         self.eye = eye
         self.nothing = nn.Parameter(torch.zeros(1, eye.count, eye.width))  # means "no photo"
@@ -93,7 +101,7 @@ def conditions(source, shapes: GridField, split: str, settings: Settings, device
         photos = photos_of(source.meshes(split), count, size, settings.run.seed + len(split))
     if name.startswith("scratch:"):
         return photos.to(device)
-    encoder = load_dino(device)
+    encoder = load_dino(device, name)
     key, flat = fingerprint(encoder, photos), photos.flatten(0, 1)
     path = Path(f"output/features/{split}-{key}.safetensors")
     saved = remember(path, key, lambda: {"tokens": encode_photos(encoder, flat)})["tokens"]
@@ -106,4 +114,4 @@ def condition_from_file(path, settings: Settings, device, tool: str = "auto") ->
     photo = (frame(cut_out(open_photo(path), tool), SIZES[name]) * 255).round().byte()[None]
     if name.startswith("scratch:"):
         return photo.to(device)
-    return encode_photos(load_dino(device), photo).to(device)
+    return encode_photos(load_dino(device, name), photo).to(device)

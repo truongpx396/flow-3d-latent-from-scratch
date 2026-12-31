@@ -1,7 +1,8 @@
 """Joins the five stages: shapes, autoencoder, generator, decoder and report."""
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
@@ -11,10 +12,13 @@ import torch.nn.functional as F
 from flow3d.core import estimate, stages
 from flow3d.core.device import pick_device, seeded, set_seed
 from flow3d.core.fit import TimeIsUp, averaged_weights, fit, seconds_per_step
+from flow3d.core.report import correct_hours
 from flow3d.core.runs import RunFolder, helper
 from flow3d.core.settings import Settings, SettingsError
 from flow3d.core.stages import GridField, Latent
 from flow3d.train.distributed import first_worker_first
+
+ON_DEVICE = 2e9  # bytes of latents that may stay on a graphics card during the training
 
 
 def join(parts: list[Latent]) -> Latent:
@@ -54,13 +58,39 @@ class Pipeline:
         set_seed(s.run.seed)  # fixes the starting weights
         self.source = stages.build("shape_source", s.data.source, s)
         self.autoencoder = stages.build("autoencoder", s.autoencoder.name, s).to(self.device)
-        self.generator = stages.build("generator", s.generator.name, s).to(self.device)
+        self.generator = stages.build("generator", s.generator.name, s)
+        if s.generator.pack > 1:
+            from flow3d.models.sparse.packing import pack_models  # built in chapter 23
+
+            pack_models(self.generator, s)
+        self.generator.to(self.device)
         self.decoder = self._make_decoder(s.decoder.name)
         self.reporter = stages.build("reporter", s.reporter.name, s)
         self.stop_at: float | None = None  # when this session must save and stop
         self._items: dict[str, GridField] = {}
         self._scale: tuple[torch.Tensor, torch.Tensor] | None = None
         self._photos: dict[str, torch.Tensor] = {}
+        self._spent: dict[str, float] = {}  # seconds that no training loop counts
+        self._clock_runs = False
+
+    @contextmanager
+    def _timed(self, name: str) -> Iterator[None]:
+        """Count the time of work between the trainings, such as "data" or "features"."""
+        if self._clock_runs:  # inside of other work, whose clock runs already
+            yield
+            return
+        self._clock_runs, start = True, time.perf_counter()
+        try:
+            yield
+        finally:
+            self._clock_runs = False
+            self._spent[name] = self._spent.get(name, 0.0) + time.perf_counter() - start
+
+    def _bank(self) -> None:
+        """Write the counted time into the run folder."""
+        for name, seconds in self._spent.items():
+            self.folder.add_seconds(name, seconds)
+        self._spent = {}
 
     def _make_decoder(self, name: str) -> stages.Decoder:
         """The part that writes files. Some have weights and go to the device."""
@@ -72,13 +102,14 @@ class Pipeline:
     def items(self, split: str) -> GridField:
         """Shapes of a split, made once and kept."""
         if split not in self._items:
-            self._items[split] = self.source.items(split)
+            with self._timed("data"):
+                self._items[split] = self.source.items(split)
         return self._items[split]
 
-    def _batch(self, count: int, step: int) -> torch.Tensor:
+    def _batch(self, count: int, step: int, size: int = 0) -> torch.Tensor:
         """Which training shapes belong to a step. Depends only on the seed and the step."""
         source = seeded(self.settings.run.seed, step, 5)
-        size = min(self.settings.train.batch_size, count)
+        size = min(size or self.settings.train.batch_size, count)
         return torch.randint(0, count, (size,), generator=source)
 
     def photos(self, split: str) -> torch.Tensor | None:
@@ -87,7 +118,8 @@ class Pipeline:
             return None
         if split not in self._photos:
             shapes = self.items(split)
-            with first_worker_first():  # it may keep its results in a file for the others
+            # The first worker may keep its results in a file for the others.
+            with self._timed("features"), first_worker_first():
                 self._photos[split] = self.generator.photos(
                     self.source, shapes, split, self.settings, self.device
                 )
@@ -164,21 +196,30 @@ class Pipeline:
         for start in range(0, len(shapes), 128):
             chosen = shapes[slice(start, start + 128)].to(self.device)
             parts.append(self.autoencoder.encode(chosen))
+        tokens = sum(p.tokens.shape[0] for p in parts) * max(p.tokens.shape[1] for p in parts)
+        if tokens * parts[0].tokens.shape[2] * 4 > ON_DEVICE:
+            parts = [p.to("cpu") for p in parts]  # a large set waits in the normal memory
         latent = join(parts)
         if scaled and getattr(self.autoencoder, "normalize_latents", True):
             real = (
                 latent.tokens.flatten(0, 1) if latent.mask is None else latent.tokens[latent.mask]
             )
             mean, std = self.generator.scale or (real.mean(0), real.std(0).clamp(min=1e-6))
-            mean, std = mean.to(self.device), std.to(self.device)
-            self._scale = (mean, std)
+            mean, std = (x.to(latent.tokens.device) for x in (mean, std))
+            self._scale = (mean.to(self.device), std.to(self.device))
             latent = replace(latent, tokens=(latent.tokens - mean) / std, mean=mean, std=std)
         return latent
 
     def _steps(self, stage: str) -> int:
         """How many steps a stage gets. Autoencoders and splat decoders have their own number."""
         t, early = self.settings.train, "autoencoder" in stage or stage == "splats"
-        return t.autoencoder_steps or t.steps if early else t.steps
+        own = {"structure_generator": t.structure_steps, "material_generator": t.material_steps}
+        return (t.autoencoder_steps if early else own.get(stage, 0)) or t.steps
+
+    def _batch_size(self, stage: str) -> int:
+        """How many shapes a stage sees in one step."""
+        t = self.settings.train
+        return (t.structure_batch if stage == "structure_generator" else 0) or t.batch_size
 
     def train_decoder(self, name: str = "") -> None:
         """Train a decoder that learns, such as "splats". It may be added to a finished run."""
@@ -192,12 +233,14 @@ class Pipeline:
             self.say(f"  {name}: already trained, skipping")
         else:
             shapes = self.items("train")
-            latent, pictures = self.latents(scaled=False), decoder.pictures(shapes)
+            with self._timed("features"):
+                latent, pictures = self.latents(scaled=False), decoder.pictures(shapes)
+            self._bank()
 
             def loss(model, step: int) -> torch.Tensor:
                 """A few objects, compared with their pictures."""
                 picked = self._batch(len(shapes), step)
-                some = latent[picked.to(self.device)]
+                some = latent[picked.to(latent.tokens.device)].to(self.device)
                 return model.loss(some, shapes[picked].to(self.device), pictures[picked])
 
             card, stop = self.source.card, self.stop_at
@@ -224,7 +267,9 @@ class Pipeline:
         A generator may have several parts. `last` is the stage after which training ends.
         """
         self._take_structure()
-        latent, photos = self.latents(), self.photos("train")
+        with self._timed("features"):
+            latent, photos = self.latents(), self.photos("train")
+        self._bank()
         if self._scale is not None:
             named = {"mean": self._scale[0], "std": self._scale[1]}
             self.folder.save("latent_scale", 0, named, self.source.card)
@@ -233,16 +278,18 @@ class Pipeline:
                 self.generator.prepare(latent, photos, self.folder.path / "checkpoints")
 
         for stage, part, measure in self.generator.parts():
-            steps = self._steps(stage)
+            steps, size = self._steps(stage), self._batch_size(stage)
 
-            def loss(model, step: int, measure=measure, steps=steps) -> torch.Tensor:
-                picked = self._batch(len(latent), step).to(self.device)
+            def loss(model, step: int, measure=measure, steps=steps, size=size) -> torch.Tensor:
+                picked = self._batch(len(latent), step, size)
+                some = latent[picked.to(latent.tokens.device)].to(self.device)
+                picked = picked.to(self.device)
                 model.progress = step / (steps * self.settings.train.accumulate)
                 seen = None
                 if photos is not None:  # one random photo of each shape
                     which = torch.randint(0, photos.shape[1], (len(picked),), device=self.device)
                     seen = photos[picked, which]
-                return measure(model, latent[picked], seen)
+                return measure(model, some, seen)
 
             fit(
                 self.folder,
@@ -260,8 +307,11 @@ class Pipeline:
                 break
         self.generator.eval()
 
-    def estimate(self) -> estimate.Estimate:
-        """Time a few steps of each part, and add up the whole run."""
+    def estimate(self, also: str = "") -> estimate.Estimate:
+        """Time a few steps of each part, and add up the whole run.
+
+        also: "splats" when a splat decoder will be trained after the run.
+        """
         t, shapes = self.settings.train, self.items("train")
         total = estimate.Estimate(0.0, 0.0, 0.0)
         parts = []
@@ -275,9 +325,9 @@ class Pipeline:
         ready = not self.autoencoder.trainable or self.settings.autoencoder.from_run
         if not ready and left("autoencoder"):
             steps = max(0, self._steps("autoencoder") - done("autoencoder"))
-            parts.append((self.autoencoder, self._autoencoder_loss, steps))
+            parts.append(("autoencoder", self.autoencoder, self._autoencoder_loss, steps))
         extra = self.decoder if self.decoder.trainable else None
-        if extra is None and t.stage == "splats":
+        if extra is None and "splats" in (t.stage, also):
             extra = self._make_decoder("splats")
         if extra is not None and t.stage != "autoencoder" and left("splats"):
             few = shapes[slice(0, min(4, t.batch_size, len(shapes)))].to(self.device)
@@ -290,35 +340,45 @@ class Pipeline:
 
             grow = t.batch_size / len(few)  # the time follows the number of objects
             steps = max(0, self._steps("splats") - done("splats"))
-            parts.append((extra, draw_and_compare, round(steps * grow)))
+            parts.append(("splats", extra, draw_and_compare, round(steps * grow)))
         names = [stage for stage, *_ in self.generator.parts()]
         names = names[: names.index(t.stage) + 1] if t.stage in names else []
         if any(left(stage) for stage in names):
             some = shapes[slice(0, 8)].to(self.device)
             with torch.no_grad():
                 known = self.autoencoder.encode(some)
-            repeat = torch.arange(min(t.batch_size, len(shapes)), device=self.device) % len(some)
-            fake = known[repeat].with_tokens(torch.randn_like(known.tokens[repeat]))
-            seen = self.photos("train")
-            seen = None if seen is None else seen[repeat, 0]
+            photos = self.photos("train")
+
+            def fake_batch(size: int) -> tuple:
+                """As many shapes as in a real step, with random tokens."""
+                repeat = torch.arange(min(size, len(shapes)), device=self.device) % len(some)
+                fake = known[repeat].with_tokens(torch.randn_like(known.tokens[repeat]))
+                return fake, None if photos is None else photos[repeat, 0]
+
+            fake, seen = fake_batch(t.batch_size)
             taken = self.settings.structure is not None and self.settings.structure.from_run
             if left("generator"):
                 total.minutes += self.generator.preparation_seconds(fake, seen) / 60
             for stage, part, measure in self.generator.parts():
                 if stage in names and left(stage) and not (taken and "structure" in stage):
+                    batch = fake_batch(self._batch_size(stage))
 
-                    def loss(model, step: int, measure=measure) -> torch.Tensor:
-                        return measure(model, fake, seen)
+                    def loss(model, step: int, measure=measure, batch=batch) -> torch.Tensor:
+                        return measure(model, *batch)
 
-                    parts.append((part, loss, max(0, self._steps(stage) - done(stage))))
-        for model, loss, steps in parts:
+                    parts.append((stage, part, loss, max(0, self._steps(stage) - done(stage))))
+        for stage, model, loss, steps in parts:
             seconds = seconds_per_step(model, loss) * t.accumulate  # each part is one batch
-            size = shapes.values.numel() * 4
-            e = estimate.from_steps(seconds, steps, model, size)
+            e = estimate.from_steps(seconds, steps, model, shapes.memory())
             total.minutes += e.minutes
+            total.stages[stage] = e.minutes
             frozen = 0 if model is self.autoencoder else self.generator.frozen_bytes / 1e9
             total.memory_gb = max(total.memory_gb, e.memory_gb + frozen)
             total.disk_gb += e.disk_gb
+        if self.device.type == "cuda":  # here we can look, and do not have to guess
+            used = torch.cuda.max_memory_allocated(self.device)
+            weights = max((sum(p.numel() for p in m.parameters()) for _, m, *_ in parts), default=0)
+            total.memory_gb = (used + 8 * weights) / 1e9 + 0.7  # also what the optimizer keeps
         total.minutes += 0.5  # shapes, pictures and the report
         return total
 
@@ -427,14 +487,20 @@ class Pipeline:
                 return None
             if helper():  # the first worker writes the report
                 return None
+            self._bank()
             self.say("  report: scoring and drawing")
-            report = self.reporter.report(self)
+            with self._timed("report"):
+                report = self.reporter.report(self)
+            self._bank()
+            report = correct_hours(self.folder, report)
         except (KeyboardInterrupt, TimeIsUp):
             self.folder.set_state("stopped")
             raise
         except BaseException:
             self.folder.set_state("failed")
             raise
+        finally:
+            self._bank()
         self.folder.finish("report")
         self.folder.set_state("done")
         self.folder.drop_older()

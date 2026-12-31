@@ -1,0 +1,74 @@
+[[question]]
+ask = "A run needs 22 hours, and the card costs US$2.50 an hour. The limits are 24 hours and US$50. What happens?"
+choices = [
+    "It fits, with 2 hours to spare",
+    "It breaks the money limit",
+    "It breaks the time limit",
+]
+answer = 1
+why = [
+    "This is true for the time only. Look at the money, too.",
+    "22 hours cost US$55. At this price, US$50 buys only 20 hours.",
+    "22 hours are less than 24.",
+]
+section = "A budget for a day"
+
+[[question]]
+ask = "Why does the pro size pack eight blocks into one wide token?"
+choices = [
+    "Finer blocks would give about four times as many tokens, which costs far too much",
+    "The autoencoder cannot store fine blocks",
+    "Wide tokens need fewer weights",
+]
+answer = 0
+why = [
+    "Attention compares every token with every other one. After packing, their number is as small as at the baseline.",
+    "The autoencoder keeps its fine blocks. Only the generator sees wide tokens.",
+    "The number of weights stays nearly the same.",
+]
+section = "Eight tokens in one"
+
+[[question]]
+ask = "In a wide token, why does each seat say whether it is taken?"
+choices = [
+    "To save memory",
+    "To sort the seats",
+    "An empty seat is filled with zeros, and zeros could also be a real value",
+]
+answer = 2
+why = [
+    "It is one more number for each seat, so it needs a little more memory.",
+    "The place of a block decides its seat.",
+    "Without this number, the network could not see the difference.",
+]
+section = "Eight tokens in one"
+
+[[question]]
+ask = "You stop a run at step 20 of 40 and continue it. What do you get?"
+choices = [
+    "Nearly the same model",
+    "Exactly the same model as without a stop",
+    "A better model, because it had a break",
+]
+answer = 1
+why = [
+    "Good, but we ask for more. The lesson measured a difference of zero.",
+    "Each step takes its random numbers from the seed and its own number. So it does not matter when it runs.",
+    "The computer does not get tired.",
+]
+section = "Stop in the middle"
+
+[[question]]
+ask = "Which parts does the baseline not train itself?"
+choices = [
+    "The photo encoder",
+    "The shape autoencoder",
+    "The structure generator",
+]
+answer = 0
+why = [
+    "DINOv2 is reused, and the report card names it with its license.",
+    "You train it yourself in stage S2.",
+    "You train it yourself in stage S4.",
+]
+section = "Which parts do we not train?"

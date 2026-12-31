@@ -40,6 +40,7 @@ So we cut the grid into small cubes of 4 × 4 × 4 cells, called **bricks**, and
 
 ```python
 import torch
+import torch.nn.functional as F
 
 from flow3d.core.stages import Field, GridField
 from flow3d.models.sparse.tensor import Sparse
@@ -168,13 +169,11 @@ def pick(band: Sparse, index) -> Sparse:
     return Sparse(cells, band.values[rows], band.size, len(chosen))
 ```
 
-Now the class itself. It has the same methods as a grid.
-
-One limit is good to know. A point between the cells takes its distance from its eight neighbor cells. Some of them can lie in a brick that the band left out. We measured it on 16 toys. For about 5 percent of the points within one cell of the surface, the distance came out too large. The side was right for every point, so the surface itself does not move.
+Now the class itself, in two halves. The first half works with the short list alone. One method is worth a look: `small` makes coarse grids without the full ones. A report compares each new shape with thousands of training shapes, and their full grids would not fit into any memory.
 
 ```python
-class BandField(Field):
-    """A batch of shapes that are stored as narrow bands."""
+class StoredBand(Field):
+    """A batch of shapes as narrow bands, and what we can do without the full grids."""
 
     def __init__(self, band: Sparse, extra: dict[str, torch.Tensor] | None = None):
         self.kept, self.extra, self.grid_size = band, extra or {}, band.size * BRICK
@@ -185,6 +184,35 @@ class BandField(Field):
         """The bricks with normal numbers. Data packs keep them as int8, to save space."""
         whole = self.kept.values
         return self.kept.put(whole / 127) if whole.dtype == torch.int8 else self.kept
+
+    def small(self, side: int = 64, device=None) -> torch.Tensor:
+        """Coarse grids with one number for each brick. The full grids are never made."""
+        if self.grid_size < BRICK * side:
+            return super().small(side, device)
+        parts = []
+        for start in range(0, len(self), 32):
+            band = self[start : start + 32].to(device).band
+            coarse = sides_of_missing_bricks(band)
+            coarse[tuple(band.cells.T)] = band.values.mean(dim=1)
+            parts.append(F.avg_pool3d(coarse[:, None], band.size // side)[:, 0].cpu())
+        return torch.cat(parts) * REACH / self.grid_size
+
+    def memory(self) -> int:
+        """How many bytes the bricks need."""
+        kept = (self.kept.cells, self.kept.values)
+        return sum(x.numel() * x.element_size() for x in kept)
+
+    def __len__(self) -> int:
+        return self.kept.batch
+```
+
+The second half does the same as a grid. Here, `values` makes the full grids when somebody really needs them, for example to draw a shape.
+
+One limit is good to know. A point between the cells takes its distance from its eight neighbor cells. Some of them can lie in a brick that the band left out. We measured it on 16 toys. For about 5 percent of the points within one cell of the surface, the distance came out too large. The side was right for every point, so the surface itself does not move.
+
+```python
+class BandField(StoredBand):
+    """Narrow bands that can be used like full grids."""
 
     @property
     def values(self) -> torch.Tensor:
@@ -209,9 +237,6 @@ class BandField(Field):
         b = self.kept
         moved = Sparse(b.cells.to(device), b.values.to(device), b.size, b.batch)
         return BandField(moved, {n: v.to(device) for n, v in self.extra.items()})
-
-    def __len__(self) -> int:
-        return self.kept.batch
 ```
 
 ## From a brick to a few numbers
@@ -478,7 +503,7 @@ print(f"loss: {sum(losses[:20]) / 20:.2f} -> {sum(losses[-20:]) / 20:.3f}")
 Expected output:
 
 ```text
-1,126,696 weights, 300 steps in 69 s
+1,126,696 weights, 300 steps in 96 s
 loss: 0.38 -> 0.069
 ```
 
@@ -550,7 +575,7 @@ Expected output:
 
 ```text
 model    steps   tokens   overlap   F-score   angle
-dense      811      512      0.90     0.995     15°
+dense      888      512      0.91     0.995     15°
 sparse     300      153      0.91     0.987     14°
 ```
 

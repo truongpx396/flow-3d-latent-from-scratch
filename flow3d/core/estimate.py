@@ -3,7 +3,7 @@
 import shutil
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import torch.nn as nn
@@ -28,6 +28,7 @@ class Estimate:
     memory_gb: float
     disk_gb: float
     usd: float = 0.0
+    stages: dict[str, float] = field(default_factory=dict)  # minutes of each stage
 
     def lines(self) -> list[str]:
         """Plain text for the screen."""

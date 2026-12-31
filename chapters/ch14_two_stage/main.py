@@ -243,7 +243,7 @@ from flow3d.flow.paths import mix, velocity_target
 from flow3d.flow.sampler import euler
 from flow3d.flow.time_sampling import middle_times, uniform_times
 from flow3d.models.image_guidance import follow
-from flow3d.nn.image_encoder import Features, TinyImageEncoder
+from flow3d.nn.image_encoder import WIDTHS, Features, TinyImageEncoder
 from flow3d.nn.positions import grid_positions
 from flow3d.nn.set_transformer import SetTransformer
 
@@ -256,7 +256,8 @@ class PlacedFlow(nn.Module):
         super().__init__()
         name, self.eye, other = settings.condition.image_encoder, None, 0
         if name != "none":
-            self.eye = TinyImageEncoder(size.width) if name.startswith("scratch:") else Features()
+            tiny = name.startswith("scratch:")
+            self.eye = TinyImageEncoder(size.width) if tiny else Features(width=WIDTHS[name])
             other = self.eye.width
             self.nothing = nn.Parameter(torch.zeros(1, self.eye.count, other))  # "no photo"
         channels = settings.autoencoder.latent_channels

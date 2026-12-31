@@ -4,6 +4,7 @@ import argparse
 import copy
 import re
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from flow3d.core.settings import Settings, SettingsError, check, load, parse_change
@@ -125,8 +126,18 @@ def change_safely(settings: Settings, changes: list[str]) -> None:
     check(settings)
 
 
-def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict | None:
-    """Show what the run needs, ask if it is long, then train and report."""
+def train(
+    args: argparse.Namespace,
+    config: Path | None,
+    model_id: str,
+    look: Callable | None = None,
+    also: str = "",
+) -> dict | None:
+    """Show what the run needs, ask if it is long, then train and report.
+
+    look(pipeline, needs) may say more about the plan, refuse it, or set an earlier end.
+    also: "splats" when the caller trains a splat decoder afterward.
+    """
     import torch
 
     from flow3d.core.estimate import confirm
@@ -148,10 +159,14 @@ def train(args: argparse.Namespace, config: Path | None, model_id: str) -> dict 
             print(f"{args.resume} is already finished. Its report is in {args.resume}/report.json")
             return pipeline.folder.report()
     print("Timing a few steps ...", flush=True)
-    needs = pipeline.estimate()
+    needs = pipeline.estimate(also) if also else pipeline.estimate()
     if args.workers > 1:
         needs.minutes /= args.workers
+        needs.stages = {name: m / args.workers for name, m in needs.stages.items()}
         print(f"  {args.workers} workers: the time is the best case, the memory is for each one")
+    if look is not None:
+        look(pipeline, needs)
+        stop_at = pipeline.stop_at
     confirm(needs, args.runs, args.yes)
     if pipeline.folder is None:  # only now, so that a declined run leaves nothing behind
         pipeline.folder = make_folder()

@@ -1,0 +1,65 @@
+# The capstone on one computer with 8 large graphics cards: 512 cells per side, and materials.
+# Start it with: flow3d speedrun --size pro --workers 8
+# Goal: at most 8 hours and US$300. Nobody has run this file yet, and its data is not published.
+# Steps and learning rates are starting values from smaller tests.
+
+extends = "recipe.toml"
+
+[run]
+name = "speedrun-pro"
+size = "pro"
+seed = 0
+
+[data]
+source = "painted_bands"
+pack = "downloads/furniture-baseline"
+categories = ["bed", "cabinet", "chair", "lamp", "sofa", "stool", "table"]
+grid = 512
+
+[autoencoder]
+name = "materials"
+latent_channels = 16             # for the shape, and as many again for the materials
+width = 512
+
+[structure]
+grid = 64
+latent_grid = 16                 # 4,096 tokens. Packing them made our small model much worse
+width = 512                      # about 68 million weights, because there are so many tokens
+layers = 12
+heads = 8
+
+[generator]
+name = "three_stage"
+pack = 2                         # chapter 23: eight neighbors share one wide token
+width = 1024                     # about 270 million weights
+layers = 12
+heads = 16
+
+[condition]
+image_encoder = "reused:dinov2-base"
+
+[decoder]
+faces = 50000
+texture = 2048
+
+[train]
+steps = 30000                    # 1.9 million shapes for the detail
+autoencoder_steps = 6000         # for both autoencoders
+structure_steps = 10000
+structure_batch = 32             # 2.6 million shapes for the structure
+material_steps = 12000           # 0.8 million shapes
+batch_size = 8
+accumulate = 8                   # one part for each card, so 64 shapes in each step
+max_minutes = 400
+save_every_minutes = 10
+
+[optim]
+lr = 5e-4
+warmup_steps = 500
+
+[speed]
+precision = "bf16"
+grad_checkpointing = true
+
+[sample]
+guidance = 3.0

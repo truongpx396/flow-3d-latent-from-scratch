@@ -26,10 +26,11 @@ COMMANDS = {
     "bench": ("flow3d.cli.bench", "measure each way to train faster on this computer"),
     "plan": ("flow3d.cli.plan", "suggest a model size, a time and a cost for a budget"),
     "speedrun": ("flow3d.cli.speedrun", "run the whole project with one command"),
+    "submit": ("flow3d.cli.submit", "check a report card and prepare a leaderboard entry"),
 }
 
 # Promised by the command contract, and built in a later chapter.
-COMING = {"submit": 23}
+COMING: dict[str, int] = {}
 
 MEMORY_FIXES = """Try these in order, and stop at the first one that works:
   1. Close other programs that use the same memory.

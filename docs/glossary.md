@@ -77,6 +77,7 @@ Every new term is **bold** where a lesson uses it for the first time. The last c
 | optimizer | The part that moves the weights, such as AdamW. | ch01 |
 | overfitting | Learning the training examples by heart. Useful as a first test, and a problem later. | ch01 |
 | overlap | The volume that two shapes share, divided by the volume of both together. 1 means equal. | ch00 |
+| packing | Putting several neighboring tokens into one wide token, so that a transformer has fewer tokens to compare. | ch23 |
 | padding | Empty tokens that fill up a short shape, so that a batch is a full block of numbers. | ch08 |
 | path | The line that joins one noise point to one data point. | ch04 |
 | physically based rendering | Drawing a surface with a few numbers that describe its material, so that it looks right in every light. The short form is PBR | ch15 |
