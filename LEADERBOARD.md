@@ -16,7 +16,9 @@ Compare only runs of the same size with the same data card. Small differences ca
 
 This size: toy furniture on a laptop. It shows that everything works.
 
-No entry yet.
+| Entry | Photo F-score | Coverage | Clean | One shape | Training | Cost | Computer | Data card |
+|---|---|---|---|---|---|---|---|---|
+| [first-laptop-run](leaderboard/entries/first-laptop-run/report.json) | 0.30 | 0.44 | 100% | 0.1 s | 7 min | US$0.00 | Darwin arm64 cpu | toy-furniture |
 
 ## Baseline
 

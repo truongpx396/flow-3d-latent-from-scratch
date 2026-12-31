@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "run_id": "speedrun-smoke",
+  "model": "m4",
+  "size": "smoke",
+  "seed": 0,
+  "settings_sha256": "bdb0d734a2d046cd95640e86e7dcaa9bd369ac0aa7a63455912e7f42bec91b34",
+  "code_version": "33d51573d11ac61d4bfd7191ee1b3168c227808f",
+  "data_card": "toy-furniture",
+  "categories": [
+    "bed",
+    "chair",
+    "lamp",
+    "shelf",
+    "sofa",
+    "stool",
+    "table"
+  ],
+  "hardware": {
+    "device": "Darwin arm64 cpu",
+    "count": 1,
+    "memory_gb": 25.8
+  },
+  "cost": {
+    "wall_hours": 0.1206,
+    "usd": 0.0,
+    "price_source": "own computer, electricity not counted",
+    "stage_hours": {
+      "autoencoder": 0.0468,
+      "data": 0.01,
+      "features": 0.0065,
+      "structure_autoencoder": 0.0031,
+      "structure_generator": 0.0153,
+      "generator": 0.0283,
+      "report": 0.0106
+    }
+  },
+  "autoencoder": {
+    "fscore_2pct": {
+      "mean": 0.9870385490357876,
+      "low": 0.9754289429634809,
+      "high": 0.9958353031426668
+    },
+    "chamfer": {
+      "mean": 0.013617346179671586,
+      "low": 0.012455754782422446,
+      "high": 0.01496547975402791
+    },
+    "normal_error_deg": {
+      "mean": 11.617987930774689,
+      "low": 10.68512212485075,
+      "high": 12.554692697525024
+    },
+    "sharp_edge_error": {
+      "mean": 0.010557042463915423,
+      "low": 0.009488205438537988,
+      "high": 0.011556176203885115
+    },
+    "objects": 16
+  },
+  "generator": {
+    "samples": 16,
+    "coverage": {
+      "mean": 0.4375,
+      "low": 0.1875,
+      "high": 0.6875
+    },
+    "nearest_neighbor_accuracy": {
+      "mean": 0.5625,
+      "low": 0.375,
+      "high": 0.71875
+    },
+    "nearest_train_fscore": {
+      "mean": 0.7184055632765811,
+      "low": 0.6040045108662049,
+      "high": 0.8210042491305428
+    },
+    "image_similarity": {
+      "mean": 0.7198284864425659,
+      "low": 0.6392479499336332,
+      "high": 0.8009141759481281
+    },
+    "photo_fscore": {
+      "mean": 0.2965293988236226,
+      "low": 0.1776671716783312,
+      "high": 0.42438573160470694
+    }
+  },
+  "mesh": {
+    "valid_file_rate": 1.0,
+    "clean_closed_rate": 1.0,
+    "one_piece_rate": 0.4375,
+    "median_faces": 2000
+  },
+  "speed": {
+    "seconds_per_asset": 0.0727,
+    "generator_seconds": 0.06143,
+    "sampling_steps": 25,
+    "peak_memory_gb": 3.71
+  },
+  "reused_parts": [],
+  "images": [
+    "images/report.png"
+  ],
+  "notes": "Overlap above 0.95 with a training shape: 0% of the new shapes, and 38% of unseen real shapes. Real shapes reach a coverage of only about 50% and a nearest-neighbor accuracy near 50%. image_similarity is the overlap of outlines. Unrelated furniture reaches about 0.6."
+}

@@ -91,8 +91,8 @@ def write_entry(report: dict, settings: dict, folder: Path, target: Path) -> Non
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(picture, target / name)
     text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
-    (target / "report.json").write_text(text, encoding="utf-8")
-    (target / "settings.toml").write_text(tomli_w.dumps(settings), encoding="utf-8")
+    (target / "report.json").write_text(text, encoding="utf-8", newline="\n")
+    (target / "settings.toml").write_text(tomli_w.dumps(settings), encoding="utf-8", newline="\n")
 
 
 def board(entries: Path) -> str:
@@ -110,12 +110,14 @@ def board(entries: Path) -> str:
         rows.sort(key=lambda row: (-photo_score(row[1]), row[0].name))
         for folder, r in rows:
             where, machine = f"leaderboard/entries/{folder.name}", r["hardware"]
+            hours = r["cost"]["wall_hours"]
+            time = f"{hours:.1f} h" if hours >= 1 else f"{hours * 60:.0f} min"
             count = f"{machine['count']} × " if machine["count"] > 1 else ""
             lines.append(
                 f"| [{folder.name}]({where}/report.json) | {photo_score(r):.2f} "
                 f"| {r['generator']['coverage']['mean']:.2f} "
                 f"| {r['mesh']['clean_closed_rate']:.0%} | {r['speed']['seconds_per_asset']:.1f} s "
-                f"| {r['cost']['wall_hours']:.1f} h | US${r['cost']['usd']:.2f} "
+                f"| {time} | US${r['cost']['usd']:.2f} "
                 f"| {count}{machine['device']} | {r['data_card']} |"
             )
         lines.append("")
@@ -144,7 +146,7 @@ def run(args: argparse.Namespace) -> int:
             raise SettingsError(f"there is another entry called {name}. Choose one with --name")
     write_entry(report, settings, folder, target)
     page = args.entries.parent.parent / "LEADERBOARD.md"
-    page.write_text(board(args.entries), encoding="utf-8")
+    page.write_text(board(args.entries), encoding="utf-8", newline="\n")
     print(f"Wrote {target} and {page}. Nothing was sent anywhere.")
     print("Look at these files first. They show your settings, your computer and your pictures.")
     print("To share them, open a pull request. leaderboard/README.md has the steps.")
