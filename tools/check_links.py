@@ -55,6 +55,7 @@ def links(text: str) -> list[str]:
     """Targets of all links and pictures, without doubles, in reading order."""
     text = without_code(text)
     found = re.findall(r"\]\(<?((?:[^()\s>]|\([^()\s]*\))+)>?(?:\s+\"[^\"]*\")?\)", text)
+    found += re.findall(r"^\[[^\]]+\]: +(\S+)", text, flags=re.M)
     found += re.findall(r"<(https?://[^>\s]+)>", text)
     found += re.findall(r"(?:src|href|poster)=\"([^\"]+)\"", text)
     return list(dict.fromkeys(found))
@@ -112,7 +113,11 @@ def check_page(page: Path, root: Path) -> list[str]:
             continue
         where = f"{_name(page, root)}: the link {link}"
         anchor = urllib.parse.unquote(link.partition("#")[2])
-        if not target.exists():
+        # The website holds only docs/, so its pages need full addresses for all other files.
+        plain = not re.match(r"https?:|#", link) and _name(page, root).startswith("docs/")
+        if plain and not _name(page.parent / link.split("#")[0], root).startswith("docs/"):
+            out.append(f"{where} does not work on the website: write the full GitHub address")
+        elif not target.exists():
             out.append(f"{where} leads to no file: correct or remove it{_source(page)}")
         elif anchor and target.suffix == ".md":
             if anchor not in anchors(target.read_text(encoding="utf-8")):

@@ -448,10 +448,10 @@ description: "Task list for the Flow-3D-Latent-from-Scratch curriculum"
 
 ## Phase 13: Final checks and release 4
 
-- [ ] T248 Bring `gallery/entries.toml` to at least 20 entries, and confirm every picture regenerates (FR-022) (after T189, T229)
+- [X] T248 Bring `gallery/entries.toml` to at least 20 entries, and confirm every picture regenerates (FR-022) (after T189, T229)
 - [ ] T249 Confirm in `docs/targets.md` that no finished chapter has an estimate, and replace every † in `specs/001-3d-latent-curriculum/spec.md` with a measured value or a recorded change (FR-028) (after T210, T227, T241)
-- [ ] T250 [P] Complete the links in `docs/patterns.md`, `docs/troubleshooting.md`, `docs/hardware-and-cost.md` and `docs/glossary.md` for chapters 08–23 (FR-053, FR-062) (after T095, T096, T144, T233)
-- [ ] T251 [P] Refresh `docs/resources.md`: recheck every link and license, and add anything the chapters now use (after T233, T244)
+- [X] T250 [P] Complete the links in `docs/patterns.md`, `docs/troubleshooting.md`, `docs/hardware-and-cost.md` and `docs/glossary.md` for chapters 08–23 (FR-053, FR-062) (after T095, T096, T144, T233)
+- [X] T251 [P] Refresh `docs/resources.md`: recheck every link and license, and add anything the chapters now use (after T233, T244)
 - [ ] T252 Time every smoke run on a typical laptop and on all three systems, and record the results in `docs/targets.toml` (SC-013) (after T238)
 - [ ] T253 Run all 20 checks in `specs/001-3d-latent-curriculum/quickstart.md` from a clean copy, including the commands under "Every change" (after T246, T248, T249, T250, T251, T252)
 - [ ] T254 **[Owner]** Publish release 4 as a labelled preview, and record the date in `CHANGELOG.md` (after T192, T225, T226, T236, T239, T240, T247, T253)

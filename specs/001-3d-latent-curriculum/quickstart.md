@@ -1,6 +1,6 @@
 # Quickstart: How to Check That It Works
 
-These checks prove each part of the curriculum from a clean copy. Commands are defined in [contracts/cli.md](./contracts/cli.md). They describe the finished project and do not run yet.
+These checks prove each part of the curriculum from a clean copy. Commands are defined in [contracts/cli.md](./contracts/cli.md). Checks that need a graphics card, a published checkpoint or test people are still open. [dev/LOG.md](../../dev/LOG.md) has the results.
 
 ## Setup
 
@@ -23,7 +23,7 @@ uv run flow3d doctor
 | 3 | `uv run flow3d data data/samples/broken_chair.glb` | Repairs listed. A hopeless mesh is rejected with a reason. | US1.2 |
 | 4 | `uv run pytest chapters/ch04_flow_matching` | The hand-worked numbers and the reference test pass | US1.3 |
 | 5 | `uv run flow3d milestone m2` | Rebuilt shapes, new shapes and nearest training shapes side by side, in under 10 minutes | US1.4, US1.5 |
-| 6 | `uv run python labs/lab2_generative_core/run.py` | A visibly broken result. The check passes only after the fix. | US2.3 |
+| 6 | `uv run python labs/lab2_generative_core/run.py`, then the same with `--answer` | A visibly broken result and a failed check. The repaired version passes. | US2.3 |
 | 7 | Follow chapters 00–07 on a computer that has never run the project | No undocumented step | SC-002, SC-014 |
 
 ## Release 2: photo to 3D
@@ -48,7 +48,7 @@ uv run flow3d doctor
 | # | Do this | Expect | Proves |
 |---|---|---|---|
 | 15 | `uv run flow3d speedrun --size baseline` **GPU** | Finished within 24 hours and US$50, with a report and demo | US6.2, SC-006 |
-| 16 | Stop check 15 halfway, then use `--resume` | Continues, repeating at most 15 minutes | US6.4, FR-027 |
+| 16 | Stop check 15 halfway, then start it again with `--continue` | Continues, repeating at most 15 minutes | US6.4, FR-027 |
 | 17 | `uv run flow3d speedrun --size pro` on an 8-GPU machine | Within 8 hours and US$300, with materials and better scores | US6.3 |
 | 18 | `uv run flow3d eval --run <fast> --compare <original>` | At least 5× faster generation, with the quality change shown | US7.3, SC-011 |
 | 19 | Run the four-image test on baseline capstone outputs with at least 10 people | At least 80% correct | SC-008 |

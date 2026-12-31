@@ -69,6 +69,8 @@ Which chapters belong to a track comes only from the chapter files.
 
 A chapter with any `estimate` cannot be `finished`.
 
+The same file holds one `small_run` for each chapter and for the capstone (SC-013): `name`, and the minutes on `laptop`, `linux`, `macos` and `windows`. `laptop` is required, must stay below 10 for a chapter, and must agree with `docs/hardware-and-cost.md`. The other three are times of hosted machines.
+
 ## 4. Run settings
 
 Fields and rules are in [contracts/config-schema.md](./contracts/config-schema.md).

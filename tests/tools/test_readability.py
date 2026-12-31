@@ -61,9 +61,11 @@ def test_new_terms_are_bold_and_in_the_glossary(tmp_path):
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/glossary.md").write_text(
         "| Term | Meaning | First used |\n|---|---|---|\n"
-        "| signed distance field (SDF) | x | ch02 |\n| vertex | x | ch02 |\n| flow | x | ch04 |\n",
+        "| signed distance field (SDF) | x | [ch02] |\n| vertex | x | [ch02] |\n"
+        "| flow | x | [ch04] |\n\n[ch02]: https://a.org/2\n[ch04]: https://a.org/4\n",
         encoding="utf-8",
     )
+    assert r.check_file(tmp_path / "docs/glossary.md", tmp_path) == []
     glossary = r.read_glossary(tmp_path)
     assert glossary["flow"] == "ch04"
     good = "A **signed distance field (SDF)** and its **vertices**.\n\n**Try it.** Go."

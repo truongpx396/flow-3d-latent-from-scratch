@@ -5,6 +5,38 @@ Every number that this project promises is listed here. *Measured* means that a 
 
 A range allows for luck and for different computers. Your result should lie inside it.
 
+## Time of the small runs
+
+Minutes for each small run. The promise is less than 10 minutes on a typical laptop (SC-013). *Laptop* is an Apple laptop with 12 cores, without its graphics chip. The other columns are the free machines of GitHub. They have few cores, so they often need two to six times as long. We have not timed a Linux or a Windows laptop yet.
+
+| Run | Laptop | Linux | macOS | Windows |
+|---|---|---|---|---|
+| Chapter 00 | 1.8 | 4.3 | 4.6 | 5.7 |
+| Chapter 01 | 0.1 | 0.4 | 0.5 | 0.6 |
+| Chapter 02 | 0.1 | 0.1 | 0.3 | 0.2 |
+| Chapter 03 | 0.3 | 1.7 | 2 | 3.1 |
+| Chapter 04 | 0.8 | 2.1 | 3.9 | 2.5 |
+| Chapter 05 | 4.4 | 9.6 | 13.2 | 11.3 |
+| Chapter 06 | 2.3 | 3 | 7.8 | 2.1 |
+| Chapter 07 | 2.4 | 8.3 | 14.5 | 8.3 |
+| Chapter 08 | 1.7 | 5.3 | 7 | 5.4 |
+| Chapter 09 | 2.4 | 6 | 9 | 9.3 |
+| Chapter 10 | 4.8 | 10.8 | 19.4 | 17.9 |
+| Chapter 11 | 5.1 | 11.6 | 17.9 | 20.4 |
+| Chapter 12 | 0.2 | 0.3 | 1.1 | 0.4 |
+| Chapter 13 | 2.5 | 3.4 | 5.9 | 6.1 |
+| Chapter 14 | 4.8 | 12.7 | 17.2 | 15.1 |
+| Chapter 15 | 3.4 | 7.6 | 7.1 | 11.8 |
+| Chapter 16 | 0.3 | 0.6 | 1.1 | 1.3 |
+| Chapter 17 | 3.1 | 5.6 | 9.4 | 9.6 |
+| Chapter 18 | 3.5 | 8.9 | 10.8 | 10.7 |
+| Chapter 19 | 2.8 | 12.1 | 12.2 | 14.3 |
+| Chapter 20 | 0.9 | 3.3 | 5 | 3.1 |
+| Chapter 21 | 2.9 | 11.3 | 14.9 | 16 |
+| Chapter 22 | 3.4 | 8.2 | 13.1 | 11.5 |
+| Chapter 23 | 1.7 | 4.6 | not yet | not yet |
+| Final project, small | 7 | not yet | not yet | not yet |
+
 ## Chapter 00
 
 | What | Range | Label | Measured on |
