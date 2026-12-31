@@ -73,17 +73,19 @@ def test_a_team_learns_the_same_as_one_worker(tmp_path):
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot send this signal")
 def test_a_team_saves_when_it_is_told_to_stop(tmp_path):
     """A cloud machine that shuts down sends the signal to the first program only."""
-    arguments = command(tmp_path, "--workers", "2", "train.steps=1000000")
+    often = "train.save_every_minutes=0.01"
+    arguments = command(tmp_path, "--workers", "2", "train.steps=1000000", often)
     program = subprocess.Popen([sys.executable, "-m", "flow3d.cli.main", *arguments])
-    log = tmp_path / "runs" / "t" / "state.json"
-    end = time.time() + 120
-    while time.time() < end and not (log.exists() and '"running"' in log.read_text()):
+    path, end, seen = tmp_path / "runs" / "t", time.time() + 300, 0
+    while time.time() < end and not seen and program.poll() is None:
         time.sleep(0.2)
-    time.sleep(3)
+        if (path / "state.json").exists():
+            seen = RunFolder(path).steps_done("generator")
+    assert seen, "the generator never started"
     os.kill(program.pid, signal.SIGTERM)
     assert program.wait(60) == 1
-    folder = RunFolder(log.parent)
-    assert folder.state == "stopped" and folder.steps_done("generator") > 0
+    folder = RunFolder(path)
+    assert folder.state == "stopped" and folder.steps_done("generator") >= seen
 
 
 def test_a_crash_is_reported_as_a_failure(tmp_path):
