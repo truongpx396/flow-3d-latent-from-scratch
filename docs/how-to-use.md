@@ -8,7 +8,7 @@
 | **A practitioner.** You train models, but 3D or flow matching is new. | Chapter 00, then chapter 02 | Chapter 01, and what you know of chapter 05 | Chapter 11, then fine-tuning in chapter 21 |
 | **A builder or researcher.** You want a clean model to change and measure. | Chapter 00, then chapter 07. `flow3d speedrun` shows the whole system in about 10 minutes | Chapters whose quiz you pass at first try | Chapters 08, 18, 20 and 23 |
 | **A 3D artist or game developer who codes.** You want files for your own tools. | Chapter 00, then chapters 02 and 03 | Chapter 01, if you only want to use models | Chapters 16, 17 and 21 |
-| **A contributor.** You want to fix or add something. | The [chapters folder](https://github.com/truongpx396/flow-3d-latent-from-scratch/tree/main/chapters). Its page explains which file to edit. | Everything that your change does not touch | Your first pull request |
+| **A contributor.** You want to fix or add something. | The [contribution guide](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/CONTRIBUTING.md). It explains which file to edit. | Everything that your change does not touch | Your first pull request |
 
 The [roadmap](roadmap.md) shows the whole way.
 

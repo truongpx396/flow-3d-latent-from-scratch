@@ -437,11 +437,11 @@ description: "Task list for the Flow-3D-Latent-from-Scratch curriculum"
 
 **Independent test**: a contributor creates a chapter from the template, leaves out one required part, and gets a clear message naming it.
 
-- [ ] T242 [P] [US9] Write `CONTRIBUTING.md`: template use, writing order, checks, finishing steps, bonus topics outside the core path, and how to amend the spec (FR-014, FR-060) (after T046)
-- [ ] T243 [P] [US9] Test the checks from a contributor's view in `tests/tools/test_contributor.py`: a missing quiz, a missing smoke run and an outdated view each fail with a message that says how to fix it (US9.1, US9.2) (after T090)
-- [ ] T244 [P] [US9] Adapt the link checker in `tools/check_links.py` for chapters and `docs/resources.md`, following DM §14 (FR-059) (after T002)
-- [ ] T245 [US9] Write the maintenance report in `tools/maintenance.py`: chapters not verified for 6 months, changed licenses, dead links, and a `docs/frontier.md` not reviewed for 6 months (US9.3, SC-015, FR-046) (after T040, T044, T244)
-- [ ] T246 [US9] Run it monthly in `.github/workflows/maintenance.yml`, which opens or updates one issue (after T245)
+- [X] T242 [P] [US9] Write `CONTRIBUTING.md`: template use, writing order, checks, finishing steps, bonus topics outside the core path, and how to amend the spec (FR-014, FR-060) (after T046)
+- [X] T243 [P] [US9] Test the checks from a contributor's view in `tests/tools/test_contributor.py`: a missing quiz, a missing smoke run and an outdated view each fail with a message that says how to fix it (US9.1, US9.2) (after T090)
+- [X] T244 [P] [US9] Adapt the link checker in `tools/check_links.py` for chapters and `docs/resources.md`, following DM §14 (FR-059) (after T002)
+- [X] T245 [US9] Write the maintenance report in `tools/maintenance.py`: chapters not verified for 6 months, changed licenses, dead links, and a `docs/frontier.md` not reviewed for 6 months (US9.3, SC-015, FR-046) (after T040, T044, T244)
+- [X] T246 [US9] Run it monthly in `.github/workflows/maintenance.yml`, which opens or updates one issue (after T245)
 - [ ] T247 [US9] Have one new contributor make a small chapter from the template, and fix whatever blocked them in `CONTRIBUTING.md` (after T242, T243)
 
 ---

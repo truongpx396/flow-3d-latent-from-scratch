@@ -53,3 +53,5 @@ Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume 
 | `python tools/build_gallery.py [--pictures] [id ...]` | Writes the gallery page; `--pictures` also regenerates the failure pictures |
 | `python labs/common.py [--pictures]` | Writes the lab pages; `--pictures` also makes their first pictures |
 | `python tools/check_patterns.py --write` | Corrects the line numbers in `docs/patterns.md` |
+| `python tools/check_links.py [--online]` | Checks links to files, headings and, with `--online`, web pages |
+| `python tools/maintenance.py [--offline] [--accept-licenses] [--output FILE]` | Writes the monthly report about old chapters, dead links and changed licenses |
