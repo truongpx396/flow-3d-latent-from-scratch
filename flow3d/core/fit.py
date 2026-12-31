@@ -150,6 +150,18 @@ def _part(tensors: dict, name: str) -> dict:
     return {k[len(name) + 1 :]: v for k, v in tensors.items() if k.startswith(name + ".")}
 
 
+def _same_order(optimizer: torch.optim.Optimizer) -> None:
+    """Store the notes of the optimizer in the same memory order as their weights.
+
+    A 3D convolution keeps its weights in a special order, and a file does not. The numbers are
+    the same, but some computers round the last digit differently when two orders meet.
+    """
+    for weight, notes in optimizer.state.items():
+        for name, value in notes.items():
+            if torch.is_tensor(value) and value.shape == weight.shape:
+                notes[name] = torch.zeros_like(weight, dtype=value.dtype).copy_(value)
+
+
 def averaged_weights(tensors: dict) -> dict:
     """The averaged weights inside a checkpoint. These are the ones to use."""
     return _part(tensors, "average")
@@ -192,6 +204,7 @@ def fit(
             index, name = key.split(".", 1)
             state.setdefault(int(index), {})[name] = value
         optimizer.load_state_dict({**optimizer.state_dict(), "state": state})
+        _same_order(optimizer)
         say(f"  {stage}: continuing from step {start} of {steps}")
     elif settings.train.overfit_first:
         ratio = check_it_can_learn(model, loss, o.lr)

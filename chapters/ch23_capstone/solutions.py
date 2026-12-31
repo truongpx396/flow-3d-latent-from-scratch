@@ -75,7 +75,7 @@ def e4(hours: dict, steps: dict, limit: float, spare: float) -> dict[str, int]:
 # %% [markdown]
 # ## ch23.e5: improve one stage, and prove it
 #
-# The recipe uses Muon with a learning rate of 0.01. With only 60 steps, a fast start matters most. Two seeds are still a small proof. They are enough here, because the difference is large. For a small difference, use more seeds, as in chapter 18.
+# The recipe uses Muon with a learning rate of 0.01. With only 30 steps, a fast start matters most. Two seeds are still a small proof. They are enough here, because the difference is large. For a small difference, use more seeds, as in chapter 18.
 
 
 # %%
