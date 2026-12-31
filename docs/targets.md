@@ -34,8 +34,8 @@ Minutes for each small run. The promise is less than 10 minutes on a typical lap
 | Chapter 20 | 0.9 | 3.3 | 5 | 3.1 |
 | Chapter 21 | 2.9 | 11.3 | 14.9 | 16 |
 | Chapter 22 | 3.4 | 8.2 | 13.1 | 11.5 |
-| Chapter 23 | 1.7 | 4.6 | not yet | not yet |
-| Final project, small | 7 | not yet | not yet | not yet |
+| Chapter 23 | 1.7 | 4.6 | not yet | 4.6 |
+| Final project, small | 7 | 13.8 | 19.6 | 20.6 |
 
 ## Chapter 00
 

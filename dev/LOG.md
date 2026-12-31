@@ -14,6 +14,37 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2026-12-31: the quickstart checks from a clean copy
+
+- Question: do the 20 checks of `quickstart.md` work for somebody who starts today (T253)?
+- Setup: a new clone of the Phase 12 branch, installed from nothing. Apple laptop with 12 cores, no graphics card used. Other small jobs ran at the same time, so the times are upper limits
+- Result:
+
+  | Check | Result |
+  |---|---|
+  | 1, `milestone m1` | Passed in 1.8 minutes |
+  | 2, `speedrun --size smoke` | Passed in about 6 minutes. F-score of the autoencoder 0.99, and 16 of 16 meshes clean and closed |
+  | 3, a broken chair | Passed. Six repeated triangles removed, 20 turned, 2 holes closed |
+  | 4 and 12, tests of chapters 04 and 12 | Passed: 14 and 12 tests. One more test was skipped, because it needs FlexGEMM |
+  | 5, `milestone m2` | Passed in 1.8 minutes |
+  | 6, lab 2 | Passed. The broken version fails its check, and the repaired one passes |
+  | 10, a photo of a chair | Runs, with our own small M3 model. One shape is a chair with two loose crumbs. The other is a stool |
+  | 13, export with 20,000 triangles | Passed. One shape went from 45,208 to 20,000 triangles, and its surface moved by 0.008% on average. The other had fewer from the start |
+  | 14, export of splats | Passed after 19 minutes of splat training. The file has 8,872 splats |
+  | 18, the fast copy of M3 | Passed. The generator is 7.5 times as fast, and no quality score changed for certain |
+
+- Still open: 7, 11 and 19 need people. 8, 15, 16, 17 and 20 need a graphics card. 9 needs a published checkpoint
+- Cost: free
+- Decision: T253 stays open until those have run. Two commands on the quickstart page were out of date, and are corrected.
+
+## 2026-12-31: why did a continued run differ on Windows?
+
+- Question: the last digit of some weights differed after a break, but only on GitHub's Windows machines. Is it luck or a mistake?
+- Setup: the smallest capstone, stopped after step 3 of the shape autoencoder. We compared every weight, gradient and note of the optimizer after each step, on a hosted Windows machine
+- Result: two unbroken runs were equal, so it was no luck. A first guess, the position of the numbers in memory, was wrong. The real cause was their *order* in memory. 3D convolutions keep their weights in a special order, and the notes of the optimizer came back from the file in the plain one. Then the computer took another path through the calculation, and rounded differently, by about 0.00000001
+- Cost: free
+- Decision: after a break, the notes get the same order as their weights. All numbers are equal again on Windows. The tests on all three systems check this.
+
 ## 2026-12-31: one speedrun on a laptop
 
 - Question: does the capstone recipe work from shapes to report, inside 30 minutes (SC-006, US6.1)?

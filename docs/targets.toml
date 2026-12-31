@@ -804,7 +804,11 @@ windows = 11.5
 name = "ch23"
 laptop = 1.7
 linux = 4.6
+windows = 4.6
 
 [[small_run]]
 name = "capstone"
 laptop = 7
+linux = 13.8
+macos = 19.6
+windows = 20.6
