@@ -89,6 +89,7 @@ async function make() {
 }
 
 at("file").onchange = (event) => choose(event.target.files[0]);
+at("photo").onerror = () => { at("photo").hidden = true; };  // not a picture
 at("make").onclick = make;
 at("again").onclick = () => { seed += 1; make(); };
 document.ondragover = (event) => event.preventDefault();

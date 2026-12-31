@@ -178,7 +178,8 @@ def ask_birefnet(picture: torch.Tensor) -> torch.Tensor:
         import onnxruntime
     except ImportError as problem:
         raise ValueError(
-            "this photo needs BiRefNet. Install it with: uv sync --group photo"
+            "the background is not even, so this photo needs BiRefNet. "
+            "Use a photo in front of a plain wall, or run: uv sync --group photo"
         ) from problem
     from flow3d.core.download import reused_part
 
@@ -552,8 +553,8 @@ print(f"loss {log[0]:.2f} -> {log[-1]:.2f}")
 Expected output:
 
 ```text
-autoencoder: 103 s
-photos and generator: 125 s
+autoencoder: 120 s
+photos and generator: 105 s
 loss 1.64 -> 0.48
 ```
 
