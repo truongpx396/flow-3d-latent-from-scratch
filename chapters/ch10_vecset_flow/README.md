@@ -304,7 +304,7 @@ Expected output:
 
 ```text
 flow model: 1,214,600 weights
-trained in 60 s
+trained in 32 s
 loss 1.90 -> 0.50
 ```
 
@@ -355,11 +355,11 @@ Did the growing set really help? First the time. We measure one training step fo
 from flow3d.core.stages import Latent
 from flow3d.train.profile import seconds
 
-model, steps = growing.generator, growing.settings.train.steps
+model, steps, where = growing.generator, growing.settings.train.steps, growing.device
 cost = {}
 for count in (16, 32, 64):
-    some = Latent(torch.randn(32, count, 8))
-    cost[count] = seconds(lambda some=some: model.loss(some).backward(), tries=15)
+    some = Latent(torch.randn(32, count, 8, device=where))
+    cost[count] = seconds(lambda some=some: model.loss(some).backward(), 15, where)
     print(f"{count} vectors: {cost[count] * 1000:.0f} ms for one step")
 fixed_time = steps * cost[64]
 growing_time = steps * (cost[16] / 2 + cost[32] / 4 + cost[64] / 4)
@@ -371,11 +371,11 @@ print(f"time saved: {saved:.0%}")
 Expected output:
 
 ```text
-16 vectors: 17 ms for one step
-32 vectors: 24 ms for one step
-64 vectors: 40 ms for one step
-1000 steps: 40 s with 64 vectors, 25 s with a growing set
-time saved: 39%
+16 vectors: 11 ms for one step
+32 vectors: 16 ms for one step
+64 vectors: 25 ms for one step
+1000 steps: 25 s with 64 vectors, 16 s with a growing set
+time saved: 37%
 ```
 
 Now the quality. We train a second flow model that uses 64 vectors from the start. Everything else is equal: the autoencoder, the number of steps and the seed.
