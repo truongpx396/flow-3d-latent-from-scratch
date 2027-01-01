@@ -11,6 +11,8 @@ Do your shapes look wrong, but nothing failed? Then go to the [failure gallery](
 | The loss jumps, becomes `nan` or never falls | [Unstable training](#unstable-training) |
 | The scores look good and the shapes bad, or the other way round | [Scores and shapes disagree](#scores-and-shapes-disagree) |
 | A run stopped | [Stopped runs](#stopped-runs) |
+| Another message, from chapter 08 or later | [Messages of later chapters](#messages-of-later-chapters) |
+| No message, but something is wrong | [Problems without a message](#problems-without-a-message) |
 
 ## Install problems
 
@@ -105,6 +107,37 @@ uv run flow3d milestone m2 --continue
 | `reached the limit of ... minutes` | The run has a time limit, so that it never surprises you. Add a higher `train.max_minutes` and continue |
 | `cannot change while resuming` | You changed a setting that changes the result. Start a new run instead |
 | `is not finished` | You want shapes from a run that has stopped too early. Continue it first |
+
+## Messages of later chapters
+
+The last column leads to the pitfalls of the chapter that explains more.
+
+| Message | Cause | What to do | Chapter |
+|---|---|---|---|
+| `This photo needs BiRefNet` | The background of the photo is not even | Run `uv sync --group photo`, or take the photo in front of a plain wall | [11](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/README.md#pitfalls), [22](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch22_serving/README.md#pitfalls) |
+| `the mask is empty` | No object was found in the photo | Show the whole object, and use a background with another color | [11](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/README.md#pitfalls) |
+| `needs materials` | The data pack holds only shapes | Make the pack again with `--materials`. The message shows the command | [15](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch15_materials/README.md#pitfalls) |
+| `Port 7860 is not free` | Another program uses the port of the demo | Choose another number with `--port` | [22](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch22_serving/README.md#pitfalls) |
+| `this pack has data.grid=...` | The settings and the data pack do not fit together | Use the number that the pack has, or make a new pack | [03](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch03_training_data/README.md#pitfalls), [13](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch13_sparse_autoencoder/README.md#pitfalls) |
+| `is a fast copy already` | A fast copy cannot teach another one | Give the run of its teacher | [19](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch19_few_steps/README.md#pitfalls) |
+| `one shape has ... tokens, more than the limit` | One object has a very large surface | Raise the limit, or leave this object out | [08](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/README.md#pitfalls), [12](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch12_sparse_voxels/README.md#pitfalls) |
+| `needs about ... more hours` | The run would break its time limit | Use a faster card, or add `--over-limit` on purpose | [23](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch23_capstone/README.md#pitfalls) |
+
+## Problems without a message
+
+| What you see | First check | Chapter |
+|---|---|---|
+| A sparse model runs out of memory, but only sometimes | One batch holds a very large object. Group objects by size | [08](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/README.md#pitfalls), [12](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch12_sparse_voxels/README.md#pitfalls) |
+| The photo makes no difference | Compare the match with the right photo and with a wrong one | [11](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/README.md#pitfalls), [15](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch15_materials/README.md#pitfalls), [21](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch21_fine_tuning/README.md#pitfalls) |
+| Both stages are good alone and bad together | Look at `rough.png`. Stage 2 cannot repair a wrong rough shape | [14](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch14_two_stage/README.md#pitfalls) |
+| Colors are too dark or too pale | Look for a missing or a double change between linear and sRGB numbers | [15](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch15_materials/README.md#pitfalls), [16](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch16_clean_mesh/README.md#pitfalls), [17](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch17_splats/README.md#pitfalls) |
+| The file looks wrong in another program | Check the unit, the up direction and the side that faces outward | [16](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch16_clean_mesh/README.md#pitfalls), [17](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch17_splats/README.md#pitfalls), [22](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch22_serving/README.md#pitfalls) |
+| Every small change seems to help | Look at the range next to the score, and compare the same objects | [18](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch18_evaluation/README.md#pitfalls) |
+| A faster model is not faster in daily use | Time the generator and the decoder apart | [19](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch19_few_steps/README.md#pitfalls) |
+| More workers, but no gain or worse shapes | Count the steps. A larger batch means fewer of them | [20](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch20_scaling/README.md#pitfalls) |
+| A borrowed model makes noise or fragments | Compare each input with the original program | [21](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch21_fine_tuning/README.md#pitfalls) |
+| An autoencoder is soft or has gaps | Look at rebuilt shapes, and at how thin the parts are compared with a cell | [09](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch09_vecset_autoencoder/README.md#pitfalls), [13](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch13_sparse_autoencoder/README.md#pitfalls) |
+| New shapes are weak, but rebuilt ones are fine | Train the generator longer, and check its numbers of vectors | [10](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch10_vecset_flow/README.md#pitfalls) |
 
 ## Still stuck?
 

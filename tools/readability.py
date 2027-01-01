@@ -98,7 +98,8 @@ def prose(lines: list[str]) -> list[str]:
         if line.startswith("$$"):
             in_math = not in_math if line == "$$" else in_math
             continue
-        if in_code or in_math or line.startswith(("|", "#", "<")):
+        address = re.match(r"\[[^\]]+\]: +\S+$", line)
+        if in_code or in_math or address or line.startswith(("|", "#", "<")):
             out.append("")  # a table or heading ends the sentence before it
             continue
         line = re.sub(r"<[^>]+>", "", line)
@@ -243,8 +244,12 @@ def read_glossary(root: Path) -> dict[str, str]:
     terms = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.startswith("|") and len(cells) == 3 and re.match(r"^(ch\d\d|app[A-Z])$", cells[2]):
-            terms[cells[0].strip("*").lower()] = cells[2]
+        if (
+            line.startswith("|")
+            and len(cells) == 3
+            and re.match(r"^\[(ch\d\d|app[A-Z])\]$", cells[2])
+        ):
+            terms[cells[0].strip("*").lower()] = cells[2].strip("[]")
     return terms
 
 

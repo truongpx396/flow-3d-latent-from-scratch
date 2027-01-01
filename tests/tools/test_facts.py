@@ -210,3 +210,22 @@ def test_contents_link_only_to_finished_chapters(tmp_path):
     text = build_contents.contents(tmp_path)
     assert "[00 One](chapters/ch00_one/README.md)" in text and "Preview" in text
     assert "| 01 Two | run | planned |" in text and "ch01_two" not in text
+
+
+def test_every_chapter_has_the_times_of_its_small_run(tmp_path):
+    test = tmp_path / "chapters/ch01_x/tests/test_smoke.py"
+    test.parent.mkdir(parents=True)
+    test.write_text("", encoding="utf-8")
+    (tmp_path / "docs").mkdir()
+    targets = tmp_path / "docs/targets.toml"
+    (tmp_path / "docs/hardware-and-cost.md").write_text("| [01 X](x) | 3 |\n", encoding="utf-8")
+    targets.write_text("", encoding="utf-8")
+    assert "add the minutes of ch01" in check_targets.check_small_runs(tmp_path)[0]
+    run = '[[small_run]]\nname = "ch01"\nlaptop = {}\nlinux = 4.5\n'
+    targets.write_text(run.format(3), encoding="utf-8")
+    assert check_targets.check_small_runs(tmp_path) == []
+    table = check_targets.small_run_table(check_targets.small_runs(tmp_path))
+    assert "| Chapter 01 | 3 | 4.5 | not yet | not yet |" in table
+    targets.write_text(run.format(12), encoding="utf-8")
+    slow, different = check_targets.check_small_runs(tmp_path)
+    assert "below 10 minutes" in slow and "says 3 minutes for ch01, not 12" in different

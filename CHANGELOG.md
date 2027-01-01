@@ -8,6 +8,9 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 - **Continued runs** (2026-12-31): a run that stopped while a 3D convolution was learning could differ in the last digit after `--continue` on Windows. Now it matches an unbroken run exactly there, too. GitHub's Windows machines found it.
 - **Chapter 23, exercise 5** (2026-12-31): the check now takes about half a minute instead of more than a minute. It still shows a clear difference.
+- **Reference pages** (2026-12-31): the habits, the glossary and the table of times now link to every chapter. Troubleshooting has two new tables: messages of later chapters, and problems without a message. Until now, it helped mostly with chapters 00 to 08.
+- **Resources** (2026-12-31): all links and licenses were checked again. The page now also lists the papers, books and tools that single lessons use.
+- **Targets** (2026-12-31): the page now shows how long each small run takes on a laptop and on the free machines of GitHub.
 - **Contribution guide** (2026-12-31): added [CONTRIBUTING.md](CONTRIBUTING.md). It shows how to correct a lesson, add a chapter or a bonus topic, and change what the course promises. Learners often see best what is unclear.
 - **Links** (2026-12-31): every change now checks links to files and headings. A monthly report checks all web pages, licenses and dates, and keeps one issue up to date.
 - **Resources** (2026-12-31): the table of tools now states the license of every tool, so that nobody builds on one that forbids commercial use.

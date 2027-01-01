@@ -24,34 +24,34 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 
 | Chapter | Minutes |
 |---|---|
-| 00 First shapes | 1.8 |
-| 01 Training loop | 0.1 |
-| 02 Storing shapes | 0.1 |
-| 03 Training data | 0.3 |
-| 04 Flow matching | 0.8 |
-| 05 Transformer | 4.4 |
-| 06 Autoencoder | 2.3 |
-| 07 Latent generator | 2.4 |
-| 08 Efficiency | 1.7 |
-| 09 VecSet autoencoder | 2.4 |
-| 10 VecSet flow | 4.8 |
-| 11 Photo to 3D | 5.1 |
-| 12 Sparse voxels | 0.2 |
-| 13 Sparse autoencoder | 2.5 |
-| 14 Rough shape, then detail | 4.8 |
-| 15 Materials | 3.4 |
-| 16 Clean mesh | 0.3 |
-| 17 Splats | 3.1 |
-| 18 Evaluation | 3.5 |
-| 19 Fewer steps | 2.8 |
-| 20 Bigger models | 0.9 |
-| 21 Fine-tuning | 2.9 |
-| 22 Photo demo | 3.4 |
-| 23 Capstone | 1.7 |
+| [00 First shapes](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch00_first_shapes/README.md) | 1.8 |
+| [01 Training loop](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch01_training_loop/README.md) | 0.1 |
+| [02 Storing shapes](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch02_storing_shapes/README.md) | 0.1 |
+| [03 Training data](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch03_training_data/README.md) | 0.3 |
+| [04 Flow matching](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch04_flow_matching/README.md) | 0.8 |
+| [05 Transformer](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch05_transformer/README.md) | 4.4 |
+| [06 Autoencoder](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch06_autoencoder/README.md) | 2.3 |
+| [07 Latent generator](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch07_latent_generator/README.md) | 2.4 |
+| [08 Efficiency](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/README.md) | 1.7 |
+| [09 VecSet autoencoder](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch09_vecset_autoencoder/README.md) | 2.4 |
+| [10 VecSet flow](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch10_vecset_flow/README.md) | 4.8 |
+| [11 Photo to 3D](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/README.md) | 5.1 |
+| [12 Sparse voxels](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch12_sparse_voxels/README.md) | 0.2 |
+| [13 Sparse autoencoder](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch13_sparse_autoencoder/README.md) | 2.5 |
+| [14 Rough shape, then detail](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch14_two_stage/README.md) | 4.8 |
+| [15 Materials](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch15_materials/README.md) | 3.4 |
+| [16 Clean mesh](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch16_clean_mesh/README.md) | 0.3 |
+| [17 Splats](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch17_splats/README.md) | 3.1 |
+| [18 Evaluation](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch18_evaluation/README.md) | 3.5 |
+| [19 Fewer steps](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch19_few_steps/README.md) | 2.8 |
+| [20 Bigger models](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch20_scaling/README.md) | 0.9 |
+| [21 Fine-tuning](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch21_fine_tuning/README.md) | 2.9 |
+| [22 Photo demo](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch22_serving/README.md) | 3.4 |
+| [23 Capstone](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch23_capstone/README.md) | 1.7 |
+
+These runs use 1 to 3 GB of memory. The electricity costs less than one cent. The [targets page](targets.md#time-of-the-small-runs) also shows how long the free machines of GitHub need.
 
 The final project at its small size, `flow3d speedrun --size smoke`, takes about 10 minutes and 3 GB.
-
-They use 1 to 3 GB of memory. The electricity costs less than one cent.
 
 ## Full runs: goals
 

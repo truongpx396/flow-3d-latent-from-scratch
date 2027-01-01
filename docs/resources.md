@@ -1,9 +1,9 @@
 # Resources: building a native 3D latent generator from scratch
 
 Source material for a zero-to-pro guide on 3D VAEs, flow matching and mesh/splat decoders.
-Last checked: **2026-12-24**.
+Last checked: **2026-12-31**.
 
-**How this was checked.** Repositories, licenses and training scripts were checked through the GitHub API. arXiv IDs were matched to their titles. Dataset licenses come from Hugging Face metadata. No code was run, and benchmark claims are the authors' own. Items marked 💡 are recommendations made for this guide, not sourced facts.
+**How this was checked.** Every link was opened, and every license was read from GitHub or Hugging Face, on 2026-12-31. Training scripts were looked up on 2026-12-24, and arXiv IDs were matched to their titles. No code of others was run, except for TripoSG, DINOv2 and the tools that our lessons use. Benchmark claims are the authors' own. A [monthly report](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/CONTRIBUTING.md#keeping-the-course-current) repeats the check of links and licenses. Items marked 💡 are recommendations made for this guide, not sourced facts.
 
 ## Contents
 
@@ -153,6 +153,17 @@ The official TRELLIS.2 code is tested only on Linux and needs an NVIDIA GPU with
 - [LATTICE](https://arxiv.org/abs/2512.03052): adds location to VecSet tokens, bridging the two designs.
 - [Seed3D 1.0](https://arxiv.org/abs/2510.19944) and [ShapeGen](https://arxiv.org/abs/2511.20624): more system and design comparisons.
 
+### Papers and books behind single lessons
+
+- [Dual Contouring of Hermite Data](https://www.cs.rice.edu/~jwarren/papers/dualcontour.pdf): surfaces with sharp edges (chapter 13).
+- [Submanifold Sparse Convolutional Networks](https://arxiv.org/abs/1711.10275) and [FlexGEMM](https://jeffreyxiang.github.io/en/blogs/flexgemm): work only where the surface is (chapter 12).
+- [Physically Based Rendering](https://pbr-book.org/) and [the glTF 2.0 standard](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html): how light meets a material, and how a file stores it (chapters 15, 16 and 22).
+- [Surface Simplification Using Quadric Error Metrics](https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf): fewer triangles, nearly the same shape (chapter 16).
+- [Progressive distillation](https://arxiv.org/abs/2202.00512): a fast student learns from a slow teacher (chapter 19).
+- [Scaling laws for neural language models](https://arxiv.org/abs/2001.08361): guess the loss of a larger model from small ones (chapter 20).
+- [LoRA](https://arxiv.org/abs/2106.09685): teach a large model with small extra matrices (chapter 21).
+- [Modded-NanoGPT](https://github.com/KellerJordan/modded-nanogpt): the speedrun for text models that inspired our leaderboard (chapter 23). MIT.
+
 ### Stage 5: current frontier
 
 - [FILIGREE3D](https://arxiv.org/abs/2609.34900): sparse latents at 2048³ resolution.
@@ -192,8 +203,10 @@ Data preparation code: [TRELLIS.2 data toolkit](https://github.com/microsoft/TRE
 |---|---|---|
 | Load and inspect meshes | [trimesh](https://github.com/mikedh/trimesh), [Polyscope](https://github.com/nmwsharp/polyscope), [PyVista](https://github.com/pyvista/pyvista), [Open3D](https://github.com/isl-org/Open3D) | MIT |
 | Make watertight, sample, compute SDF | [point-cloud-utils](https://github.com/fwilliams/point-cloud-utils), [cubvh](https://github.com/ashawkey/cubvh) | MIT |
+| Compute distances and winding numbers | [libigl](https://github.com/libigl/libigl) (a reference in our tests) | MPL-2.0; its separate `copyleft` part is GPL |
 | Combine and repair solid meshes | [Manifold](https://github.com/elalish/manifold) | Apache-2.0 |
 | Render training images | [BlenderProc](https://github.com/DLR-RM/BlenderProc), [Blender Python API](https://docs.blender.org/api/current/) | GPL. The license covers the tools, not the pictures that they make. |
+| Render training images | [Mitsuba 3](https://github.com/mitsuba-renderer/mitsuba3) (a reference in our tests) | BSD-3-Clause |
 | Differentiable rendering | [Kaolin](https://github.com/NVIDIAGameWorks/kaolin) | Apache-2.0 |
 | Differentiable rendering | [PyTorch3D](https://github.com/facebookresearch/pytorch3d) | BSD-3-Clause |
 | Differentiable rendering | [nvdiffrast](https://github.com/NVlabs/nvdiffrast) | NVIDIA, research or evaluation only |
@@ -202,7 +215,10 @@ Data preparation code: [TRELLIS.2 data toolkit](https://github.com/microsoft/TRE
 | Field to mesh | [PyMCubes](https://github.com/pmneila/PyMCubes) | BSD-3-Clause |
 | Field to mesh | [FlexiCubes](https://github.com/nv-tlabs/FlexiCubes), [FaithC](https://github.com/Luo-Yihao/FaithC) | Apache-2.0 |
 | Mesh cleanup and UVs | [CuMesh](https://github.com/JeffreyXiang/CuMesh), [xatlas](https://github.com/jpcy/xatlas) | MIT |
+| Reduce the number of triangles | [fast-simplification](https://github.com/pyvista/fast-simplification) | MIT |
 | Gaussian splats | [gsplat](https://github.com/nerfstudio-project/gsplat) | Apache-2.0 |
+| View and edit splats | [SuperSplat](https://github.com/playcanvas/supersplat) ([online editor](https://superspl.at/editor)), [Spark](https://github.com/sparkjsdev/spark) | MIT |
+| Remove the background of a photo | [BiRefNet](https://github.com/ZhengPeng7/BiRefNet), run with [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT |
 | Image encoder | [DINOv2](https://github.com/facebookresearch/dinov2) | Apache-2.0 |
 | Image encoder | [DINOv3](https://github.com/facebookresearch/dinov3) | Custom; gated weights |
 | Training at scale | [Accelerate](https://github.com/huggingface/accelerate), [Diffusers](https://github.com/huggingface/diffusers) | Apache-2.0 |
@@ -275,6 +291,8 @@ Test the VAE and the generator separately. A generator cannot produce detail its
 | Does the output match the image? | 3D-to-image similarity | [Uni3D](https://github.com/baaivision/Uni3D), [ULIP](https://github.com/salesforce/ULIP) (archived) |
 | Do people prefer it? | Side-by-side votes | [3D Arena](https://arxiv.org/abs/2506.18787), [3DGen-Bench](https://arxiv.org/abs/2503.21745) |
 | Can it be used? 💡 | Holes, non-manifold edges, face count, UV overlap, VRAM, seconds per asset | trimesh, glTF Validator |
+
+Two papers explain the scores of chapter 18. [What do single-view 3D reconstruction networks learn?](https://arxiv.org/abs/1905.03678) shows why the F-score is a fair choice. [PointFlow](https://arxiv.org/abs/1906.12320) compares whole sets of shapes.
 
 Uni3D and ULIP mostly measure meaning, not precise geometry. Always look at untextured renders too, because textures hide bad geometry.
 

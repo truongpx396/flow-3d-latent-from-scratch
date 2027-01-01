@@ -434,6 +434,17 @@ Numbers marked † are design targets that no run has confirmed yet. Trial runs 
 - **SC-011**: The baseline capstone turns a photo into a finished asset in under 30 seconds on one 24 GB GPU†. The distilled version of M3 makes its generation step at least 5 times faster†.
 - **SC-017**: In the same four-image test as SC-008, people pick the correct image for M3 outputs at least 60% of the time†.
 
+**What is known about the numbers marked †** (2026-12-31). No full-size run has happened yet, so every † stays. Small runs on a laptop say this:
+
+| Criterion | Result at laptop size | Needed to remove the † |
+|---|---|---|
+| SC-006 | Smoke size: 7 to 10 minutes | A baseline and a pro run (T235, T236, T237) |
+| SC-007 | F-score 0.99 on unseen toy furniture with 64 cells per side | The baseline autoencoder on real furniture |
+| SC-008, SC-017 | Not tested with people | Full-size results, and at least 10 people |
+| SC-009 | 100 of 100 files pass the format check. 99 of 100 are closed | The same check with full-size shapes |
+| SC-010 | Not comparable: the largest gains need a graphics card | `flow3d bench` on the reference card |
+| SC-011 | Photo to file in less than 2 seconds. Distilled generator 8.5 times as fast | The same two measurements on the reference card |
+
 **Quality and upkeep**
 
 - **SC-012**: 100% of finished chapters contain every required part and pass readability checks.

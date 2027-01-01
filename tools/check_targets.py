@@ -20,6 +20,15 @@ INTRO = (
     "\n\nA range allows for luck and for different computers. Your result should lie inside it."
     "\n\n"
 )
+SYSTEMS = ("laptop", "linux", "macos", "windows")
+LIMIT = 10
+TIMES = (
+    "## Time of the small runs\n\n"
+    "Minutes for each small run. The promise is less than 10 minutes on a typical laptop (SC-013). "
+    "*Laptop* is an Apple laptop with 12 cores, without its graphics chip. The other columns are "
+    "the free machines of GitHub. They have few cores, so they often need two to six "
+    "times as long. We have not timed a Linux or a Windows laptop yet.\n\n"
+)
 
 
 def read(root: Path) -> list[dict]:
@@ -53,9 +62,9 @@ def check(target: dict) -> list[str]:
     return out
 
 
-def page(targets: list[dict]) -> str:
+def page(targets: list[dict], runs: list[dict] = ()) -> str:
     """The targets as one table per chapter."""
-    parts = [INTRO]
+    parts = [INTRO, small_run_table(runs) if runs else ""]
     for owner in sorted({t["owner"] for t in targets}):
         parts.append(
             f"## Chapter {owner[2:]}\n\n| What | Range | Label | Measured on |\n|---|---|---|---|\n"
@@ -71,23 +80,63 @@ def page(targets: list[dict]) -> str:
     return "".join(parts).rstrip() + "\n"  # fmt: skip
 
 
+def small_runs(root: Path) -> list[dict]:
+    """Minutes of every small run, on the laptop and on the three systems of GitHub."""
+    path = root / "docs" / "targets.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8")).get("small_run", [])
+
+
+def check_small_runs(root: Path) -> list[str]:
+    """Every chapter has its times, below the limit, and the hardware page shows the same."""
+    runs = {r["name"]: r for r in small_runs(root)}
+    found = {p.parents[1].name[:4] for p in (root / "chapters").glob("*/tests/test_smoke.py")}
+    out = [f"small_run: add the minutes of {name}" for name in sorted(found - runs.keys())]
+    path = root / "docs" / "hardware-and-cost.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    shown = dict(re.findall(r"^\| \[(\d\d) [^|]+\| ([\d.]+) \|$", text, re.M))
+    for name, run in runs.items():
+        if "laptop" not in run:
+            out.append(f"small_run {name}: add the minutes on a laptop")
+            continue
+        if name.startswith("ch") and run["laptop"] >= LIMIT:
+            out.append(f"small_run {name}: must stay below {LIMIT} minutes on a laptop")
+        minutes = shown.get(name[2:])
+        if minutes and float(minutes) != run["laptop"]:
+            out.append(f"{path.name} says {minutes} minutes for {name}, not {run['laptop']}")
+    return out
+
+
+def small_run_table(runs: list[dict]) -> str:
+    """The times of the small runs as a section of the page."""
+    head = "| Run | Laptop | Linux | macOS | Windows |\n|---|---|---|---|---|\n"
+    rows = []
+    for run in runs:
+        name = f"Chapter {run['name'][2:]}" if run["name"] != "capstone" else "Final project, small"
+        times = [f"{run[s]:g}" if s in run else "not yet" for s in SYSTEMS]
+        rows.append(f"| {name} | {' | '.join(times)} |\n")
+    return TIMES + head + "".join(rows) + "\n"
+
+
 def problems(root: Path) -> list[str]:
     """Wrong targets, double names, and an outdated page."""
     targets = read(root)
     out = [p for t in targets for p in check(t)]
+    out += check_small_runs(root) if targets else []
     names = [t.get("id") for t in targets]
     out += [f"{n}: this id is used twice" for n in sorted({n for n in names if names.count(n) > 1})]
     if out or not targets:
         return out
     path = root / "docs" / "targets.md"
-    if not path.exists() or path.read_text(encoding="utf-8") != page(targets):
+    if not path.exists() or path.read_text(encoding="utf-8") != page(targets, small_runs(root)):
         out.append("docs/targets.md is out of date. Run: python tools/check_targets.py --write")
     return out
 
 
 if __name__ == "__main__":
     if "--write" in sys.argv:
-        (ROOT / "docs/targets.md").write_text(page(read(ROOT)), encoding="utf-8", newline="\n")
+        (ROOT / "docs/targets.md").write_text(
+            page(read(ROOT), small_runs(ROOT)), encoding="utf-8", newline="\n"
+        )
     found = problems(ROOT)
     print("\n".join(found) or "targets are fine")
     sys.exit(3 if found else 0)

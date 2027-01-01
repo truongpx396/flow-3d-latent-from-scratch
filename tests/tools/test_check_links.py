@@ -19,6 +19,7 @@ def make(tmp_path, text, name="docs/a.md"):
 def test_links_are_found_but_not_in_code():
     text = 'A [b](c.md "title") ![d](e.png) <https://f.org> `[x](no.md)`\n```\n[y](no.md)\n```\n'
     assert check.links(text) == ["c.md", "e.png", "https://f.org"]
+    assert check.links("[ch01] x\n\n[ch01]: https://f.org/1\n") == ["https://f.org/1"]
     assert check.links("[w](https://e.org/a_(b))") == ["https://e.org/a_(b)"]
 
 
@@ -45,6 +46,13 @@ def test_a_link_to_a_lesson_page_of_the_website(tmp_path):
     assert check.problems(tmp_path) == []
     make(tmp_path, "[a](chapters/ch02_y.md) [b](chapters/ch01_x/no.glb)")
     assert len(check.problems(tmp_path)) == 2
+
+
+def test_pages_of_the_website_need_full_addresses_for_other_files(tmp_path):
+    make(tmp_path, "# T\n", "README.md")
+    make(tmp_path, f"[a](../README.md) [b]({OWN}/README.md)")
+    found = check.problems(tmp_path)
+    assert len(found) == 1 and "write the full GitHub address" in found[0]
 
 
 def test_a_generated_page_names_the_file_to_change(tmp_path):
