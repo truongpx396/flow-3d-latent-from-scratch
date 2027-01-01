@@ -24,7 +24,7 @@ Good to know:
 - You do not need your Google Drive for a lesson. Nothing is saved there.
 - You can have one free session at a time. Before you open the next lesson, choose *Runtime > Disconnect and delete runtime*.
 - Choose a T4 only for chapters 00, 07, 10, 11, 18, 19, 21 and 22 (*Runtime > Change runtime type > T4 GPU*). Chapter 00 then takes less than 2 minutes instead of about 17. All other lessons train on the processor. A T4 would only wait, and use up your free time on it.
-- Google limits the free T4. In our test, it was gone after about three hours, and Colab then only offered a session without it. The files of the old session were lost.
+- Google limits the free T4. In our tests, it was gone after about three hours on one day and less than two on the next, and Colab then only offered a session without it. The files of the old session were lost.
 - The page of `flow3d demo` (chapter 22) only answers your own computer. It does not open through Colab.
 
 ## Train, test, or run many lessons

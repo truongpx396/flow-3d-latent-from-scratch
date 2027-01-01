@@ -39,7 +39,7 @@ Copy this format:
 - In seed 1, one of 2,700 steps in fp16 had an infinite gradient and was repeated
 - PyTorch says that a T4 supports bf16, unless you ask with `including_emulation=False`. So `flow3d bench` chose bf16 there
 - Cost: free
-- Decision: `speed.precision=fp16` is new, for large models on cards from before 2020. Small runs stay in fp32. Quality of a large model in fp16 is not measured yet.
+- Decision: `speed.precision=fp16` is new, for large models on cards from before 2020. Small runs stay in fp32. Quality of a large model in fp16 is not measured yet. We measured with trial code of the same method. The final code has run on a processor and on the graphics chip of an Apple laptop, not yet on a T4.
 
 ## 2027-01-01: prepare, stop and continue with Google Drive in Colab
 
@@ -55,7 +55,7 @@ Copy this format:
 
 - Google Drive said "mount failed" in both sessions, after access was allowed. Running the cell again worked both times
 - Cost: free. The Drive then held about 540 MB
-- Still open: the same test with training on a T4
+- On the next day, Google offered a T4 again. M3 found the prepared data in Drive and trained in about 3 minutes, against about 35 on the processor
 - Decision: the notebook now explains the "mount failed" message, and the cloud page shows how to split the work.
 
 ## 2027-01-01: every lesson as a notebook in Google Colab
