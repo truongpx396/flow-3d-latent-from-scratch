@@ -57,7 +57,10 @@ def find_places() -> tuple[str, Path, Path]:
             return "Colab", Path("/content/flow3d"), Path("/content/flow3d-runs")
         from google.colab import drive
 
-        drive.mount("/content/drive")
+        try:
+            drive.mount("/content/drive")
+        except ValueError as problem:  # such as "mount failed", even after you have allowed it
+            raise SystemExit(f"Google Drive: {problem}. Run this cell again.") from None
         return "Colab", Path("/content/flow3d"), Path("/content/drive/MyDrive/flow3d-runs")
     if "KAGGLE_KERNEL_RUN_TYPE" in os.environ:
         return "Kaggle", Path("/tmp/flow3d"), Path("/kaggle/working/flow3d-runs")

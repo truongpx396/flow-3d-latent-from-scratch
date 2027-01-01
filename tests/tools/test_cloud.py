@@ -45,6 +45,19 @@ def test_only_training_asks_for_google_drive(lesson, monkeypatch):
             lesson["find_places"]()
 
 
+def test_a_failed_connection_to_google_drive_says_what_to_do(lesson, monkeypatch):
+    def mount(_):
+        raise ValueError("mount failed")
+
+    monkeypatch.setenv("COLAB_RELEASE_TAG", "release")
+    colab = types.ModuleType("google.colab")
+    colab.drive = types.SimpleNamespace(mount=mount)
+    monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    with pytest.raises(SystemExit, match="mount failed. Run this cell again"):
+        lesson["find_places"]()
+
+
 def test_the_pictures_of_a_lesson_are_displayed(lesson, tmp_path, monkeypatch):
     folder = tmp_path / "chapters/ch04_flow/output"
     folder.mkdir(parents=True)
