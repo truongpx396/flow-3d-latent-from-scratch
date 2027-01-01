@@ -165,7 +165,7 @@ print(f"tokens for each object: {codes.mask.sum(1).float().mean():.0f} on averag
 Expected output:
 
 ```text
-shape autoencoder: 82 s, overlap 0.89
+shape autoencoder: 70 s, overlap 0.89
 tokens for each object: 136 on average
 ```
 
@@ -267,7 +267,7 @@ print(f"structure autoencoder: {seconds:.0f} s, unseen structures agree by {roug
 Expected output:
 
 ```text
-structure autoencoder: 14 s, unseen structures agree by 100.0%
+structure autoencoder: 15 s, unseen structures agree by 100.0%
 ```
 
 ## Tokens that know their place
@@ -428,7 +428,7 @@ print(f"with another object: {agree(made, test_cubes.roll(1, 0)):.0%}")
 Expected output:
 
 ```text
-stage 1: 100 s
+stage 1: 103 s
 new structures agree with the object in the photo by 73%
 with another object: 30%
 ```
@@ -541,7 +541,7 @@ show(make_sheet(rows), "stage2", "Seven photos, the result after each stage, and
 Expected output:
 
 ```text
-stage 2: 99 s
+stage 2: 111 s
 ```
 
 ![Seven photos, the result after each stage, and the true objects](expected/images/stage2.png)
@@ -699,12 +699,17 @@ uv run flow3d milestone m3
 uv run flow3d train generator --config chapters/ch14_two_stage/configs/smoke.toml
 ```
 
-This cell compares the two finished runs. The lesson does not run it, because the training takes some minutes for each.
+This cell compares the two finished runs. Before you have trained them, it only says so.
 
 ```python
+from pathlib import Path
+
 from flow3d.core.pipeline import open_run
 
 for folder in ("runs/m3-image-to-3d", "runs/ch14"):
+    if not Path(f"../../{folder}").exists():
+        print(f"{folder}: not trained yet")
+        continue
     run = open_run(f"../../{folder}")
     result, seconds = run.sample(seed=0, count=48)
     pairs = zip(result.values, test.values[:48], strict=True)
