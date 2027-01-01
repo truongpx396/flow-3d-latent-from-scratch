@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-31.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch23_capstone/main.ipynb), or on your own computer.
+
 **In one sentence:** One command trains the whole system, from a folder of shapes to a model that turns a photo into a 3D file.
 
 **Everyday analogy:** You have practiced each dish of a menu alone. Tonight the restaurant opens. Nothing on the menu is new, but now everything must be ready in the right order, on time, and within the budget.

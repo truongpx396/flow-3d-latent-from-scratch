@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch10_vecset_flow/main.ipynb), or on your own computer.
+
 **In one sentence:** We train a flow model that turns 64 noisy vectors into the vectors of a new piece of furniture, and we start with only 16 of them to save time.
 
 **Everyday analogy:** A band can play in any seating order. And a good rehearsal starts with the rhythm section, before everybody joins in.

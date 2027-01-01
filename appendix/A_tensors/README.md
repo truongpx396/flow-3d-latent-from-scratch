@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/appendix/A_tensors/main.ipynb), or on your own computer.
+
 **In one sentence:** Everything a model reads, stores and writes is a tensor, so this page collects the few operations that this course uses all the time.
 
 **Everyday analogy:** Think of an egg box. A row holds eggs, a box holds rows, and a crate holds boxes. You can reach one egg by naming its crate, box, row and place.

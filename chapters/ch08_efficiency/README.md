@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/main.ipynb), or on your own computer.
+
 **In one sentence:** We measure where the time and the memory of a training step go, and then remove the waste piece by piece without changing the result.
 
 **Everyday analogy:** A slow kitchen does not need a faster cook first. You watch one evening, and you see that the cook washes the same pan before every dish. So you change that, and then you watch again.

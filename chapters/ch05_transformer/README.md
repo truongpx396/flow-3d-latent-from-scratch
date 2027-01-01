@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch05_transformer/main.ipynb), or on your own computer.
+
 **In one sentence:** Attention lets every piece of a shape look at every other piece, and a stack of such layers makes a strong generator.
 
 **Everyday analogy:** Twenty friends build a chair, and each one makes one part. If nobody talks, the legs will not match. Attention is the moment when everybody may ask the others: "What are you making?"

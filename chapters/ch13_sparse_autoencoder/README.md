@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch13_sparse_autoencoder/main.ipynb), or on your own computer.
+
 **In one sentence:** We keep the distances in a thin layer around the surface, squeeze each small cube of it into one token, and let the decoder say which cubes exist.
 
 **Everyday analogy:** To copy a statue, a workshop does not fill a hall with plaster. It makes a thin mold around the statue, in small pieces. Each piece carries a note that says where it belongs.

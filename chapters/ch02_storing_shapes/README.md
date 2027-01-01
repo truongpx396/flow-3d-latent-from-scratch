@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch02_storing_shapes/main.ipynb), or on your own computer.
+
 **In one sentence:** A shape can be stored as triangles, points, blocks, distances or soft blobs, and you can turn each form into the others.
 
 **Everyday analogy:** One song can be sheet music, a recording or a piano roll. It is the same song, but each form is good for something else. You play from one, listen to another and edit the third.

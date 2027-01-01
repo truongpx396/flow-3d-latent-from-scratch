@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch03_training_data/main.ipynb), or on your own computer.
+
 **In one sentence:** Raw 3D files are full of holes, copies and unclear licenses, and this chapter turns them into clean training examples or rejects them with a reason.
 
 **Everyday analogy:** A cook washes the vegetables before cooking. Some have a bad spot that can be cut out. Others go straight into the bin, and the cook can always say why.

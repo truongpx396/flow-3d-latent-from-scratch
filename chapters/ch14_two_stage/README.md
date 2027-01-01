@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch14_two_stage/main.ipynb), or on your own computer.
+
 **In one sentence:** One model decides which blocks of space the object touches, and a second model fills these blocks with fine detail.
 
 **Everyday analogy:** A builder first puts up the frame of a house. Then other workers fill in walls and windows. If the frame has no second floor, nobody can put windows there.

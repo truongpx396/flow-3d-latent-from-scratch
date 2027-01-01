@@ -27,6 +27,7 @@ Never edit generated files. Edit main.py and run this tool.
 import argparse
 import difflib
 import hashlib
+import itertools
 import re
 import shutil
 import sys
@@ -41,7 +42,30 @@ PAGE_NOTE = "<!-- GENERATED from main.py: edit main.py, not this file -->\n"
 EXPORT = "export="
 KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
 QUIZ_MARK, FACTS_MARK = "<!-- quiz -->", "<!-- facts -->"
-REPOSITORY = "https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main"
+PROJECT = "truongpx396/flow-3d-latent-from-scratch"
+REPOSITORY = f"https://github.com/{PROJECT}/blob/main"
+# The first code cell of every lesson's notebook. Those services have PyTorch, but not our project.
+CLOUD_CELL = """\
+# On Google Colab and Kaggle, this cell gets the project. On your own computer, it does nothing.
+import os
+import subprocess
+import sys
+
+if "COLAB_RELEASE_TAG" in os.environ or "KAGGLE_KERNEL_RUN_TYPE" in os.environ:
+    source, version = "https://github.com/PROJECT.git", "main"
+    project = "/content/flow3d" if os.path.isdir("/content") else "/tmp/flow3d"
+    if not os.path.exists(project):
+        get = ["git", "clone", "--quiet", "--depth", "1", "--branch", version, source, project]
+        subprocess.run(get, check=True)
+        install = [sys.executable, "-m", "pip", "install", "--quiet", "trimesh", "tomli-w"]
+        subprocess.run(install, check=True)
+    os.chdir(f"{project}/FOLDER")
+    sys.path.insert(0, project)
+    import torch
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    os.environ["FLOW3D_DEVICE"] = device  # a graphics card makes the small runs much faster
+    print("The project is ready. Training uses:", device)"""
 TRACK_NAMES = {
     "laptop": "Laptop",
     "single_gpu": "Single-GPU",
@@ -74,14 +98,27 @@ def read_cells(source: Path) -> list[dict]:
     ]
 
 
+def with_cloud_cell(cells: list[dict], rel: str) -> list[dict]:
+    """The lesson with the cell for cloud computers in front of its first code cell."""
+    first = next((i for i, c in enumerate(cells) if c["kind"] == "code"), len(cells))
+    source = CLOUD_CELL.replace("PROJECT", PROJECT).replace("FOLDER", rel)
+    return [
+        *cells[:first],
+        {"id": "cloud", "kind": "code", "source": source, "tags": []},
+        *cells[first:],
+    ]
+
+
 def notebook(cells: list[dict]) -> str:
     """A notebook that is the same on every computer: fixed ids and no outputs."""
     book = nbformat.v4.new_notebook()
     book.metadata = {"kernelspec": KERNEL, "language_info": {"name": "python"}}
     make = {"markdown": nbformat.v4.new_markdown_cell, "code": nbformat.v4.new_code_cell}
-    for i, cell in enumerate(cells):
+    numbers = itertools.count()
+    for cell in cells:
         meta = {"tags": cell["tags"]} if cell["tags"] else {}
-        book.cells.append(make[cell["kind"]](cell["source"], id=f"cell-{i}", metadata=meta))
+        name = cell.get("id") or f"cell-{next(numbers)}"
+        book.cells.append(make[cell["kind"]](cell["source"], id=name, metadata=meta))
     return nbformat.writes(book) + "\n"
 
 
@@ -110,8 +147,8 @@ def quiz_markdown(chapter: Path) -> str:
     return "\n\n".join(parts)
 
 
-def verified_line(chapter: Path) -> str:
-    """When the chapter was last checked, and whether it is finished."""
+def verified_line(chapter: Path, rel: str) -> str:
+    """When the chapter was last checked, whether it is finished, and where to run it."""
     path = chapter / "chapter.toml"
     if not path.exists():
         return ""
@@ -119,7 +156,8 @@ def verified_line(chapter: Path) -> str:
     line = f"*Last verified: {facts.get('last_verified', 'not yet')}.*"
     if facts.get("status") != "finished":
         line += " *This chapter is a draft: it works, but no outside reader has tested it yet.*"
-    return line
+    colab = f"https://colab.research.google.com/github/{PROJECT}/blob/main/{rel}/main.ipynb"
+    return f"{line}\n\n[Run this lesson in Google Colab]({colab}), or on your own computer."
 
 
 def minutes(count: float) -> str:
@@ -271,8 +309,8 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     cells = read_cells(chapter / "main.py")
     shown = fill(cells, chapter)
     out = {
-        chapter / "main.ipynb": notebook(shown),
-        chapter / "README.md": page(shown, verified_line(chapter), read_outputs(chapter)),
+        chapter / "main.ipynb": notebook(with_cloud_cell(shown, rel)),
+        chapter / "README.md": page(shown, verified_line(chapter, rel), read_outputs(chapter)),
     }
     program = script(cells, rel)
     if program is not None:

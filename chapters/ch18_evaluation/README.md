@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch18_evaluation/main.ipynb), or on your own computer.
+
 **In one sentence:** We measure a finished model from several sides, find out what each score cannot see, and compare two models fairly.
 
 **Everyday analogy:** A restaurant with one bad dish can still get four stars on average. A guest wants to know more: is the food fresh, is the menu varied, and was yesterday only a lucky day?

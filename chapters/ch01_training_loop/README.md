@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch01_training_loop/main.ipynb), or on your own computer.
+
 **In one sentence:** Training means guessing, measuring the mistake, and turning every number in the model a little in the direction that makes the mistake smaller.
 
 **Everyday analogy:** You stand on a foggy hill and want to reach the valley. You cannot see far, but you can feel the slope under your feet. So you take a small step downhill, again and again.

@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch19_few_steps/main.ipynb), or on your own computer.
+
 **In one sentence:** We teach a copy of our generator to take a few long jumps instead of many short steps, and measure exactly what this speed costs.
 
 **Everyday analogy:** The first time, you follow a walking route street by street. After a week, you know three landmarks and walk straight from one to the next. You arrive at the same place, and you look at the map much less often.

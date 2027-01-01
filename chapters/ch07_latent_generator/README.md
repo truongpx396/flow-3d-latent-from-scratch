@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch07_latent_generator/main.ipynb), or on your own computer.
+
 **In one sentence:** We join the autoencoder and the flow model, and the result is a complete 3D latent generator that you built yourself.
 
 **Everyday analogy:** An architect does not start with bricks. First comes a small sketch, and a builder turns it into a house. The flow model draws the sketch, and the decoder is the builder.

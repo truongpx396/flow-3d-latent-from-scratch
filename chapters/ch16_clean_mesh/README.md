@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch16_clean_mesh/main.ipynb), or on your own computer.
+
 **In one sentence:** We turn a generated shape into a small, clean and colored file that opens in ordinary 3D programs.
 
 **Everyday analogy:** A statue comes out of the mold with crumbs, rough seams and far too much weight. Somebody has to brush it, trim it, paint it and pack it. Only then can it be sold.

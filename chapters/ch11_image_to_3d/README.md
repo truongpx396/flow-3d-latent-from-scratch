@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/main.ipynb), or on your own computer.
+
 **In one sentence:** We show a photo to the flow model at every step, so that it makes the piece of furniture in the photo and not just any piece.
 
 **Everyday analogy:** A sculptor works from one photo. The front is copied. The back is a good guess, based on all the furniture they have seen before.

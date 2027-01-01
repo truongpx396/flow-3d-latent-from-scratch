@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch04_flow_matching/main.ipynb), or on your own computer.
+
 **In one sentence:** Flow matching trains a network to tell every noisy point which way to move, until random noise has become data.
 
 **Everyday analogy:** Think of leaves on a river. You do not plan the trip of each leaf. You only need to know the current at every place, and the river does the rest.

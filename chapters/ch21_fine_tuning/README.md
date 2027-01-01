@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-27.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch21_fine_tuning/main.ipynb), or on your own computer.
+
 **In one sentence:** We freeze a finished model, and train only a few small extra matrices, so that it learns new objects from a small collection.
 
 **Everyday analogy:** A trained cook does not have to go back to school for a new dish. You give the cook a small card with notes. Take the card away, and the cook works as before.
