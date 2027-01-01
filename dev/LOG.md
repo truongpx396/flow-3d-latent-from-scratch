@@ -28,6 +28,7 @@ Copy this format:
   | 22 | It wrote into a folder that did not exist | `flow3d.core.show.folder` makes it |
 
 - Times: 0.1 to 42 minutes for each lesson. See `docs/free-cloud.md`. Google ended the session after about three hours and offered no further T4
+- On GitHub's Linux machines, all 26 notebooks then ran from a fresh copy, each in 0.5 to 16 minutes, without a graphics card
 - Python 3.13 and 3.12 gave the same shapes in chapters 10, 12 and 14. Only times changed
 - Cost: free
 - Decision: GitHub now runs all notebooks (`.github/workflows/notebooks.yml`). Our own recorder runs `main.py`, and hid three of the four mistakes.
