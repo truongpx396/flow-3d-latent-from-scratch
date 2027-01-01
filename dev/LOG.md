@@ -14,6 +14,23 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2027-01-01: prepare, stop and continue with Google Drive in Colab
+
+- Question: can a learner prepare data without a graphics card, lose the machine, and continue on a new one?
+- Setup: `cloud/run.ipynb` in free Colab sessions, with `milestone m3` and a real Google Drive. All of it ran on the processor, because Google offered no T4 that day
+- Result:
+
+  | Step | Result |
+  |---|---|
+  | `"prepare"` | 185 seconds, 501 MB in Drive |
+  | `"train"` with `SESSION_MINUTES = 7` | Stopped by itself and saved at step 409 of 1,200 |
+  | `"train"` again, on a new machine | Continued from step 409 and finished in about 30 minutes. F-score of the autoencoder 0.98, and 16 of 16 meshes clean and closed |
+
+- Google Drive said "mount failed" in both sessions, after access was allowed. Running the cell again worked both times
+- Cost: free. The Drive then held about 540 MB
+- Still open: the same test with training on a T4
+- Decision: the notebook now explains the "mount failed" message, and the cloud page shows how to split the work.
+
 ## 2027-01-01: every lesson as a notebook in Google Colab
 
 - Question: do the lesson notebooks run from start to end for a learner who clicks the Colab link?
