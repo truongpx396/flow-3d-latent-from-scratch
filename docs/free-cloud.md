@@ -52,7 +52,8 @@ uv run flow3d milestone m3
 ```
 
 - It helps runs that use toy furniture, and most of all runs with photos. Milestones M1 and M2 need no preparation: their shapes are made in seconds.
-- The data of M3 needs 500 MB. Delete the folder `prepared` beside your runs when you are done.
+- The data of M3 needs 500 MB. Making it took 3 minutes on a free Colab machine without a card. Delete the folder `prepared` beside your runs when you are done.
+- Google asks for access to your Drive on every new machine. If the cell then says "mount failed", run it again. This happened in both of our tests, and the second try worked.
 - After an update of this project, or with other settings, prepare again. Old data is never used by mistake.
 - For your own 3D files, prepare a data pack with `uv run flow3d data FOLDER --pack --out PACK`. That needs no card either.
 
