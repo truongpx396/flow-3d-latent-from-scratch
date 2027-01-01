@@ -54,7 +54,8 @@ def show_mesh(mesh: Mesh, name: str, words: str) -> None:
         from flow3d.cli.view import make_page
 
         page = make_page(name, path.read_bytes(), mesh)
-        display(HTML(f'<iframe srcdoc="{escape(page)}" width="100%" height="560"></iframe>'))
+        frame = f'<iframe srcdoc="{escape(page)}" width="100%" height="560"></iframe>'
+        display(HTML(f"<div>{frame}</div>"))  # without <div>, IPython shows a warning
     print(f"[3D shape] {name}.glb: {words}")
 
 

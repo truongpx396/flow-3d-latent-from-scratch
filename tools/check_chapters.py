@@ -120,6 +120,16 @@ def check_outputs(chapter: Path) -> list[str]:
     return [f"{len(missing)} code cell(s) changed after the last recording. Run: {command}"]
 
 
+def check_start(chapter: Path) -> list[str]:
+    """No lesson starts its own script: in a notebook, the options would be those of Jupyter."""
+    if not (chapter / "main.py").exists():
+        return []
+    cells = build_chapters.read_cells(chapter / "main.py")
+    if not any(c["kind"] == "code" and "__main__" in c["source"] for c in cells):
+        return []
+    return ["remove the lines `if __name__ == ...`: tools/build_chapters.py adds them to script.py"]
+
+
 def check_views(root: Path) -> list[str]:
     """Generated files match their lesson."""
     outputs = build_chapters.render_all(root)
@@ -198,6 +208,7 @@ def problems(root: Path, ids: list[str] | None = None) -> list[str]:
             own += [f"chapter.toml: {p}" for p in chapter_facts.check_facts(chapter, facts, root)]
             own += check_sections(chapter)
         own += check_unfilled(chapter) + check_pictures(chapter) + check_outputs(chapter)
+        own += check_start(chapter)
         own += check_bonus(chapter)
         found += [f"{name}: {p}" for p in own]
         for path in [*readability.files_of(chapter), *sorted(chapter.glob("bonus/*.md"))]:

@@ -85,3 +85,13 @@ def test_two_prices_in_one_text_are_found(tmp_path):
     assert check.check_prices(tmp_path) == []
     page.write_text(good + "Between US$1 and US$2.\n", encoding="utf-8")
     assert len(check.check_prices(tmp_path)) == 1
+
+
+def test_a_lesson_that_starts_its_own_script_is_named(tmp_path):
+    chapter = make(tmp_path, GOOD)
+    path = chapter / "main.py"
+    text = path.read_text(encoding="utf-8") + '\n\n# %% tags=["script"]\ndef main():\n    pass\n'
+    path.write_text(text, encoding="utf-8")
+    assert check.check_start(chapter) == []
+    path.write_text(text + '\n\nif __name__ == "__main__":\n    main()\n', encoding="utf-8")
+    assert "remove the lines" in check.check_start(chapter)[0]

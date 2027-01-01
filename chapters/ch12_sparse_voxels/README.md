@@ -556,10 +556,6 @@ def main(argv: list[str] | None = None) -> dict[int, float]:
         print(f"{n} cells per side: {cube / 1e6:.1f} MB against {short / 1e6:.1f} MB", end=", ")
         print(f"{saved[n]:.1f} times less")
     return saved
-
-
-if __name__ == "__main__":
-    main()
 ```
 
 ## Pitfalls
