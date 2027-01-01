@@ -24,6 +24,7 @@ Good to know:
 - You do not need your Google Drive for a lesson. Nothing is saved there.
 - You can have one free session at a time. Before you open the next lesson, choose *Runtime > Disconnect and delete runtime*.
 - Colab's free processors are weak. Chapter 00 takes about 17 minutes on them, and less than 2 minutes with a T4. So choose *Runtime > Change runtime type > T4 GPU* first.
+- Google limits the free T4. In our test, it was gone after about three hours, and Colab then only offered a session without it. The files of the old session were lost.
 - The page of `flow3d demo` (chapter 22) only answers your own computer. It does not open through Colab.
 
 ## Train, test, or run many lessons
@@ -50,7 +51,7 @@ Checked on 2026-12-25. Free offers change often, so look at the service's own pa
 
 \* Several independent guides agree on these numbers. We could not read them on Kaggle's own pages.
 
-We ran our notebooks in Google Colab on 2027-01-01, but not yet on Kaggle. Please tell us if a step fails there.
+We ran most of our notebooks in Google Colab on 2027-01-01, but none on Kaggle yet. Please tell us if a step fails there.
 
 These do not fit this course:
 
@@ -66,7 +67,17 @@ These do not fit this course:
 
 ## Is a T4 enough?
 
-It is enough for the small run of every chapter. Those runs do not need a graphics card at all, but they are faster with one.
+It is enough for the small run of every chapter. Those runs do not need a graphics card at all, but some are faster with one.
+
+We measured these times with a T4 on 2027-01-01:
+
+| Time in Colab | Lessons |
+|---|---|
+| Up to 5 minutes | Chapters 00 to 04, 07, 12 and 16, and both refreshers |
+| 6 to 20 minutes | Chapters 06, 08, 09, 11, 13, 18 and 20 |
+| More than 20 minutes | Chapters 05 (22 minutes) and 14 (about 42 minutes) |
+
+Chapters 05 and 14 train on the processor, which keeps their code short. A laptop needs about 5 minutes for each, so run them there if you can. We did not measure chapters 10, 15, 17, 19 and 21 to 23 in Colab.
 
 The full-size runs from chapter 08 on are planned for a card with 24 GB. A T4 has 16 GB and is much slower. Expect smaller settings and more sessions. We will add measured times when those chapters exist.
 

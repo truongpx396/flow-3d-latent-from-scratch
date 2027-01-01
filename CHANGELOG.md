@@ -10,7 +10,7 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 - **Chapter 12** (2027-01-01): its notebook no longer stops at the script part. The script read options that belong to Jupyter. We found it by running every notebook in Colab.
 - **Chapter 10** (2027-01-01): its notebook no longer stops on a computer with a graphics card. One timing step made its numbers in the wrong place.
 - **Chapters 14 and 22** (2027-01-01): their notebooks no longer stop when a folder is missing. In chapter 14, the cell that compares two long runs now says when they are not trained yet.
-- **Notebook check** (2027-01-01): GitHub now runs every notebook from start to end, once a month and when the builder changes. Our other checks run `main.py`, and could not see four of the mistakes above.
+- **Notebook check** (2027-01-01): GitHub now runs every notebook from start to end, once a month and when the builder changes. Our other checks run `main.py`, and could not see the mistakes in chapters 12, 14 and 22.
 - **Python 3.13** (2027-01-01): is now the default, as in Colab. Python 3.12 still works and is tested. After an update, run `uv sync` once.
 - **Website** (2027-01-01): the menu now lists chapters 16 to 23 and lab 6. Folded answers show their formatting, and prices no longer turn into formulas.
 - **Chapter 11 and the demo page** (2027-01-01): a photo with a busy background now gets a message that says what to do. A file that is not a picture no longer shows a broken image.
