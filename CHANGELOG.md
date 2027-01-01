@@ -6,6 +6,8 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **`--prepare-only`** (2027-01-01): every training command can now make its shapes and photos first, without a graphics card, and save them beside the runs. On free cloud computers, time on a card is short, and it should not pass while the card waits.
+- **Google Colab** (2027-01-01): the first cell of a lesson now says when it needs no graphics card, and the cloud page explains how to save free time on one.
 - **Google Colab** (2027-01-01): every lesson page now has a link that opens the lesson in Google Colab. The notebook fetches the project by itself and needs no Google Drive. Until now, a lesson opened there stopped at its first line.
 - **Chapter 12** (2027-01-01): its notebook no longer stops at the script part. The script read options that belong to Jupyter. We found it by running every notebook in Colab.
 - **Chapter 10** (2027-01-01): its notebook no longer stops on a computer with a graphics card. One timing step made its numbers in the wrong place.

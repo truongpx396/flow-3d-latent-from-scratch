@@ -10,13 +10,16 @@
 # - Colab: *Runtime → Change runtime type → T4 GPU*
 # - Kaggle: *Settings → Accelerator → GPU T4 x2*, and switch *Internet* on
 #
-# No lesson needs a graphics card. But on Colab, a T4 makes lessons that train a model many times faster.
+# No lesson needs a graphics card. A T4 only helps in chapters 00, 07, 10, 11, 18, 19, 21 and 22.
+#
+# Free time on a graphics card is short. So do the slow preparation without one: run `"prepare"` first, then choose the card, and run `"train"` with the same `COMMAND`.
 #
 # ## 1. Choose what to do
 #
 # | TASK | What happens |
 # |---|---|
 # | `"train"` | Runs `COMMAND`, saves every few minutes, and continues an earlier run |
+# | `"prepare"` | Makes the training shapes and photos for `COMMAND`, and saves them beside the runs. It needs no graphics card |
 # | `"lesson"` | Runs the chapter in `CHAPTER` from top to bottom |
 # | `"tests"` | Runs all fast tests |
 # | `"build"` | Checks that all generated pages and notebooks are up to date |
@@ -50,11 +53,14 @@ from pathlib import Path
 def find_places() -> tuple[str, Path, Path]:
     """Name of the service, folder for the code, folder for the runs."""
     if "COLAB_RELEASE_TAG" in os.environ:
-        if TASK != "train":
+        if TASK not in ("train", "prepare"):
             return "Colab", Path("/content/flow3d"), Path("/content/flow3d-runs")
         from google.colab import drive
 
-        drive.mount("/content/drive")
+        try:
+            drive.mount("/content/drive")
+        except ValueError as problem:  # such as "mount failed", even after you have allowed it
+            raise SystemExit(f"Google Drive: {problem}. Run this cell again.") from None
         return "Colab", Path("/content/flow3d"), Path("/content/drive/MyDrive/flow3d-runs")
     if "KAGGLE_KERNEL_RUN_TYPE" in os.environ:
         return "Kaggle", Path("/tmp/flow3d"), Path("/kaggle/working/flow3d-runs")
@@ -147,6 +153,9 @@ if TASK == "train":
     words = [*UV, "run", "flow3d", *COMMAND.split(), "--runs", RUNS, "--continue", "--yes"]
     words += ["--stop-after", SESSION_MINUTES, "--device", "cuda" if HAS_GPU else "cpu"]
     result = call(*words, check=False)
+elif TASK == "prepare":
+    words = [*UV, "run", "flow3d", *COMMAND.split(), "--runs", RUNS, "--prepare-only"]
+    result = call(*words, "--device", "cpu", check=False)
 elif TASK == "lesson":
     os.environ["FLOW3D_DEVICE"] = "cuda" if HAS_GPU else "cpu"  # for the small runs of a lesson
     result = call(*UV, "run", "python", "tools/run_chapter.py", CHAPTER, "--dry")
@@ -156,7 +165,7 @@ elif TASK == "tests":
 elif TASK == "build":
     result = call(*UV, "run", "python", "tools/check_chapters.py")
 else:
-    raise SystemExit(f"TASK must be train, lesson, tests or build, not {TASK!r}")
+    raise SystemExit(f"TASK must be train, prepare, lesson, tests or build, not {TASK!r}")
 print("done" if result == 0 else "Not finished yet. Read the last lines above.")
 
 # %% [markdown]

@@ -39,8 +39,22 @@ def test_only_training_asks_for_google_drive(lesson, monkeypatch):
     lesson["TASK"] = "lesson"
     service, _, runs = lesson["find_places"]()  # without the package google.colab
     assert service == "Colab" and "drive" not in runs.as_posix()
-    lesson["TASK"] = "train"
-    with pytest.raises(ImportError):
+    for task in ("train", "prepare"):  # both keep something for the next session
+        lesson["TASK"] = task
+        with pytest.raises(ImportError):
+            lesson["find_places"]()
+
+
+def test_a_failed_connection_to_google_drive_says_what_to_do(lesson, monkeypatch):
+    def mount(_):
+        raise ValueError("mount failed")
+
+    monkeypatch.setenv("COLAB_RELEASE_TAG", "release")
+    colab = types.ModuleType("google.colab")
+    colab.drive = types.SimpleNamespace(mount=mount)
+    monkeypatch.setitem(sys.modules, "google", types.ModuleType("google"))
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    with pytest.raises(SystemExit, match="mount failed. Run this cell again"):
         lesson["find_places"]()
 
 

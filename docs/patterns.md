@@ -27,7 +27,7 @@ These habits save more time than any clever trick. Each one has a reason, a way 
 
 - **Why:** the decoder makes every shape. No generator can be better than its decoder.
 - **How:** rebuild unseen shapes first. Only when they look good, look at new shapes.
-- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L413) squeezes and unpacks real shapes.
+- **See the code:** [`rebuild`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L437) squeezes and unpacks real shapes.
 - **Learn it in:** [chapter 06](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch06_autoencoder/README.md), [chapter 07](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch07_latent_generator/README.md), [chapter 09](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch09_vecset_autoencoder/README.md), [chapter 13](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch13_sparse_autoencoder/README.md)
 
 ## 5. Change one thing at a time
@@ -41,7 +41,7 @@ These habits save more time than any clever trick. Each one has a reason, a way 
 
 - **Why:** a fixed encoder gives the same latents every time. Computing them again in each step wastes hours.
 - **How:** encode all training shapes once, keep the result, and train on that.
-- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L199) encodes every training shape a single time.
+- **See the code:** [`latents`](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/flow3d/core/pipeline.py#L223) encodes every training shape a single time.
 - **Learn it in:** [chapter 07](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch07_latent_generator/README.md), [chapter 08](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/README.md), [chapter 11](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/README.md), [chapter 14](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch14_two_stage/README.md)
 
 ## 7. Start small and grow
