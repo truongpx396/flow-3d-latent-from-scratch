@@ -6,6 +6,11 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **Google Colab** (2027-01-01): every lesson page now has a link that opens the lesson in Google Colab. The notebook fetches the project by itself and needs no Google Drive. Until now, a lesson opened there stopped at its first line.
+- **Chapter 12** (2027-01-01): its notebook no longer stops at the script part. The script read options that belong to Jupyter. We found it by running every notebook in Colab.
+- **Python 3.13** (2027-01-01): is now the default, as in Colab. Python 3.12 still works and is tested. After an update, run `uv sync` once.
+- **Website** (2027-01-01): the menu now lists chapters 16 to 23 and lab 6. Folded answers show their formatting, and prices no longer turn into formulas.
+- **Chapter 11 and the demo page** (2027-01-01): a photo with a busy background now gets a message that says what to do. A file that is not a picture no longer shows a broken image.
 - **Continued runs** (2026-12-31): a run that stopped while a 3D convolution was learning could differ in the last digit after `--continue` on Windows. Now it matches an unbroken run exactly there, too. GitHub's Windows machines found it.
 - **Chapter 23, exercise 5** (2026-12-31): the check now takes about half a minute instead of more than a minute. It still shows a clear difference.
 - **Reference pages** (2026-12-31): the habits, the glossary and the table of times now link to every chapter. Troubleshooting has two new tables: messages of later chapters, and problems without a message. Until now, it helped mostly with chapters 00 to 08.
