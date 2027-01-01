@@ -64,6 +64,29 @@ def test_interrupted_run_ends_with_the_same_weights(tmp_path):
     assert steps == sorted(set(steps)) and steps[-1] == STEPS
 
 
+def test_an_fp16_run_survives_infinite_gradients_and_a_break(tmp_path):
+    def sometimes_too_large(model, step):
+        return fit_a_sum(model, step) * (1000 if step in (4, 20) else 1)  # infinite in fp16
+
+    half = settings()
+    half.speed.precision = "fp16"
+    whole = train(RunFolder.create(half, tmp_path / "a"), sometimes_too_large)
+    folder = RunFolder.create(half, tmp_path / "b")
+
+    def stop_at_17(model, step):
+        if step == 17:
+            raise KeyboardInterrupt
+        return sometimes_too_large(model, step)
+
+    with pytest.raises(KeyboardInterrupt):
+        train(folder, stop_at_17)
+    factor, good = load_checkpoint(folder.checkpoint("generator"))[0]["scale.both"].tolist()
+    assert factor < 65536 and good == 13  # smaller since step 4
+    resumed = train(RunFolder(folder.path), sometimes_too_large)
+    for a, b in zip(whole.parameters(), resumed.parameters(), strict=True):
+        assert torch.equal(a, b) and a.isfinite().all()
+
+
 def test_finished_stage_is_skipped(tmp_path):
     folder = RunFolder.create(settings(), tmp_path)
     first = train(folder)

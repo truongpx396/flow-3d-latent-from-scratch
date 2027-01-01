@@ -102,6 +102,8 @@ Chapters 05 and 14 train on the processor, which keeps their code short. So a T4
 
 The full-size runs from chapter 08 on are planned for a card with 24 GB. A T4 has 16 GB and is much slower. Expect smaller settings and more sessions. We will add measured times when those chapters exist.
 
+For a large model on a T4, add `speed.precision=fp16` to the command. One training step of a network with 12 blocks, each 768 wide, then takes 141 ms instead of 356 ms. Do not use `bf16` there: a T4 only imitates it, and the step takes 497 ms. Small runs such as M3 gain nothing, so leave them as they are. [Chapter 08](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/README.md) explains why.
+
 One warning: PyTorch 2.16 no longer lists older cards, such as the P100, as supported. Choose a T4.
 
 ## Long runs in many short sessions

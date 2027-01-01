@@ -303,7 +303,7 @@ built_in = report("built-in")
 # | bf16 | 16 | 2 to 3 | 3 · 10³⁸ |
 # | fp16 | 16 | 3 to 4 | 65,504 |
 #
-# We use **bf16**. It is rough, but it can hold very large and very small numbers. With fp16, a large gradient turns into infinity and ruins the training.
+# We use **bf16**. It is rough, but it can hold very large and very small numbers. With fp16, a large gradient turns into infinity and ruins the training. A tiny one becomes zero, and is lost.
 #
 # The weights stay in fp32. A learning step is often thousands of times smaller than the weight itself. In bf16, such a small step would round to nothing. So only the calculations inside the network use bf16. This mix is called **mixed precision**.
 
@@ -323,12 +323,14 @@ from contextlib import nullcontext
 import torch
 from torch.utils.checkpoint import checkpoint
 
+HALF = {"bf16": torch.bfloat16, "fp16": torch.float16}
+
 
 def lower_precision(device, name: str):
     """Use it as: with lower_precision("cuda", "bf16"): ... Weights keep their precision."""
     if name == "fp32":
         return nullcontext()
-    return torch.autocast(torch.device(device).type, dtype=torch.bfloat16)
+    return torch.autocast(torch.device(device).type, dtype=HALF[name])
 
 
 def blocks_of(model: torch.nn.Module) -> list[torch.nn.Module]:
@@ -351,7 +353,64 @@ def checkpoint_blocks(model: torch.nn.Module) -> torch.nn.Module:
     return model
 
 # %% [markdown]
-# Now we look at the memory. We do *not* look at the time here, for an honest reason: most laptop processors have no fast path for bf16. They imitate it, and that is far slower. An NVIDIA card from 2020 or later has fast bf16 units, and there the time falls clearly.
+# ### An older card needs fp16
+#
+# An NVIDIA card from 2020 or later has fast bf16 units. The free T4 in Google Colab is from 2018. It only imitates bf16, but it has fast units for fp16. We measured one training step there:
+#
+# | Model | fp32 | bf16 | fp16 |
+# |---|---|---|---|
+# | Small: 128 wide, 4 blocks | 19 ms | 20 ms | 16 ms |
+# | Large: 768 wide, 12 blocks | 356 ms | 497 ms | 141 ms |
+#
+# So a large model trains 2.5 times as fast with fp16. Our lessons are too small to gain much, and stay in fp32.
+#
+# `LossScale` makes fp16 safe. It multiplies the loss by 65,536, and so all gradients grow too. Tiny ones no longer become zero. After the backward pass, it divides them again. If one was infinite, it takes half the factor, and the training loop repeats the step.
+#
+# `fast_format` tells you which format suits your card. Use it with `speed.precision=fp16` or `speed.precision=bf16`.
+
+# %% tags=["export=flow3d/train/precision.py"]
+def fast_format(device) -> str:
+    """The fastest format of this device. Older cards, such as the T4, only imitate bf16."""
+    if torch.device(device).type != "cuda":
+        return "fp32"
+    return "bf16" if torch.cuda.is_bf16_supported(including_emulation=False) else "fp16"
+
+
+class LossScale:
+    """Makes fp16 safe: multiply the loss before the backward pass, then divide the gradients."""
+
+    def __init__(self, name: str):
+        self.on = name == "fp16"
+        self.value = 65536.0 if self.on else 1.0  # 1 changes nothing
+        self.good = 0  # steps since the last change
+
+    def restore(self, model: torch.nn.Module) -> bool:
+        """Divide the gradients again. False means: one was infinite, so do this step again."""
+        if not self.on:
+            return True
+        grads = [p.grad for p in model.parameters() if p.grad is not None]
+        finite = torch.stack(torch._foreach_norm(grads)).sum().isfinite()
+        if not finite and self.value > 1:  # at 1, a smaller factor cannot be the cure
+            self.value, self.good = self.value / 2, 0
+            return False
+        torch._foreach_div_(grads, self.value)
+        self.good += 1
+        if self.good == 2000:  # all went well for a long time, so try a larger one
+            self.value, self.good = self.value * 2, 0
+        return True
+
+
+# %% [markdown]
+# Here is the trick with one tiny gradient. Without the factor, fp16 loses it. With the factor, it comes back almost unchanged:
+
+# %%
+tiny = torch.tensor(1e-8)  # a gradient that is too small for fp16
+print("tiny in fp16:      ", tiny.half().item())
+print("scaled, then back: ", f"{(tiny * 65536).half().item() / 65536:.3g}")
+print("fast format here:  ", fast_format("cpu"))
+
+# %% [markdown]
+# Now we look at the memory. We do *not* look at the time here, for an honest reason: most laptop processors have no fast path for half precision. They imitate it, and that is far slower.
 
 # %%
 def half_precision_loss() -> torch.Tensor:
@@ -657,7 +716,7 @@ for name, batches in (("16 shapes each", simple), ("similar sizes", sorted_well)
 #
 # ## Before and after
 #
-# Now we join the tools that help on a processor, and compare them with the beginner's step. The command does the same on your computer, and on a graphics card it includes bf16:
+# Now we join the tools that help on a processor, and compare them with the beginner's step. The command does the same on your computer, and on a graphics card it includes bf16 or fp16:
 #
 # ```bash
 # uv run flow3d bench
@@ -683,7 +742,7 @@ folder.cleanup()
 #
 # 1. Measure with a profile.
 # 2. Save what never changes.
-# 3. Switch on bf16, if your card supports it. Check the loss.
+# 3. Switch on bf16, or fp16 on a card from before 2020. Check the loss.
 # 4. Compile, if the run is longer than about 10 minutes.
 # 5. Try Muon, with its own learning rate.
 # 6. Only when the memory is full: use smaller parts with accumulation, and then checkpointing.
@@ -719,7 +778,7 @@ def main(argv: list[str] | None = None) -> list:
 # | Symptom | Likely cause | Fix |
 # |---|---|---|
 # | A tool seems to make everything 100 times faster | The clock did not wait for the graphics card | Call `wait` before you read the clock |
-# | The loss suddenly becomes `nan` | fp16, or a step that is too large | Use bf16, and keep the limit on the gradient |
+# | The loss suddenly becomes `nan` | fp16 without `LossScale`, or a step that is too large | Use bf16 or `LossScale`, and keep the limit on the gradient |
 # | New shapes are bad after the autoencoder was trained again | Old codes were still on the disk | Store a fingerprint with them, as `remember` does |
 # | Compiling makes the run slower | The sizes change, or the run is short | Fix the sizes, or switch it off |
 # | Out of memory, but only sometimes | A batch with one very large shape | Limit the tokens of each batch, not the shapes |

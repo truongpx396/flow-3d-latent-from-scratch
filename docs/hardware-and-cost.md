@@ -92,7 +92,7 @@ Change one thing at a time, from top to bottom. The first rows cost you little, 
 
 | Step | Add to your command | What you give up |
 |---|---|---|
-| 1. Half precision | `speed.precision=bf16` | Nothing on a modern card. Do not use it on a laptop, where it is slow |
+| 1. Half precision | `speed.precision=bf16` | Nothing on a modern card. A card from before 2020, such as the T4, needs `fp16` instead. Do not use it on a laptop, where it is slow |
 | 2. Recompute | `speed.grad_checkpointing=true` | Time: a step takes longer |
 | 3. Smaller batches | `train.batch_size=32 train.accumulate=2` | Time. The model still learns from 64 shapes at once |
 | 4. Fewer points | `autoencoder.points=2048` | A little detail |

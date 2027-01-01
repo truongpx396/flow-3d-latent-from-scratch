@@ -219,13 +219,13 @@ print(f"\nBefore any training happens: {before_training:.0%} of the time")
 Expected output:
 
 ```text
-make grids         0.511 s    55%
-backward           0.209 s    22%
-encode             0.089 s    10%
-forward            0.085 s     9%
-optimizer          0.038 s     4%
+make grids         0.455 s    54%
+backward           0.180 s    21%
+encode             0.091 s    11%
+forward            0.071 s     8%
+optimizer          0.040 s     5%
 
-Before any training happens: 64% of the time
+Before any training happens: 65% of the time
 ```
 
 A large share of the time goes into grids and codes. And they are the same in every step.
@@ -299,7 +299,7 @@ print("saved codes equal live codes:", torch.equal(again, live))
 Expected output:
 
 ```text
-first call 0.2 s, 2.1 MB on the disk
+first call 0.3 s, 2.1 MB on the disk
 saved codes equal live codes: True
 ```
 
@@ -343,8 +343,8 @@ built_in = report("built-in")
 Expected output:
 
 ```text
-whole table           0.123 s    293 MB kept
-built-in              0.112 s    193 MB kept
+whole table           0.101 s    293 MB kept
+built-in              0.078 s    193 MB kept
 ```
 
 ## Lower precision
@@ -357,7 +357,7 @@ Numbers normally have 32 bits. This is called fp32. Half of the bits are often e
 | bf16 | 16 | 2 to 3 | 3 · 10³⁸ |
 | fp16 | 16 | 3 to 4 | 65,504 |
 
-We use **bf16**. It is rough, but it can hold very large and very small numbers. With fp16, a large gradient turns into infinity and ruins the training.
+We use **bf16**. It is rough, but it can hold very large and very small numbers. With fp16, a large gradient turns into infinity and ruins the training. A tiny one becomes zero, and is lost.
 
 The weights stay in fp32. A learning step is often thousands of times smaller than the weight itself. In bf16, such a small step would round to nothing. So only the calculations inside the network use bf16. This mix is called **mixed precision**.
 
@@ -385,12 +385,14 @@ from contextlib import nullcontext
 import torch
 from torch.utils.checkpoint import checkpoint
 
+HALF = {"bf16": torch.bfloat16, "fp16": torch.float16}
+
 
 def lower_precision(device, name: str):
     """Use it as: with lower_precision("cuda", "bf16"): ... Weights keep their precision."""
     if name == "fp32":
         return nullcontext()
-    return torch.autocast(torch.device(device).type, dtype=torch.bfloat16)
+    return torch.autocast(torch.device(device).type, dtype=HALF[name])
 
 
 def blocks_of(model: torch.nn.Module) -> list[torch.nn.Module]:
@@ -413,7 +415,71 @@ def checkpoint_blocks(model: torch.nn.Module) -> torch.nn.Module:
     return model
 ```
 
-Now we look at the memory. We do *not* look at the time here, for an honest reason: most laptop processors have no fast path for bf16. They imitate it, and that is far slower. An NVIDIA card from 2020 or later has fast bf16 units, and there the time falls clearly.
+### An older card needs fp16
+
+An NVIDIA card from 2020 or later has fast bf16 units. The free T4 in Google Colab is from 2018. It only imitates bf16, but it has fast units for fp16. We measured one training step there:
+
+| Model | fp32 | bf16 | fp16 |
+|---|---|---|---|
+| Small: 128 wide, 4 blocks | 19 ms | 20 ms | 16 ms |
+| Large: 768 wide, 12 blocks | 356 ms | 497 ms | 141 ms |
+
+So a large model trains 2.5 times as fast with fp16. Our lessons are too small to gain much, and stay in fp32.
+
+`LossScale` makes fp16 safe. It multiplies the loss by 65,536, and so all gradients grow too. Tiny ones no longer become zero. After the backward pass, it divides them again. If one was infinite, it takes half the factor, and the training loop repeats the step.
+
+`fast_format` tells you which format suits your card. Use it with `speed.precision=fp16` or `speed.precision=bf16`.
+
+```python
+def fast_format(device) -> str:
+    """The fastest format of this device. Older cards, such as the T4, only imitate bf16."""
+    if torch.device(device).type != "cuda":
+        return "fp32"
+    return "bf16" if torch.cuda.is_bf16_supported(including_emulation=False) else "fp16"
+
+
+class LossScale:
+    """Makes fp16 safe: multiply the loss before the backward pass, then divide the gradients."""
+
+    def __init__(self, name: str):
+        self.on = name == "fp16"
+        self.value = 65536.0 if self.on else 1.0  # 1 changes nothing
+        self.good = 0  # steps since the last change
+
+    def restore(self, model: torch.nn.Module) -> bool:
+        """Divide the gradients again. False means: one was infinite, so do this step again."""
+        if not self.on:
+            return True
+        grads = [p.grad for p in model.parameters() if p.grad is not None]
+        finite = torch.stack(torch._foreach_norm(grads)).sum().isfinite()
+        if not finite and self.value > 1:  # at 1, a smaller factor cannot be the cure
+            self.value, self.good = self.value / 2, 0
+            return False
+        torch._foreach_div_(grads, self.value)
+        self.good += 1
+        if self.good == 2000:  # all went well for a long time, so try a larger one
+            self.value, self.good = self.value * 2, 0
+        return True
+```
+
+Here is the trick with one tiny gradient. Without the factor, fp16 loses it. With the factor, it comes back almost unchanged:
+
+```python
+tiny = torch.tensor(1e-8)  # a gradient that is too small for fp16
+print("tiny in fp16:      ", tiny.half().item())
+print("scaled, then back: ", f"{(tiny * 65536).half().item() / 65536:.3g}")
+print("fast format here:  ", fast_format("cpu"))
+```
+
+Expected output:
+
+```text
+tiny in fp16:       0.0
+scaled, then back:  1e-08
+fast format here:   fp32
+```
+
+Now we look at the memory. We do *not* look at the time here, for an honest reason: most laptop processors have no fast path for half precision. They imitate it, and that is far slower.
 
 ```python
 def half_precision_loss() -> torch.Tensor:
@@ -457,9 +523,9 @@ print(f"memory divided by {plain[1] / thrifty[1]:.1f}, time times {thrifty[0] / 
 Expected output:
 
 ```text
-keep everything       0.088 s    193 MB kept
-checkpointing         0.108 s     13 MB kept
-memory divided by 15.1, time times 1.22
+keep everything       0.063 s    193 MB kept
+checkpointing         0.070 s     13 MB kept
+memory divided by 15.1, time times 1.12
 ```
 
 There is another way to save memory. With **gradient accumulation** we cut a batch into parts, and add up their gradients. Then we take one step. The result equals one step with the large batch, but only one part is in memory at a time.
@@ -577,8 +643,8 @@ else:
 Expected output:
 
 ```text
-first step, with compiling: 9.0 s
-compiled              0.087 s    164 MB kept
+first step, with compiling: 7.0 s
+compiled              0.049 s    164 MB kept
 same answer: True
 ```
 
@@ -699,8 +765,8 @@ for name, (losses, took) in results.items():
 Expected output:
 
 ```text
-AdamW    18 s  loss: [1.22, 0.82, 0.6, 0.49, 0.43]
-Muon     24 s  loss: [1.32, 0.75, 0.49, 0.37, 0.33]
+AdamW    20 s  loss: [1.22, 0.82, 0.6, 0.49, 0.43]
+Muon     13 s  loss: [1.32, 0.75, 0.49, 0.37, 0.33]
 ```
 
 Muon reaches the final loss of AdamW much earlier. Each of its steps takes a little longer. In a larger network this extra time hardly counts, because the optimizer is a small part of the step.
@@ -772,7 +838,7 @@ Two more tools speed up the finished model instead of its training:
 
 ## Before and after
 
-Now we join the tools that help on a processor, and compare them with the beginner's step. The command does the same on your computer, and on a graphics card it includes bf16:
+Now we join the tools that help on a processor, and compare them with the beginner's step. The command does the same on your computer, and on a graphics card it includes bf16 or fp16:
 
 ```bash
 uv run flow3d bench
@@ -792,14 +858,14 @@ Expected output:
 
 ```text
                     s per step  speed  MB kept same loss
-simple step              0.131   1.0x      191       yes
-saved codes              0.041   3.2x      191       yes
-built-in attention       0.116   1.1x      174       yes
-compiled blocks          0.118   1.1x      165       yes
-checkpointing            0.142   0.9x       13       yes  saves memory, costs time
-all for speed            0.032   4.0x      165       yes
+simple step              0.190   1.0x      191       yes
+saved codes              0.056   3.4x      191       yes
+built-in attention       0.167   1.1x      174       yes
+compiled blocks          0.163   1.2x      165       yes
+checkpointing            0.189   1.0x       13       yes  saves memory, costs time
+all for speed            0.039   4.9x      165       yes
 
-The whole step is 4.0 times faster.
+The whole step is 4.9 times faster.
 ```
 
 Read the table line by line. "Alone" means that only this tool is switched on. The gains do not add up exactly, because a faster part leaves less time to save.
@@ -812,7 +878,7 @@ These numbers come from a laptop processor. On a graphics card the order is diff
 
 1. Measure with a profile.
 2. Save what never changes.
-3. Switch on bf16, if your card supports it. Check the loss.
+3. Switch on bf16, or fp16 on a card from before 2020. Check the loss.
 4. Compile, if the run is longer than about 10 minutes.
 5. Try Muon, with its own learning rate.
 6. Only when the memory is full: use smaller parts with accumulation, and then checkpointing.
@@ -848,7 +914,7 @@ def main(argv: list[str] | None = None) -> list:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | A tool seems to make everything 100 times faster | The clock did not wait for the graphics card | Call `wait` before you read the clock |
-| The loss suddenly becomes `nan` | fp16, or a step that is too large | Use bf16, and keep the limit on the gradient |
+| The loss suddenly becomes `nan` | fp16 without `LossScale`, or a step that is too large | Use bf16 or `LossScale`, and keep the limit on the gradient |
 | New shapes are bad after the autoencoder was trained again | Old codes were still on the disk | Store a fingerprint with them, as `remember` does |
 | Compiling makes the run slower | The sizes change, or the run is short | Fix the sizes, or switch it off |
 | Out of memory, but only sometimes | A batch with one very large shape | Limit the tokens of each batch, not the shapes |

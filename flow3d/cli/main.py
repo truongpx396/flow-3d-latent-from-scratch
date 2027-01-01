@@ -37,7 +37,7 @@ MEMORY_FIXES = """Try these in order, and stop at the first one that works:
   2. Halve the batch:          train.batch_size=16
                                Add train.accumulate=2 to learn from as many shapes as before
   3. Recompute, do not store:  speed.grad_checkpointing=true (slower, same result)
-  4. On a GPU, half precision: speed.precision=bf16
+  4. On a GPU, half precision: speed.precision=bf16 (fp16 on a card from before 2020)
   5. Use a smaller network:    generator.width=96
   6. Use a coarser grid:       data.grid=16 (the dense autoencoder needs latent_tokens=8 then)
 Chapter 08 explains steps 2 to 4."""

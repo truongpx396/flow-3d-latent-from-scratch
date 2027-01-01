@@ -6,6 +6,8 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **`speed.precision=fp16`** (2027-01-02): a new setting for NVIDIA cards from before 2020, such as the free T4 in Google Colab. They only imitate bf16. In our test with a large model, a step took 141 ms in fp16, 356 ms in fp32 and 497 ms in bf16.
+- **Chapter 08** (2027-01-02): explains fp16 and the scaling of the loss that makes it safe. `flow3d bench` now measures the format that is fast on your card. It used bf16 on a T4, because PyTorch also says yes to imitated bf16.
 - **`--prepare-only`** (2027-01-01): every training command can now make its shapes and photos first, without a graphics card, and save them beside the runs. On free cloud computers, time on a card is short, and it should not pass while the card waits.
 - **Google Colab** (2027-01-01): the first cell of a lesson now says when it needs no graphics card, and the cloud page explains how to save free time on one.
 - **Google Colab** (2027-01-01): every lesson page now has a link that opens the lesson in Google Colab. The notebook fetches the project by itself and needs no Google Drive. Until now, a lesson opened there stopped at its first line.

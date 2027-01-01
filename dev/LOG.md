@@ -14,6 +14,33 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2027-01-02: which number format suits a T4?
+
+- Question: is fp16 faster than fp32 and bf16 on a free T4, and are the shapes as good?
+- Setup: Tesla T4 in Google Colab. Speed: 25 to 100 training steps of the dense flow network. Quality: `milestone m3`, trained from start to end with seeds 0, 1 and 2 in each format. `flow3d eval --compare` then judged 64 objects against the fp32 run
+- Speed:
+
+  | One step | fp32 | bf16 | fp16 |
+  |---|---|---|---|
+  | 128 wide, 4 blocks, 64 shapes | 18.9 ms | 20.4 ms | 16.4 ms |
+  | 768 wide, 12 blocks, 32 shapes | 355.7 ms | 496.7 ms | 140.8 ms |
+  | Both trainings of M3 | 3.0 minutes | 3.9 minutes | 3.1 minutes |
+
+- Quality, as the average of three seeds:
+
+  | Score | fp32 | bf16 | fp16 |
+  |---|---|---|---|
+  | F-score of rebuilt shapes | 0.980 | 0.983 | 0.981 |
+  | F-score with the object in the photo | 0.607 | 0.583 | 0.594 |
+  | Outline match with the photo | 0.837 | 0.834 | 0.833 |
+
+- Of 24 comparisons with fp32, fp16 was worse in 3 and bf16 in 1. bf16 was also better in 1. All those differences are small
+- Is that luck? We trained fp32 with seed 0 a second time. Its F-score with the photo fell from 0.623 to 0.587, which is more than either format changed it. Google ended the session before seeds 1 and 2 were repeated
+- In seed 1, one of 2,700 steps in fp16 had an infinite gradient and was repeated
+- PyTorch says that a T4 supports bf16, unless you ask with `including_emulation=False`. So `flow3d bench` chose bf16 there
+- Cost: free
+- Decision: `speed.precision=fp16` is new, for large models on cards from before 2020. Small runs stay in fp32. Quality of a large model in fp16 is not measured yet.
+
 ## 2027-01-01: prepare, stop and continue with Google Drive in Colab
 
 - Question: can a learner prepare data without a graphics card, lose the machine, and continue on a new one?

@@ -91,7 +91,7 @@ weight_decay = 0.01
 warmup_steps = 50                # steps until the full learning rate is reached
 
 [speed]
-precision = "bf16"               # fp32 | bf16
+precision = "bf16"               # fp32 | bf16 | fp16 (for cards from before 2020)
 compile = true
 grad_checkpointing = false
 
