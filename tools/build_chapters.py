@@ -66,6 +66,7 @@ if "COLAB_RELEASE_TAG" in os.environ or "KAGGLE_KERNEL_RUN_TYPE" in os.environ:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     os.environ["FLOW3D_DEVICE"] = device  # a graphics card makes the small runs much faster
     print("The project is ready. Training uses:", device)"""
+NO_CARD = 'print("The project is ready. This lesson needs no graphics card.")'
 TRACK_NAMES = {
     "laptop": "Laptop",
     "single_gpu": "Single-GPU",
@@ -98,10 +99,23 @@ def read_cells(source: Path) -> list[dict]:
     ]
 
 
+def uses_card(cells: list[dict]) -> bool:
+    """Does a lesson train with our pipeline? Only the pipeline goes to a graphics card."""
+    for cell in cells:
+        other = {"script", "long"} & set(cell["tags"]) or any("export" in t for t in cell["tags"])
+        if cell["kind"] == "code" and not other:
+            if re.search(r"\bPipeline\((?![^\n]*\"cpu\")", cell["source"]):
+                return True
+    return False
+
+
 def with_cloud_cell(cells: list[dict], rel: str) -> list[dict]:
     """The lesson with the cell for cloud computers in front of its first code cell."""
     first = next((i for i, c in enumerate(cells) if c["kind"] == "code"), len(cells))
     source = CLOUD_CELL.replace("PROJECT", PROJECT).replace("FOLDER", rel)
+    if not uses_card(cells):
+        lines = source.split("\n")
+        source = "\n".join([*lines[:-1], f"    {NO_CARD}"])
     return [
         *cells[:first],
         {"id": "cloud", "kind": "code", "source": source, "tags": []},

@@ -23,7 +23,7 @@ Good to know:
 
 - You do not need your Google Drive for a lesson. Nothing is saved there.
 - You can have one free session at a time. Before you open the next lesson, choose *Runtime > Disconnect and delete runtime*.
-- Colab's free processors are weak. Chapter 00 takes about 17 minutes on them, and less than 2 minutes with a T4. So choose *Runtime > Change runtime type > T4 GPU* first.
+- Choose a T4 only for chapters 00, 07, 10, 11, 18, 19, 21 and 22 (*Runtime > Change runtime type > T4 GPU*). Chapter 00 then takes less than 2 minutes instead of about 17. All other lessons train on the processor. A T4 would only wait, and use up your free time on it.
 - Google limits the free T4. In our test, it was gone after about three hours, and Colab then only offered a session without it. The files of the old session were lost.
 - The page of `flow3d demo` (chapter 22) only answers your own computer. It does not open through Colab.
 
@@ -35,6 +35,26 @@ Good to know:
 4. Run all cells.
 
 If the session ends early, open the notebook and run all cells again. Training goes on where it was saved.
+
+## Save your free time on a graphics card
+
+A graphics card cannot make training shapes or draw photos. While the processor does that, the card waits. So split the work:
+
+1. Start **without** a graphics card. In the [cloud notebook](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/cloud/run.ipynb), set `TASK = "prepare"` and your `COMMAND`, such as `"milestone m3"`. Run all cells.
+2. Change the runtime type to a T4. You get a new, empty machine, but the prepared data is in your Google Drive.
+3. Set `TASK = "train"`, keep the same `COMMAND`, and run all cells. The run finds the data by itself.
+
+On your own computer, the same step is an option:
+
+```bash
+uv run flow3d milestone m3 --prepare-only
+uv run flow3d milestone m3
+```
+
+- It helps runs that use toy furniture, and most of all runs with photos. Milestones M1 and M2 need no preparation: their shapes are made in seconds.
+- The data of M3 needs 500 MB. Delete the folder `prepared` beside your runs when you are done.
+- After an update of this project, or with other settings, prepare again. Old data is never used by mistake.
+- For your own 3D files, prepare a data pack with `uv run flow3d data FOLDER --pack --out PACK`. That needs no card either.
 
 ## What is free
 
@@ -77,7 +97,7 @@ We measured these times with a T4 on 2027-01-01:
 | 6 to 20 minutes | Chapters 06, 08, 09, 11, 13, 18 and 20 |
 | More than 20 minutes | Chapters 05 (22 minutes) and 14 (about 42 minutes) |
 
-Chapters 05 and 14 train on the processor, which keeps their code short. A laptop needs about 5 minutes for each, so run them there if you can. We did not measure chapters 10, 15, 17, 19 and 21 to 23 in Colab.
+Chapters 05 and 14 train on the processor, which keeps their code short. So a T4 does not make them faster. A laptop needs about 5 minutes for each, so run them there if you can. We did not measure chapters 10, 15, 17, 19 and 21 to 23 in Colab.
 
 The full-size runs from chapter 08 on are planned for a card with 24 GB. A T4 has 16 GB and is much slower. Expect smaller settings and more sessions. We will add measured times when those chapters exist.
 

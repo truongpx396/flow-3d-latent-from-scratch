@@ -3,6 +3,8 @@
 import json
 
 import pytest
+import torch
+from safetensors.torch import load_file
 
 from flow3d.cli.doctor import suggest_track
 from flow3d.cli.main import COMING, COMMANDS, main
@@ -216,6 +218,43 @@ def test_the_same_command_starts_continues_and_reports(config, capsys):
     assert train(config, "--continue") == 0
     assert "already finished" in capsys.readouterr().out
     assert [p.name for p in run.parent.iterdir()] == ["tiny"]
+
+
+def test_prepared_data_gives_the_same_model(config, capsys, monkeypatch):
+    """The slow work can happen before a graphics card is there."""
+    with open(config, "a", encoding="utf-8") as file:
+        file.write('[condition]\nimage_encoder = "scratch:tiny"\n')
+    photo = ("data.source=toy_furniture", "autoencoder.name=vecset", "generator.name=photo_flow")
+    assert train(config, *photo) == 0
+    assert train(config, "--prepare-only", *photo) == 0
+    runs = config.parent / "runs"
+    files = {p.stem for p in runs.glob("prepared/*/*.safetensors")}
+    assert files == {"train-shapes", "train-photos", "test-shapes", "test-photos"}
+    assert "without --prepare-only" in capsys.readouterr().out
+
+    def no_need(*_):
+        raise AssertionError("this data was prepared")
+
+    monkeypatch.setattr("flow3d.simple.toy_furniture.ToyFurniture.items", no_need)
+    monkeypatch.setattr("flow3d.models.image_guidance.photos_of", no_need)
+    assert train(config, *photo) == 0
+    first, second = (
+        load_file(runs / name / "checkpoints/generator.safetensors") for name in ("tiny", "tiny-2")
+    )
+    assert all(torch.equal(first[k], second[k]) for k in first)
+
+
+def test_half_a_file_is_made_again_and_fast_data_is_not_saved(config, capsys):
+    toys = "data.source=toy_furniture"
+    assert train(config, "--prepare-only", toys) == 0
+    path = next((config.parent / "runs").glob("prepared/*/train-shapes.safetensors"))
+    path.write_bytes(path.read_bytes()[:100])
+    assert train(config, toys) == 0
+    assert "cannot be read" in capsys.readouterr().out
+    assert train(config, "--prepare-only", toys) == 0
+    assert path.stat().st_size > 100
+    assert train(config, "--prepare-only") == 0  # formulas
+    assert "Nothing to prepare" in capsys.readouterr().out
 
 
 def test_other_settings_start_their_own_run(config):

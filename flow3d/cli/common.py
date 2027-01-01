@@ -29,6 +29,12 @@ def add_run_options(parser: argparse.ArgumentParser) -> None:
         help="save and stop this session after so many minutes, for machines with a time limit",
     )
     parser.add_argument(
+        "--prepare-only",
+        action="store_true",
+        help="make the training shapes and photos, save them beside the runs, and stop. This "
+        "needs no graphics card, and a later run in the same folder uses them",
+    )
+    parser.add_argument(
         "--workers",
         type=int,
         default=1,
@@ -151,7 +157,10 @@ def train(
         continue_or_start(args, config)
     settings, make_folder = open_or_create(args, config)
     pipeline = Pipeline(settings, args.device, model_id)
-    pipeline.stop_at = stop_at
+    pipeline.stop_at, pipeline.runs = stop_at, args.resume.parent if args.resume else args.runs
+    if args.prepare_only:
+        prepare_only(pipeline)
+        return None
     check_team(settings, args.workers, pipeline.device.type)
     if args.resume is not None:
         pipeline.folder = make_folder()
@@ -181,6 +190,17 @@ def train(
     if kind == "cuda":
         torch.cuda.empty_cache()
     return run_together(path, kind, model_id, left, args.workers)
+
+
+def prepare_only(pipeline) -> None:
+    """Save the training data, so that a graphics card can start to train at once."""
+    start, folder = time.perf_counter(), pipeline.prepare_data()
+    if folder is None:
+        print("Nothing to prepare: this data is made in seconds, or comes from files already.")
+    else:
+        size = sum(p.stat().st_size for p in folder.glob("*")) / 1e6
+        print(f"Prepared in {time.perf_counter() - start:.0f} s: {folder} ({size:,.0f} MB)")
+    print("Now start the same command without --prepare-only, on a graphics card if you have one.")
 
 
 def add_to_finished(args: argparse.Namespace, name: str) -> bool:

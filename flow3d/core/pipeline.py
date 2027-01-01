@@ -13,6 +13,7 @@ import torch.nn.functional as F
 from flow3d.core import estimate, stages
 from flow3d.core.device import pick_device, seeded, set_seed
 from flow3d.core.fit import TimeIsUp, averaged_weights, fit, seconds_per_step
+from flow3d.core.prepared import Prepared, worth_saving
 from flow3d.core.report import correct_hours
 from flow3d.core.runs import RunFolder, helper
 from flow3d.core.settings import Settings, SettingsError
@@ -73,6 +74,7 @@ class Pipeline:
         self.decoder = self._make_decoder(s.decoder.name)
         self.reporter = stages.build("reporter", s.reporter.name, s)
         self.stop_at: float | None = None  # when this session must save and stop
+        self.runs = self.folder.path.parent if self.folder else None  # may hold prepared data
         self._items: dict[str, GridField] = {}
         self._scale: tuple[torch.Tensor, torch.Tensor] | None = None
         self._photos: dict[str, torch.Tensor] = {}
@@ -105,12 +107,30 @@ class Pipeline:
 
     # ------------------------------------------------------------------ data
 
+    def _prepared(self) -> Prepared | None:
+        """Data that `--prepare-only` may have written beside the runs."""
+        if self.runs is None or not worth_saving(self.settings):
+            return None
+        return Prepared(self.runs, self.settings)
+
     def items(self, split: str) -> GridField:
         """Shapes of a split, made once and kept."""
         if split not in self._items:
             with self._timed("data"):
-                self._items[split] = self.source.items(split)
+                ready = self._prepared()
+                found = None if ready is None else ready.shapes(split)
+                self._items[split] = self.source.items(split) if found is None else found
         return self._items[split]
+
+    def prepare_data(self) -> Path | None:
+        """Make all shapes and photos and save them. None when that is not worth a file."""
+        ready = self._prepared()
+        if ready is None:
+            return None
+        for split in ("train", "test"):
+            self.say(f"  making the {split} shapes and photos ...")
+            ready.save(split, self.items(split), self.photos(split))
+        return ready.folder
 
     def _batch(self, count: int, step: int, size: int = 0) -> torch.Tensor:
         """Which training shapes belong to a step. Depends only on the seed and the step."""
@@ -126,9 +146,13 @@ class Pipeline:
             shapes = self.items(split)
             # The first worker may keep its results in a file for the others.
             with self._timed("features"), first_worker_first():
-                self._photos[split] = self.generator.photos(
-                    self.source, shapes, split, self.settings, self.device
-                )
+                ready = self._prepared()
+                found = None if ready is None else ready.photos(split)
+                if found is None:
+                    found = self.generator.photos(
+                        self.source, shapes, split, self.settings, self.device
+                    )
+                self._photos[split] = found.to(self.device)
         return self._photos[split]
 
     # ------------------------------------------------------------------ training

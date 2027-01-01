@@ -39,9 +39,10 @@ def test_only_training_asks_for_google_drive(lesson, monkeypatch):
     lesson["TASK"] = "lesson"
     service, _, runs = lesson["find_places"]()  # without the package google.colab
     assert service == "Colab" and "drive" not in runs.as_posix()
-    lesson["TASK"] = "train"
-    with pytest.raises(ImportError):
-        lesson["find_places"]()
+    for task in ("train", "prepare"):  # both keep something for the next session
+        lesson["TASK"] = task
+        with pytest.raises(ImportError):
+            lesson["find_places"]()
 
 
 def test_the_pictures_of_a_lesson_are_displayed(lesson, tmp_path, monkeypatch):

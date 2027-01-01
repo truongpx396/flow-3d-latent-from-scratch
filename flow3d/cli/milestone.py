@@ -45,6 +45,8 @@ def run(args: argparse.Namespace) -> int:
     if not config.exists():
         raise SettingsError(f"{CONFIGS[args.name]} was not found. Run this in the project folder.")
     report = train(args, config, args.name)
+    if report is None:  # only the data was prepared
+        return 0
     show(report)
     folder = (args.resume.parent if args.resume else args.runs) / report["run_id"]
     print("\nOpen these pages in a browser, and turn the shapes with the mouse:")

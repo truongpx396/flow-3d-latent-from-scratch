@@ -107,6 +107,8 @@ def finetune(args: argparse.Namespace) -> int:
             made = finetune_settings(args.base, args.changes).save(Path(folder) / "tuned.toml")
             args.changes = []
             report = train(args, made, "custom")
+    if report is None:  # only the data was prepared
+        return 0
     show(report)
     print("  before and after: flow3d eval --run RUN_FOLDER --compare base")
     return 0
@@ -128,7 +130,10 @@ def run(args: argparse.Namespace) -> int:
         with tempfile.TemporaryDirectory() as folder:  # the final settings go into the run folder
             made = distill_settings(args.teacher, args.changes).save(Path(folder) / "fast.toml")
             args.changes = []
-            show(train(args, made, "custom"))
+            report = train(args, made, "custom")
+        if report is None:  # only the data was prepared
+            return 0
+        show(report)
         print(f"  compare: flow3d eval --run RUN_FOLDER --compare {args.teacher}")
         return 0
     show(train(args, None, "custom"))

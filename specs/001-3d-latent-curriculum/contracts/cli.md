@@ -29,6 +29,7 @@ Speedrun options: `--add materials,splats`, `--from-scratch-encoder`, `--resume 
 - **Before a long run**: print estimated time, memory, disk and cost, then ask to continue. `--yes` skips the question.
 - **Output**: `runs/<name>/` holds the final settings, log, checkpoints, images and report.
 - **Resume**: `--resume DIR` continues after the last saved point. `--continue` finds the newest run with the same settings, or starts one. Save at least every 15 minutes.
+- **Preparation**: `--prepare-only` makes the training shapes and photos, saves them in `prepared/` beside the runs, and stops. It needs no graphics card. Later runs with the same settings and the same code use them, and give exactly the same model.
 - **Time-limited machines**: `--stop-after MINUTES` saves and ends the session. Ctrl+C and a shutdown signal finish the current step and save it.
 - **Sudden loss**: a killed program must leave a run folder that can be continued. The checkpoint before the newest one is kept until the run is done.
 - **Device**: `--device {auto,cpu,mps,cuda}`.

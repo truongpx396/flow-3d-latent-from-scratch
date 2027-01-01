@@ -189,3 +189,17 @@ def test_recordings_do_not_name_temporary_folders():
     folder = f"{tempfile.gettempdir()}/tmpar5f_4f8"
     assert tidy(f"taken from {folder}/ch19, done") == "taken from TEMP/ch19, done"
     assert tidy("runs/ch19 stays") == "runs/ch19 stays"
+
+
+def test_the_first_cell_says_when_a_graphics_card_would_be_wasted():
+    def cells(source, *tags):
+        return [{"kind": "code", "source": source, "tags": list(tags)}]
+
+    for source in ("run = Pipeline(folder)", "x = 1\nPipeline(a, say=quiet).run()"):
+        first = build.with_cloud_cell(cells(source), "chapters/ch01_tiny")[0]["source"]
+        assert "Training uses" in first and "needs no graphics card" not in first
+    plain = (cells("model(x)"), cells('Pipeline(a, "cpu")'), cells("Pipeline(a)", "script"))
+    for lesson in plain:
+        first = build.with_cloud_cell(lesson, "chapters/ch01_tiny")[0]["source"]
+        assert "needs no graphics card" in first and "Training uses" not in first
+        compile(first, "cloud", "exec")
