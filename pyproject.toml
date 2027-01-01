@@ -5,7 +5,7 @@ description = "Learn to build an efficient photo-to-3D model from scratch: 3D au
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "LICENSE-TEXT", "NOTICE"]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12,<3.14"
 # Core: everything a laptop lesson needs. Plain PyTorch, no high-level training libraries.
 dependencies = [
     "torch>=2.14",

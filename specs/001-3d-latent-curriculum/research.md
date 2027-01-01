@@ -11,7 +11,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 
 | # | Topic | Decision |
 |---|---|---|
-| R1 | Language and framework | Python 3.12, plain PyTorch (2.16.0 current) |
+| R1 | Language and framework | Python 3.13 (3.12 works, too), plain PyTorch (2.16.0 current) |
 | R2 | Chapter format | One percent-format source; everything else generated |
 | R3 | Growing pipeline | Small fixed stage interfaces; chapters register better versions |
 | R4 | Laptop models | Proven by prototype; two designs changed as a result |
@@ -33,9 +33,9 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 
 ### R1. Language, framework and environment
 
-- **Decision**: Python 3.12 with PyTorch, locked by `uv`. The core install is `torch`, `numpy`, `safetensors`, `trimesh`, `scikit-image`, `pillow`, `tomli-w` and `jsonschema`. Everything else is in optional groups.
-- **Rationale**: ✅ PyTorch 2.16.0 has wheels for Linux, macOS and Windows. Python 3.12 is the version already used by Omni-from-Scratch, so tools can be shared.
-- **Alternatives**: Python 3.13 (needed only by the current Blender module); conda (heavier).
+- **Decision**: Python 3.13 with PyTorch, locked by `uv`. The core install is `torch`, `numpy`, `safetensors`, `trimesh`, `scikit-image`, `pillow`, `tomli-w` and `jsonschema`. Everything else is in optional groups.
+- **Rationale**: ✅ PyTorch 2.16.0 has wheels for Linux, macOS and Windows. We started on Python 3.12, the version of Omni-from-Scratch. On 2027-01-01 we moved to 3.13, because Google Colab uses it, and kept 3.12 as the oldest version that we test.
+- **Alternatives**: Python 3.12 only (Colab and the current Blender module use 3.13); conda (heavier).
 
 ### R2. One source per chapter
 
@@ -184,7 +184,7 @@ Each item gives a Decision, the Rationale and the Alternatives considered.
 
 - **Rejected for licensing** ✅: nvdiffrast and nvdiffrec (research or evaluation only) and diso (CC BY-NC 4.0). Many open 3D projects need them, so each new dependency gets an indirect-license check.
 - **How we avoid differentiable mesh rendering**: autoencoders learn directly from distance and material values. Only the splat decoder learns from images.
-- **Blender**: allowed for commercial use, but its current Python module needs exactly Python 3.13. It is documented as an alternative.
+- **Blender**: allowed for commercial use, but its current Python module needs exactly Python 3.13. Our default fits since 2027-01-01, but 3.12 does not. It is documented as an alternative.
 - ⚠️ Confirm Mitsuba's CPU mode installs without extra system packages on all three systems, and that `gsplat` 1.5.3 builds with PyTorch 2.16.
 
 ### R11. Fine-tuning chapter (resolves the licensing conflict)

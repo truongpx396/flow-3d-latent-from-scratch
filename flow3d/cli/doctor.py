@@ -6,6 +6,7 @@ import platform
 import shutil
 import sys
 
+PYTHONS = ((3, 12), (3, 13))
 CORE = ("torch", "numpy", "safetensors", "trimesh", "skimage", "PIL", "tomli_w", "jsonschema")
 GEOMETRY = ("point_cloud_utils", "igl", "fast_simplification", "xatlas", "mitsuba")
 SMALLEST_GPU_GB = 22  # a "24 GB" card reports a little less
@@ -38,7 +39,7 @@ def run(args: argparse.Namespace) -> int:
 
     print("Checking this computer:")
     version = platform.python_version()
-    line(sys.version_info[:2] == (3, 12), "Python", f"{version} (3.12 is needed)")
+    line(sys.version_info[:2] in PYTHONS, "Python", f"{version} (3.12 or 3.13 is needed)")
     missing = [m for m in CORE if importlib.util.find_spec(m) is None]
     line(not missing, "packages", f"missing: {', '.join(missing)}" if missing else "all there")
     if missing:

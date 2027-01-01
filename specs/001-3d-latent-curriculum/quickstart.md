@@ -4,7 +4,7 @@ These checks prove each part of the curriculum from a clean copy. Commands are d
 
 ## Setup
 
-You need Python 3.12, `uv`, `git` and about 5 GB of free disk. Checks marked **GPU** need one 24 GB NVIDIA GPU.
+You need Python 3.13 or 3.12, `uv`, `git` and about 5 GB of free disk. Checks marked **GPU** need one 24 GB NVIDIA GPU.
 
 ```bash
 git clone <repo-url> && cd flow-3d-latent-from-scratch
