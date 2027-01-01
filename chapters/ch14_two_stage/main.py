@@ -630,12 +630,17 @@ print("trained in this order:", ", ".join(name for name, *_ in both.parts()))
 # uv run flow3d train generator --config chapters/ch14_two_stage/configs/smoke.toml
 # ```
 #
-# This cell compares the two finished runs. The lesson does not run it, because the training takes some minutes for each.
+# This cell compares the two finished runs. Before you have trained them, it only says so.
 
 # %% tags=["long"]
+from pathlib import Path
+
 from flow3d.core.pipeline import open_run
 
 for folder in ("runs/m3-image-to-3d", "runs/ch14"):
+    if not Path(f"../../{folder}").exists():
+        print(f"{folder}: not trained yet")
+        continue
     run = open_run(f"../../{folder}")
     result, seconds = run.sample(seed=0, count=48)
     pairs = zip(result.values, test.values[:48], strict=True)

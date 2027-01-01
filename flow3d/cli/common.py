@@ -158,7 +158,8 @@ def train(
         if pipeline.folder.state == "done":
             print(f"{args.resume} is already finished. Its report is in {args.resume}/report.json")
             return pipeline.folder.report()
-    print("Timing a few steps ...", flush=True)
+    print("Making training shapes, then timing a few steps. On a slow computer, "
+          "this takes some minutes ...", flush=True)  # fmt: skip
     needs = pipeline.estimate(also) if also else pipeline.estimate()
     if args.workers > 1:
         needs.minutes /= args.workers

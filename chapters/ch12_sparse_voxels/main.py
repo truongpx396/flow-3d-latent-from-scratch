@@ -469,10 +469,6 @@ def main(argv: list[str] | None = None) -> dict[int, float]:
         print(f"{saved[n]:.1f} times less")
     return saved
 
-
-if __name__ == "__main__":
-    main()
-
 # %% [markdown]
 # ## Pitfalls
 #

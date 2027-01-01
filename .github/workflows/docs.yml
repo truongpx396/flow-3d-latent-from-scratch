@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           enable-cache: true
       - name: Write the chapter pages, with pictures and saved 3D shapes
         run: uv run --only-group docs python tools/build_chapters.py --site

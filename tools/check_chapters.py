@@ -120,6 +120,16 @@ def check_outputs(chapter: Path) -> list[str]:
     return [f"{len(missing)} code cell(s) changed after the last recording. Run: {command}"]
 
 
+def check_start(chapter: Path) -> list[str]:
+    """No lesson starts its own script: in a notebook, the options would be those of Jupyter."""
+    if not (chapter / "main.py").exists():
+        return []
+    cells = build_chapters.read_cells(chapter / "main.py")
+    if not any(c["kind"] == "code" and "__main__" in c["source"] for c in cells):
+        return []
+    return ["remove the lines `if __name__ == ...`: tools/build_chapters.py adds them to script.py"]
+
+
 def check_views(root: Path) -> list[str]:
     """Generated files match their lesson."""
     outputs = build_chapters.render_all(root)
@@ -132,6 +142,44 @@ def check_docs(root: Path) -> list[str]:
     pages = [p for p in sorted((root / "docs").glob("*.md"))]
     pages = [p for p in pages if p.relative_to(root).as_posix() not in NOT_LESSONS]
     return [str(x) for p in pages for x in readability.check_file(p, root)]
+
+
+def check_prices(root: Path) -> list[str]:
+    """Two prices in one text turn into a formula, on the website and in notebooks."""
+    pages = [p for d in ("docs", "chapters/*", "appendix/*", "labs", "labs/*") for p in
+             sorted(root.glob(f"{d}/*.md"))]  # fmt: skip
+    found = []
+    for path in pages:
+        text = re.sub(
+            r"^```.*?^```|`[^`\n]*`", "", path.read_text(encoding="utf-8"), flags=re.M | re.S
+        )
+        for line in text.splitlines():
+            parts = line.split("|") if line.startswith("|") else [line]
+            if any("US$" in p and len(re.findall(r"(?<!\\)\$", p)) > 1 for p in parts):
+                name = path.relative_to(root).as_posix()
+                found.append(f"{name}: write prices as US\\$ in: {line[:60]}")
+    return found
+
+
+def check_folded(root: Path) -> list[str]:
+    """Folded text on a website page needs a mark, or its lists and links stay raw text."""
+    pages = [p for p in sorted((root / "docs").glob("*.md")) if "<details>" in p.read_text("utf-8")]
+    return [f'{p.relative_to(root).as_posix()}: write <details markdown="1">' for p in pages]
+
+
+def check_menu(root: Path) -> list[str]:
+    """Every chapter, refresher and lab is in the menu of the website."""
+    menu = root / "zensical.toml"
+    if not menu.exists():
+        return []
+    entries = menu.read_text(encoding="utf-8")
+    lessons = [*root.glob("chapters/ch*/main.py"), *root.glob("appendix/*/main.py")]
+    pages = [p.parent.name for p in [*lessons, *root.glob("labs/lab*/README.md")]]
+    return [
+        f'zensical.toml: add "chapters/{name}.md" to nav'
+        for name in sorted(pages)
+        if f'"chapters/{name}.md"' not in entries
+    ]
 
 
 def other_checks(root: Path) -> dict[str, list[str]]:
@@ -160,6 +208,7 @@ def problems(root: Path, ids: list[str] | None = None) -> list[str]:
             own += [f"chapter.toml: {p}" for p in chapter_facts.check_facts(chapter, facts, root)]
             own += check_sections(chapter)
         own += check_unfilled(chapter) + check_pictures(chapter) + check_outputs(chapter)
+        own += check_start(chapter)
         own += check_bonus(chapter)
         found += [f"{name}: {p}" for p in own]
         for path in [*readability.files_of(chapter), *sorted(chapter.glob("bonus/*.md"))]:
@@ -167,6 +216,7 @@ def problems(root: Path, ids: list[str] | None = None) -> list[str]:
     if ids:
         return found
     found += check_views(root) + check_docs(root) + build_contents.problems(root)
+    found += check_menu(root) + check_prices(root) + check_folded(root)
     for name, messages in other_checks(root).items():
         found += [f"{name}: {m}" for m in messages]
     return found

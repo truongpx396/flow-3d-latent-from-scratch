@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch12_sparse_voxels/main.ipynb), or on your own computer.
+
 **In one sentence:** We keep only the small cubes that touch the surface of a shape, and teach convolution and attention to work on this short list.
 
 **Everyday analogy:** A map of a country shows every road, but a postman's list holds only the houses on the route. The list is short, and each line says where the house stands. To find the house next door, the postman looks it up in the list.
@@ -554,10 +556,6 @@ def main(argv: list[str] | None = None) -> dict[int, float]:
         print(f"{n} cells per side: {cube / 1e6:.1f} MB against {short / 1e6:.1f} MB", end=", ")
         print(f"{saved[n]:.1f} times less")
     return saved
-
-
-if __name__ == "__main__":
-    main()
 ```
 
 ## Pitfalls

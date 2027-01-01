@@ -103,7 +103,7 @@ Take the title and the first paragraph of these three papers. Which part does ea
 2. [Pixal3D](https://arxiv.org/abs/2605.10922)
 3. [FlashVDM](https://arxiv.org/abs/2503.16302)
 
-<details><summary>Answers</summary>
+<details markdown="1"><summary>Answers</summary>
 
 1. The autoencoder. It takes more points near sharp edges, as in chapter 09.
 2. The condition. It connects each place of the shape with the matching pixels of the photo.

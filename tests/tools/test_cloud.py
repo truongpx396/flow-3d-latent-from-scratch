@@ -3,6 +3,7 @@
 import ast
 import signal
 import sys
+import types
 from pathlib import Path
 
 import build_chapters
@@ -18,7 +19,7 @@ def lesson(tmp_path, monkeypatch):
     tree = ast.parse((ROOT / "cloud/run.py").read_text(encoding="utf-8"))
     kept = (ast.FunctionDef, ast.Import, ast.ImportFrom)
     tree.body = [node for node in tree.body if isinstance(node, kept)]
-    names = {"CODE": tmp_path}
+    names = {"CODE": tmp_path, "CHAPTER": "ch04", "TASK": "train"}
     exec(compile(tree, "cloud/run.py", "exec"), names)
     return names
 
@@ -31,6 +32,30 @@ def test_every_service_keeps_runs_outside_the_code(lesson, monkeypatch):
     service, code, runs = lesson["find_places"]()
     assert service == "Kaggle" and runs.as_posix().startswith("/kaggle/working")
     assert not code.as_posix().startswith("/kaggle/working"), "the output would hold the code"
+
+
+def test_only_training_asks_for_google_drive(lesson, monkeypatch):
+    monkeypatch.setenv("COLAB_RELEASE_TAG", "release")
+    lesson["TASK"] = "lesson"
+    service, _, runs = lesson["find_places"]()  # without the package google.colab
+    assert service == "Colab" and "drive" not in runs.as_posix()
+    lesson["TASK"] = "train"
+    with pytest.raises(ImportError):
+        lesson["find_places"]()
+
+
+def test_the_pictures_of_a_lesson_are_displayed(lesson, tmp_path, monkeypatch):
+    folder = tmp_path / "chapters/ch04_flow/output"
+    folder.mkdir(parents=True)
+    (folder / "noise.png").write_bytes(b"x")
+    shown = []
+    tools = types.SimpleNamespace(Image=lambda filename: filename, display=shown.append)
+    monkeypatch.setitem(sys.modules, "IPython", types.ModuleType("IPython"))
+    monkeypatch.setitem(sys.modules, "IPython.display", tools)
+    for line in ("[picture] noise.png: Words\n", "[picture] missing.png: Words\n", "step 3\n"):
+        lesson["show_picture"](line)
+    lesson["show_picture"]("[3D shape] noise.glb: Words\n")
+    assert shown == [str(folder / "noise.png")] * 2
 
 
 def test_earlier_runs_come_back_but_replace_nothing(lesson, tmp_path):

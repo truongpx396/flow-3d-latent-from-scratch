@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch22_serving/main.ipynb), or on your own computer.
+
 **In one sentence:** We load a finished model with little memory, and build a small web page that turns a photo into a 3D file on your own computer.
 
 **Everyday analogy:** A good workshop does not need a table for every tool. You take one tool from the shelf, use it, put it back, and take the next one. And an honest shop says at the door what it can repair, and what it cannot.

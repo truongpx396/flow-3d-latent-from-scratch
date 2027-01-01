@@ -95,6 +95,6 @@ bed          2.33        19,121    21,280
 lamp         0.93         7,589     7,072
 ```
 
-<!-- cell fee6ca928adf -->
+<!-- cell d5fa34f553a7 -->
 
 No output.

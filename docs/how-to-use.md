@@ -34,7 +34,7 @@ Every chapter exists in three forms. They have the same content, so choose the o
 | Form | Good for | How |
 |---|---|---|
 | Page (`README.md`) | Reading, also on a phone | Open the chapter folder on GitHub, or use the website |
-| Notebook (`main.ipynb`) | Running and changing code step by step | Open it in VS Code or Jupyter |
+| Notebook (`main.ipynb`) | Running and changing code step by step | Open it in VS Code or Jupyter, or click the Google Colab link on the lesson's page |
 | Program (`script.py`) | Running everything at once | `uv run python script.py --config configs/smoke.toml` |
 
 Run notebooks and programs from inside the chapter's folder.

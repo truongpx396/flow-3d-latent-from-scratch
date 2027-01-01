@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch09_vecset_autoencoder/main.ipynb), or on your own computer.
+
 **In one sentence:** We squeeze points from the surface of a shape into a small set of vectors, and then ask this set for the distance at any place we like.
 
 **Everyday analogy:** Ten witnesses have seen the same building, each from another corner. You can ask them about any spot, and together they answer. It does not matter in which order they stand.

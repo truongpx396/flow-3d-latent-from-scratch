@@ -62,12 +62,30 @@ def test_every_view_is_written(project):
     assert run(project) == 0
     chapter = project / "chapters" / "ch01_tiny"
     book = json.loads((chapter / "main.ipynb").read_text(encoding="utf-8"))
-    assert [c["cell_type"] for c in book["cells"]] == ["markdown", "code"] * 2 + ["markdown"]
+    kinds = [c["cell_type"][0] for c in book["cells"]]
+    assert "".join(kinds) == "mccmcm"  # the second cell is for cloud computers
     library = (project / "flow3d/nn/tiny.py").read_text(encoding="utf-8")
     assert library.startswith("# GENERATED") and "def double" in library
     space: dict = {}
     exec(compile((chapter / "script.py").read_text(encoding="utf-8"), "s", "exec"), space)
     assert "double" not in space and callable(space["main"])
+
+
+def test_the_first_cell_gets_the_project_only_on_a_cloud_computer(project, monkeypatch):
+    run(project)
+    chapter = project / "chapters/ch01_tiny"
+    book = json.loads((chapter / "main.ipynb").read_text(encoding="utf-8"))
+    cell = next(c for c in book["cells"] if c["cell_type"] == "code")
+    source = "".join(cell["source"])
+    assert cell["id"] == "cloud" and 'os.chdir(f"{project}/chapters/ch01_tiny")' in source
+    asked = []
+    monkeypatch.setattr("subprocess.run", lambda words, **_: asked.append(words))
+    for name in ("COLAB_RELEASE_TAG", "KAGGLE_KERNEL_RUN_TYPE"):
+        monkeypatch.delenv(name, raising=False)
+    exec(source, {})
+    assert asked == [], "on your own computer it must do nothing"
+    page = (chapter / "README.md").read_text(encoding="utf-8")
+    assert "blob/main/chapters/ch01_tiny/main.ipynb), or on your own" in page
 
 
 def test_page_shows_date_draft_note_and_folded_quiz(project):
@@ -105,6 +123,11 @@ def test_website_shows_a_shape_that_can_be_turned():
     text = "[![A ring](expected/images/r.png)](expected/images/r.glb)"
     page = build.website_page(text, "chapters/ch01_tiny")
     assert '<model-viewer src="ch01_tiny/r.glb" poster="ch01_tiny/r.png"' in page
+
+
+def test_website_formats_the_text_of_folded_answers():
+    page = build.website_page("<details><summary>Answer</summary>\n\n- A\n", "chapters/ch01_tiny")
+    assert page.startswith('<details markdown="1"><summary>Answer</summary>')
 
 
 @pytest.mark.parametrize(

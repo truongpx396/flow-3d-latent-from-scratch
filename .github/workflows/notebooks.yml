@@ -1,0 +1,58 @@
+# Does every lesson run as a real notebook, from a fresh copy of the project?
+# The smoke runs use main.py. Only a notebook shows a missing folder, or options that belong to Jupyter.
+# It runs when the notebooks are built in another way, once a month, and by hand.
+name: Notebooks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 2 * *"
+  pull_request:
+    paths:
+      - .github/workflows/notebooks.yml
+      - tools/build_chapters.py
+      - flow3d/core/show.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebooks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  list:
+    name: list the notebooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lessons: ${{ steps.list.outputs.lessons }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: echo "lessons=$(ls -d chapters/*/main.ipynb appendix/*/main.ipynb | xargs -n 1 dirname | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  run:
+    name: notebook ${{ matrix.lesson }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lesson: ${{ fromJSON(needs.list.outputs.lessons) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Run all cells
+        run: |
+          uv run --with nbconvert --with ipykernel python -m nbconvert --to notebook --execute \
+            --ExecutePreprocessor.timeout=-1 --output-dir "$RUNNER_TEMP" "${{ matrix.lesson }}/main.ipynb"

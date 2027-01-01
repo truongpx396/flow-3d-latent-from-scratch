@@ -1,5 +1,6 @@
 """Joins the five stages: shapes, autoencoder, generator, decoder and report."""
 
+import os
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -36,8 +37,13 @@ def join(parts: list[Latent]) -> Latent:
 
 
 def choose_device(name: str, settings: Settings) -> torch.device:
-    """Smoke runs use the CPU unless told otherwise, so results match the lessons."""
-    return pick_device("cpu" if name == "auto" and settings.run.size == "smoke" else name)
+    """Smoke runs use the CPU unless told otherwise, so results match the lessons.
+
+    The variable FLOW3D_DEVICE changes that for a whole lesson, such as on a cloud computer.
+    """
+    if name == "auto" and settings.run.size == "smoke":
+        name = os.environ.get("FLOW3D_DEVICE", "cpu")
+    return pick_device(name)
 
 
 class Pipeline:

@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch15_materials/main.ipynb), or on your own computer.
+
 **In one sentence:** We give every spot of a surface a color, a roughness and a metalness, so that the object looks right under any light.
 
 **Everyday analogy:** A photo of a red sofa at sunset looks orange. If you paint a new sofa in this orange, it looks wrong at noon. A good painter asks for the color of the cloth, not for the color in the photo.

@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-27.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch20_scaling/main.ipynb), or on your own computer.
+
 **In one sentence:** We predict what a training will cost before we pay for it, and share the work between several graphics cards without changing the result.
 
 **Everyday analogy:** Before you cook for a hundred guests, you cook for four and take the time. Then you do the sums for the large pot. And you learn that two cooks are faster than one, but not if they talk all day.

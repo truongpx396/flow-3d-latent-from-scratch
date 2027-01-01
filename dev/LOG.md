@@ -14,6 +14,25 @@ Copy this format:
 - Decision: what we will do because of it
 ```
 
+## 2027-01-01: every lesson as a notebook in Google Colab
+
+- Question: do the lesson notebooks run from start to end for a learner who clicks the Colab link?
+- Setup: the real `main.ipynb` files in a free Colab session (T4, 2 processors, Python 3.13, PyTorch 2.14.1). Each ran with `nbconvert --execute`. Chapters 10, 17, 19, 21 and 22 also ran on the graphics chip of an Apple laptop
+- Result: 18 of 26 ran in Colab, one of them (chapter 12) after a repair. Four lessons stopped or would have stopped:
+
+  | Lesson | Why | Repair |
+  |---|---|---|
+  | 12 | Its script part read Jupyter's options | Lines removed, and `check_chapters.py` now looks for them |
+  | 10 | One timing step made numbers on the processor, with the model on the card | Numbers are made on the same device |
+  | 14 | An optional cell needed two long runs | It says that they are not trained yet |
+  | 22 | It wrote into a folder that did not exist | `flow3d.core.show.folder` makes it |
+
+- Times: 0.1 to 42 minutes for each lesson. See `docs/free-cloud.md`. Google ended the session after about three hours and offered no further T4
+- On GitHub's Linux machines, all 26 notebooks then ran from a fresh copy, each in 0.5 to 16 minutes, without a graphics card
+- Python 3.13 and 3.12 gave the same shapes in chapters 10, 12 and 14. Only times changed
+- Cost: free
+- Decision: GitHub now runs all notebooks (`.github/workflows/notebooks.yml`). Our own recorder runs `main.py`, and hid three of the four mistakes.
+
 ## 2026-12-31: the quickstart checks from a clean copy
 
 - Question: do the 20 checks of `quickstart.md` work for somebody who starts today (T253)?

@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch11_image_to_3d/main.ipynb), or on your own computer.
+
 **In one sentence:** We show a photo to the flow model at every step, so that it makes the piece of furniture in the photo and not just any piece.
 
 **Everyday analogy:** A sculptor works from one photo. The front is copied. The back is a good guess, based on all the furniture they have seen before.
@@ -178,7 +180,8 @@ def ask_birefnet(picture: torch.Tensor) -> torch.Tensor:
         import onnxruntime
     except ImportError as problem:
         raise ValueError(
-            "this photo needs BiRefNet. Install it with: uv sync --group photo"
+            "the background is not even, so this photo needs BiRefNet. "
+            "Use a photo in front of a plain wall, or run: uv sync --group photo"
         ) from problem
     from flow3d.core.download import reused_part
 
@@ -552,8 +555,8 @@ print(f"loss {log[0]:.2f} -> {log[-1]:.2f}")
 Expected output:
 
 ```text
-autoencoder: 103 s
-photos and generator: 125 s
+autoencoder: 120 s
+photos and generator: 105 s
 loss 1.64 -> 0.48
 ```
 

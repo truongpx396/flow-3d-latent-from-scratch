@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch00_first_shapes/main.ipynb), or on your own computer.
+
 **In one sentence:** You train a small model that turns random noise into 3D shapes, and you turn the results on your own screen.
 
 **Everyday analogy:** You are about to drive a car around the block. You will not learn how the engine works today. The rest of the course opens the hood, one part at a time.

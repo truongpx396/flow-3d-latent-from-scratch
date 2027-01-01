@@ -16,7 +16,7 @@ The capstone is a two-stage sparse model for home furniture. It first generates 
 
 ## Technical Context
 
-**Language/Version**: Python 3.12
+**Language/Version**: Python 3.13 (3.12 works, too)
 
 **Primary Dependencies**:
 - Core: PyTorch (2.16.0 current), numpy, safetensors, trimesh, scikit-image, pillow, tomli-w, jsonschema.

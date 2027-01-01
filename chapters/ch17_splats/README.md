@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-26.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch17_splats/main.ipynb), or on your own computer.
+
 **In one sentence:** We turn the same latent into thousands of soft, colored blobs that a computer can draw very quickly.
 
 **Everyday analogy:** A painter can draw a chair with clean lines, or dab thousands of soft spots of paint onto the canvas. From close up you see the spots. From a step away you see a chair.

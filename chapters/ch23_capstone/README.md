@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-31.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch23_capstone/main.ipynb), or on your own computer.
+
 **In one sentence:** One command trains the whole system, from a folder of shapes to a model that turns a photo into a 3D file.
 
 **Everyday analogy:** You have practiced each dish of a menu alone. Tonight the restaurant opens. Nothing on the menu is new, but now everything must be ready in the right order, on time, and within the budget.
@@ -63,7 +65,7 @@ This is our plan for the baseline size:
 3. Generators: structure (6 h) and detail (8 h). Together 14 h.
 4. Report: 0.75 h.
 5. The sum: 1.25 + 6 + 14 + 0.75 = 22 h. So 24 − 22 = 2 h are left for surprises.
-6. The money: US$50 for 24 hours allows US$50 / 24 = US$2.08 for each hour.
+6. The money: US\$50 for 24 hours allows US\$50 / 24 = US\$2.08 for each hour.
 
 The generators get the most time, because they have the hardest job. Now the same in code, with the plan for eight cards beside it:
 
@@ -98,7 +100,7 @@ baseline: 22.00 h planned, 2.00 h spare, at most US$2.08 an hour
      pro: 7.75 h planned, 0.25 h spare, at most US$37.50 an hour
 ```
 
-In December 2026, a rented RTX 4090 costs about US$0.48 an hour, and eight H100 cards about US$31 together. So the baseline stays far below its money limit, and time decides. At the pro size, both limits are close.
+In December 2026, a rented RTX 4090 costs about US\$0.48 an hour, and eight H100 cards about US\$31 together. So the baseline stays far below its money limit, and time decides. At the pro size, both limits are close.
 
 ## One recipe, three sizes
 
@@ -675,7 +677,7 @@ def main(argv: list[str] | None = None) -> bool:
 
 Answer first, then open the explanation.
 
-**Question 1.** A run needs 22 hours, and the card costs US$2.50 an hour. The limits are 24 hours and US$50. What happens?
+**Question 1.** A run needs 22 hours, and the card costs US$2.50 an hour. The limits are 24 hours and 50 dollars. What happens?
 
 - A. It fits, with 2 hours to spare
 - B. It breaks the money limit
@@ -684,7 +686,7 @@ Answer first, then open the explanation.
 <details><summary>Show the answer</summary>
 
 - A is wrong. This is true for the time only. Look at the money, too.
-- B is right. 22 hours cost US$55. At this price, US$50 buys only 20 hours.
+- B is right. 22 hours cost US$55. At this price, 50 dollars buy only 20 hours.
 - C is wrong. 22 hours are less than 24.
 
 Read again: [A budget for a day](#a-budget-for-a-day).

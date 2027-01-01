@@ -305,11 +305,11 @@ print("kinds that the new shapes resemble:", found)
 from flow3d.core.stages import Latent
 from flow3d.train.profile import seconds
 
-model, steps = growing.generator, growing.settings.train.steps
+model, steps, where = growing.generator, growing.settings.train.steps, growing.device
 cost = {}
 for count in (16, 32, 64):
-    some = Latent(torch.randn(32, count, 8))
-    cost[count] = seconds(lambda some=some: model.loss(some).backward(), tries=15)
+    some = Latent(torch.randn(32, count, 8, device=where))
+    cost[count] = seconds(lambda some=some: model.loss(some).backward(), 15, where)
     print(f"{count} vectors: {cost[count] * 1000:.0f} ms for one step")
 fixed_time = steps * cost[64]
 growing_time = steps * (cost[16] / 2 + cost[32] / 4 + cost[64] / 4)

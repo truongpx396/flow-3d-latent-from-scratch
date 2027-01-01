@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch06_autoencoder/main.ipynb), or on your own computer.
+
 **In one sentence:** An autoencoder squeezes a shape into a small code and rebuilds it, so that a generator only has to learn the small code.
 
 **Everyday analogy:** You describe a chair to a friend on the phone, and the friend draws it. You cannot name every point, so you say only what matters. If the drawing looks right, your description was good.

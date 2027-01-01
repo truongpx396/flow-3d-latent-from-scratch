@@ -31,7 +31,3 @@ def main(argv: list[str] | None = None) -> dict[int, float]:
 
 if __name__ == "__main__":
     main()
-
-
-if __name__ == "__main__":
-    main()

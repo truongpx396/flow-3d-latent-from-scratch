@@ -46,6 +46,14 @@ Edit only `main.py` in the folder of the chapter. The notebook, the page, the sc
    uv run pytest chapters/chNN_name
    ```
 
+Do you have a graphics card? Then also run the lesson there, without recording it. Write `mps` instead of `cuda` on a Mac:
+
+```bash
+FLOW3D_DEVICE=cuda uv run python tools/run_chapter.py chNN --dry
+```
+
+In Google Colab, lessons run like this. An error about "the same device" means that a cell made its numbers on the processor, while the model is on the card.
+
 Each message of the check says what to do next. It does not matter how often it fails before you send your change.
 
 ## Add a chapter

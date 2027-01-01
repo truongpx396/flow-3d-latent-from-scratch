@@ -1,6 +1,6 @@
 # Expected outputs
 
-Recorded on 2026-12-25 (Darwin arm64, CPU only, 4.8 minutes in total). Your numbers may differ a little.
+Recorded on 2027-01-01 (Darwin arm64, CPU only, 3.3 minutes in total). Your numbers may differ a little.
 
 <!-- cell ca4388a51062 -->
 
@@ -40,7 +40,7 @@ No output.
 
 ```text
 flow model: 1,214,600 weights
-trained in 60 s
+trained in 32 s
 loss 1.90 -> 0.50
 ```
 
@@ -58,17 +58,17 @@ test shapes: overlap with the nearest training shape 0.93
 kinds that the new shapes resemble: {'bed': 7, 'chair': 12, 'lamp': 11, 'shelf': 6, 'sofa': 8, 'stool': 8, 'table': 12}
 ```
 
-<!-- cell dca0968cbe08 -->
+<!-- cell da8438679044 -->
 
 ```text
-16 vectors: 17 ms for one step
-32 vectors: 24 ms for one step
-64 vectors: 40 ms for one step
-1000 steps: 40 s with 64 vectors, 25 s with a growing set
-time saved: 39%
+16 vectors: 11 ms for one step
+32 vectors: 16 ms for one step
+64 vectors: 25 ms for one step
+1000 steps: 25 s with 64 vectors, 16 s with a growing set
+time saved: 37%
 ```
 
-<!-- cell 01efd7b92e88 -->
+<!-- cell 340d0d164c79 -->
 
 ```text
 vectors             like furniture   in one piece
@@ -76,6 +76,6 @@ vectors             like furniture   in one piece
 16, 32, then 64                92%            89%
 ```
 
-<!-- cell 807d3056d2fd -->
+<!-- cell a3e34fc0c120 -->
 
 No output.

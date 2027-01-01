@@ -27,7 +27,7 @@ uv run flow3d doctor
 | `uv: command not found` | The terminal was open before you installed `uv` | Open a new terminal |
 | `No module named flow3d` | Another Python is running | Put `uv run` in front of the command. In a notebook, choose the Python inside `.venv` |
 | `No module named igl` or `mitsuba` | These tools are optional | Run `uv sync --group geometry`. No lesson needs them |
-| Doctor says that Python is not 3.12 | The folder `.venv` was made with another version | Delete the folder `.venv`, then run `uv sync` |
+| Doctor says that Python 3.12 or 3.13 is needed | The folder `.venv` was made with another version | Delete the folder `.venv`, then run `uv sync` |
 | The download of PyTorch stops | It is a large file, and the connection broke | Run `uv sync` again |
 | A file such as `configs/smoke.toml` does not exist | You are in the wrong folder | Lessons run inside their chapter folder, and `flow3d` commands in the project folder |
 

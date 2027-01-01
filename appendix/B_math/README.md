@@ -3,6 +3,8 @@
 
 *Last verified: 2026-12-25.* *This chapter is a draft: it works, but no outside reader has tested it yet.*
 
+[Run this lesson in Google Colab](https://colab.research.google.com/github/truongpx396/flow-3d-latent-from-scratch/blob/main/appendix/B_math/main.ipynb), or on your own computer.
+
 **In one sentence:** This course needs four pieces of math, and you can do each of them with small numbers on paper: vectors, chance, averages and slopes.
 
 **Everyday analogy:** A cook does not need chemistry, but must be able to weigh, time and taste. These four pieces are the scales, the clock and the spoon.
