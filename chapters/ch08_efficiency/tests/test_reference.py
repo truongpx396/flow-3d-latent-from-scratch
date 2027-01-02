@@ -11,7 +11,14 @@ from flow3d.nn.dit import DiffusionTransformer
 from flow3d.train.accumulate import gradients_in_parts
 from flow3d.train.buckets import size_batches, wasted
 from flow3d.train.optim import Muon, even_out
-from flow3d.train.precision import checkpoint_blocks, compile_problem, lower_precision, with_speed
+from flow3d.train.precision import (
+    LossScale,
+    checkpoint_blocks,
+    compile_problem,
+    fast_format,
+    lower_precision,
+    with_speed,
+)
 from flow3d.train.precompute import fingerprint, remember
 from flow3d.train.profile import Parts, kept_bytes, seconds
 
@@ -121,6 +128,31 @@ def test_lower_precision_is_close_and_the_weights_stay_exact():
     assert all(p.dtype == torch.float32 for p in net.parameters())
     with lower_precision("cpu", "fp32"):
         assert net(x, t).dtype == torch.float32
+
+
+def test_the_loss_scale_repeats_a_step_with_an_infinite_gradient():
+    net = torch.nn.Linear(4, 1)
+    scale = LossScale("fp16")
+    start = scale.value
+    net(torch.ones(1, 4)).sum().backward()
+    for p in net.parameters():
+        p.grad.mul_(start)
+    assert scale.restore(net)
+    assert torch.allclose(net.weight.grad, torch.ones(1, 4))
+    net.weight.grad[0, 0] = float("inf")
+    assert not scale.restore(net) and scale.value == start / 2
+    scale.value = 1.0
+    assert scale.restore(net)  # a smaller factor cannot help, so training goes on as in fp32
+    assert LossScale("fp32").restore(net) and LossScale("fp32").value == 1
+
+
+def test_an_old_card_gets_fp16(monkeypatch):
+    assert fast_format("cpu") == "fp32"
+    for native, name in ((True, "bf16"), (False, "fp16")):
+        monkeypatch.setattr(
+            torch.cuda, "is_bf16_supported", lambda including_emulation=True, n=native: n
+        )
+        assert fast_format("cuda") == name
 
 
 @pytest.mark.slow

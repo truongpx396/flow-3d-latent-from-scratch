@@ -66,21 +66,21 @@ def learning_rate(step: int, steps: int, peak: float, warmup: int) -> float:
     )
 
 
-def check_it_can_learn(model: nn.Module, loss: Callable, lr: float, tries: int = 60) -> float:
+def check_it_can_learn(
+    model: nn.Module, loss: Callable, lr: float, tries: int = 60, precision: str = "fp32"
+) -> float:
     """Train a copy on one fixed batch. Returns last loss / first loss."""
     trial = copy.deepcopy(model)
     # This check always uses AdamW. A rate chosen for Muon would be too high for it.
     optimizer = torch.optim.AdamW(trial.parameters(), lr=min(lr, 2e-3))
     first = last = None
+    scale = loss_scale(precision)
     for _ in range(tries):
-        set_seed(0)  # the same batch and the same noise every time
-        value = loss(trial, 0)
-        optimizer.zero_grad()
-        value.backward()
+        value = safe_gradients(trial, loss, 0, 1, 0, scale)  # the same batch and noise every time
         nn.utils.clip_grad_norm_(trial.parameters(), 1.0)
         optimizer.step()
-        first = value.item() if first is None else first
-        last = value.item()
+        first = value if first is None else first
+        last = value
     ratio = last / max(first, 1e-12)
     if not ratio < 0.8:
         raise CannotLearn(
@@ -120,11 +120,21 @@ def speed_up(loss: Callable, settings: Settings) -> Callable:
     return with_speed(loss, speed)
 
 
-def add_gradients(model: nn.Module, loss: Callable, step: int, parts: int, seed: int = 0) -> float:
+def loss_scale(precision: str):
+    """What keeps fp16 safe. For the other formats, it changes nothing."""
+    from flow3d.train.precision import LossScale
+
+    return LossScale(precision)
+
+
+def add_gradients(
+    model: nn.Module, loss: Callable, step: int, parts: int, seed: int = 0, factor: float = 1.0
+) -> float:
     """The gradients of one step, worked out in one or more smaller batches. Returns the loss.
 
     Several workers share the parts, and add up their gradients. Every part has its own random
     numbers, so it does not matter who works it out: the result is the same (chapter 20).
+    The gradients are `factor` times too large. Only fp16 needs that (chapter 08).
     """
     from flow3d.train.distributed import sum_gradients, team
 
@@ -133,16 +143,28 @@ def add_gradients(model: nn.Module, loss: Callable, step: int, parts: int, seed:
         if part > 0:
             set_seed(seed + part * 10**12)
         value = loss(model, step * parts + part) / parts
-        value.backward()
+        (value if factor == 1.0 else value * factor).backward()
         total += value.item()
     return sum_gradients(model, total)
 
 
-def _pack(model: nn.Module, average: nn.Module, optimizer: torch.optim.Optimizer) -> dict:
+def safe_gradients(model, loss: Callable, step: int, parts: int, seed: int, scale) -> float:
+    """The gradients of one step. In fp16, a step with an infinite gradient is done again."""
+    while True:
+        set_seed(seed)
+        model.zero_grad()
+        value = add_gradients(model, loss, step, parts, seed, scale.value)
+        if scale.restore(model):
+            return value
+
+
+def _pack(model: nn.Module, average: nn.Module, optimizer: torch.optim.Optimizer, scale) -> dict:
     out = {f"model.{k}": v for k, v in model.state_dict().items()}
     out |= {f"average.{k}": v for k, v in average.state_dict().items()}
     for i, state in optimizer.state_dict()["state"].items():
         out |= {f"optimizer.{i}.{k}": torch.as_tensor(v) for k, v in state.items()}
+    if scale.on:
+        out["scale.both"] = torch.tensor([scale.value, scale.good], dtype=torch.float64)
     return out
 
 
@@ -192,8 +214,14 @@ def fit(
         return model
     o, average = settings.optim, copy.deepcopy(model)
     optimizer = make_optimizer(model, settings)
+    precision, device = settings.speed.precision, next(model.parameters()).device
     loss, parts = speed_up(loss, settings), settings.train.accumulate
-    start = 0
+    scale, start = loss_scale(precision), 0
+    if precision == "bf16" and device.type == "cuda":
+        from flow3d.train.precision import fast_format
+
+        if fast_format(device) == "fp16":
+            say("  this card only imitates bf16, which is slow. Use speed.precision=fp16 here")
     if saved:
         tensors, facts = saved
         start = int(facts["step"])
@@ -205,28 +233,27 @@ def fit(
             state.setdefault(int(index), {})[name] = value
         optimizer.load_state_dict({**optimizer.state_dict(), "state": state})
         _same_order(optimizer)
+        if "scale.both" in tensors:
+            scale.value, scale.good = tensors["scale.both"].tolist()
         say(f"  {stage}: continuing from step {start} of {steps}")
     elif settings.train.overfit_first:
-        ratio = check_it_can_learn(model, loss, o.lr)
+        ratio = check_it_can_learn(model, loss, o.lr, precision=precision)
         say(f"  {stage}: one-batch check passed (loss fell to {ratio:.0%})")
     run.cut_log(stage, start)  # a killed run may have logged steps that it did not save
 
     watch, last_save, recent = Stopwatch(run, stage), time.perf_counter(), []
-    device = next(model.parameters()).device
 
     def save(step: int) -> None:
-        run.save(stage, step, _pack(model, average, optimizer), card)
+        run.save(stage, step, _pack(model, average, optimizer, scale), card)
         watch.bank()
 
     with stop_politely() as asked_to_stop:
         for step in range(start, steps):
             seed = settings.run.seed * 1_000_003 + step
-            set_seed(seed)
             for group in optimizer.param_groups:
                 group["lr"] = learning_rate(step, steps, o.lr, o.warmup_steps)
-            optimizer.zero_grad()
             try:
-                value = add_gradients(model, loss, step, parts, seed)
+                value = safe_gradients(model, loss, step, parts, seed, scale)
             except KeyboardInterrupt:  # nothing has changed in this step yet
                 if team()[1] == 1:  # in a team, the others may be gone already
                     save(step)

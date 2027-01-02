@@ -52,7 +52,7 @@ uv run flow3d milestone m2 train.batch_size=32
 
 A smaller batch makes the loss more jumpy. If it becomes unstable, lower the learning rate as well.
 
-Two more ways save memory without a smaller model. Recomputing works everywhere: add `speed.grad_checkpointing=true`. Half precision needs a graphics card: add `speed.precision=bf16`. For full-size runs, see [hardware and cost](hardware-and-cost.md#out-of-memory).
+Two more ways save memory without a smaller model. Recomputing works everywhere: add `speed.grad_checkpointing=true`. Half precision needs a graphics card: add `speed.precision=bf16`, or `fp16` on a card from before 2020, such as the T4. For full-size runs, see [hardware and cost](hardware-and-cost.md#out-of-memory).
 
 ## Unstable training
 

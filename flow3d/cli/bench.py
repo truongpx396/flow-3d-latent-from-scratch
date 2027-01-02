@@ -33,7 +33,7 @@ class Tools:
 
     saved_codes: bool = False
     fast_attention: bool = False
-    bf16: bool = False
+    half: str = ""  # "bf16" or "fp16"
     compile: bool = False
     checkpointing: bool = False
 
@@ -97,7 +97,7 @@ class Work:
         torch.manual_seed(2)
         plain = nullcontext() if tools.fast_attention else sdpa_kernel(SDPBackend.MATH)
         latent = self.saved if tools.saved_codes else self.codes()
-        with plain, lower_precision(self.device, "bf16" if tools.bf16 else "fp32"):
+        with plain, lower_precision(self.device, tools.half or "fp32"):
             loss = model.loss(latent)
             if backward:
                 loss.backward()
@@ -106,22 +106,22 @@ class Work:
 
 def variants(device: torch.device, say: Callable) -> list[tuple[str, Tools, str]]:
     """The simple step, each tool alone, and all useful tools together, with a note for each."""
-    from flow3d.train.precision import compile_problem
+    from flow3d.train.precision import compile_problem, fast_format
 
-    fast_half = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    half = fast_format(device).replace("fp32", "")
     problem = compile_problem()
     out = [("simple step", Tools(), ""), ("saved codes", Tools(saved_codes=True), "")]
     out.append(("built-in attention", Tools(fast_attention=True), ""))
-    if fast_half:
-        out.append(("bf16", Tools(bf16=True), ""))
+    if half:
+        out.append((half, Tools(half=half), ""))
     else:
-        say(f"skipping bf16: {device.type} has no fast version of it")
+        say(f"skipping half precision: {device.type} has no fast version of it")
     if problem:
         say(f"skipping compiling: {problem}")
     else:
         out.append(("compiled blocks", Tools(compile=True), ""))
     out.append(("checkpointing", Tools(checkpointing=True), "saves memory, costs time"))
-    best = Tools(saved_codes=True, fast_attention=True, bf16=fast_half, compile=not problem)
+    best = Tools(saved_codes=True, fast_attention=True, half=half, compile=not problem)
     return [*out, ("all for speed", best, "")]
 
 

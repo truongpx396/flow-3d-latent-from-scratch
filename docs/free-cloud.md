@@ -24,7 +24,7 @@ Good to know:
 - You do not need your Google Drive for a lesson. Nothing is saved there.
 - You can have one free session at a time. Before you open the next lesson, choose *Runtime > Disconnect and delete runtime*.
 - Choose a T4 only for chapters 00, 07, 10, 11, 18, 19, 21 and 22 (*Runtime > Change runtime type > T4 GPU*). Chapter 00 then takes less than 2 minutes instead of about 17. All other lessons train on the processor. A T4 would only wait, and use up your free time on it.
-- Google limits the free T4. In our test, it was gone after about three hours, and Colab then only offered a session without it. The files of the old session were lost.
+- Google limits the free T4. In our tests, it was gone after about three hours on one day and less than two on the next, and Colab then only offered a session without it. The files of the old session were lost.
 - The page of `flow3d demo` (chapter 22) only answers your own computer. It does not open through Colab.
 
 ## Train, test, or run many lessons
@@ -101,6 +101,8 @@ We measured these times with a T4 on 2027-01-01:
 Chapters 05 and 14 train on the processor, which keeps their code short. So a T4 does not make them faster. A laptop needs about 5 minutes for each, so run them there if you can. We did not measure chapters 10, 15, 17, 19 and 21 to 23 in Colab.
 
 The full-size runs from chapter 08 on are planned for a card with 24 GB. A T4 has 16 GB and is much slower. Expect smaller settings and more sessions. We will add measured times when those chapters exist.
+
+For a large model on a T4, add `speed.precision=fp16` to the command. One training step of a network with 12 blocks, each 768 wide, then takes 141 ms instead of 356 ms. Do not use `bf16` there: a T4 only imitates it, and the step takes 497 ms. Small runs such as M3 gain nothing, so leave them as they are. [Chapter 08](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch08_efficiency/README.md) explains why.
 
 One warning: PyTorch 2.16 no longer lists older cards, such as the P100, as supported. Choose a T4.
 

@@ -213,7 +213,7 @@ CHOICES = {
         "splats",
     ),
     "optim.name": ("adamw", "muon"),
-    "speed.precision": ("fp32", "bf16"),
+    "speed.precision": ("fp32", "bf16", "fp16"),
 }
 
 POSITIVE = (
