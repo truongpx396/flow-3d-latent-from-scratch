@@ -49,6 +49,8 @@ Every lesson has a small run that needs no graphics card. We measured the times 
 | [22 Photo demo](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch22_serving/README.md) | 3.4 |
 | [23 Capstone](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/chapters/ch23_capstone/README.md) | 1.7 |
 
+The [roadmap](roadmap.md#time-for-each-chapter) puts these times next to the study hours and the times in Google Colab.
+
 These runs use 1 to 3 GB of memory. The electricity costs less than one cent. The [targets page](targets.md#time-of-the-small-runs) also shows how long the free machines of GitHub need.
 
 The final project at its small size, `flow3d speedrun --size smoke`, takes about 10 minutes and 3 GB.

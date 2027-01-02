@@ -6,6 +6,8 @@ Format: `- **chNN** (YYYY-MM-DD): what changed. Why it changed.`
 
 ## Unreleased
 
+- **How much time will I need?** (2027-01-02): the front page and the roadmap now show the time for the whole course and for each chapter: study, small run on a laptop, small run in Google Colab, and full-size run. Each lesson shows its own times, too. Until now, these numbers were spread over four pages.
+- **Small runs** (2027-01-02): each lesson now shows the measured time of its small run, rounded up. Some pages still showed older, longer guesses.
 - **Menu in every notebook** (2027-01-02): under the title and at the end, links now lead to the chapter before, the next one and the exercises. A folded list opens every other chapter. All of them open in Google Colab or Kaggle. Until now, the way to the next chapter led back through GitHub.
 - **Exercises as notebooks** (2027-01-02): every chapter now also has `exercises.ipynb`, with the same tasks, hints and checks as `exercises.py`. In Google Colab, learners had to find and edit that file by hand.
 - **`speed.precision=fp16`** (2027-01-02): a new setting for NVIDIA cards from before 2020, such as the free T4 in Google Colab. They only imitate bf16. In our test with a large model, a step took 141 ms in fp16, 356 ms in fp32 and 497 ms in bf16.

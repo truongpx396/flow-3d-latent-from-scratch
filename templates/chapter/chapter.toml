@@ -13,6 +13,7 @@ needs_artifacts = []              # ids from artifacts/manifest.toml
 makes_artifacts = []
 changes_stage = "none"            # source, autoencoder, conditioner, generator, decoder or none
 reading_minutes = 45              # TODO(fill): measure it
+study_hours = { small = 3, full = 3 }  # TODO(fill): with exercises. full: also the full-size runs
 reused_parts = []                 # ids from flow3d/components.toml
 status = "drafted"                # planned, drafted, then finished after five learners tested it
 last_verified = @TODAY@

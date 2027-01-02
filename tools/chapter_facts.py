@@ -87,6 +87,9 @@ def _check_runs(chapter: Path, f: dict) -> list[str]:
         out.append(f"tracks must set {', '.join(TRACKS)} to {', '.join(TRACK_VALUES)}")
     if not isinstance(f["reading_minutes"], int | float) or f["reading_minutes"] <= 0:
         out.append("reading_minutes must be more than 0")
+    study = f.get("study_hours", {})
+    if f["id"].startswith("ch") and not 0 < study.get("small", 0) <= study.get("full", 0):
+        out.append("study_hours must be like { small = 3, full = 6 }, and small not above full")
     smoke = f["smoke"]
     out += [f"smoke: add {k}" for k in ("minutes", "memory_gb", "disk_gb") if k not in smoke]
     if smoke.get("minutes", 0) >= 10:

@@ -22,6 +22,7 @@ GOOD = {
     "changes_stage": "none",
     "tracks": dict.fromkeys(check_tracks.IDS, "required"),
     "reading_minutes": 30,
+    "study_hours": {"small": 3, "full": 6},
     "smoke": {"minutes": 3, "memory_gb": 1, "disk_gb": 0.1},
     "reused_parts": [],
     "status": "drafted",
@@ -60,6 +61,8 @@ def test_every_field_is_required(tmp_path, field):
         ({"changes_stage": "magic"}, "changes_stage"),
         ({"tracks": {"laptop": "required"}}, "tracks must set"),
         ({"reading_minutes": 0}, "reading_minutes"),
+        ({"study_hours": None}, "study_hours"),
+        ({"study_hours": {"small": 7, "full": 6}}, "small not above full"),
         ({"smoke": {"minutes": 12, "memory_gb": 1, "disk_gb": 1}}, "below 10"),
         ({"smoke": {"minutes": 2}}, "add memory_gb"),
         ({"full": {"hours": 3}}, "full: add hardware"),
@@ -209,7 +212,7 @@ def test_contents_link_only_to_finished_chapters(tmp_path):
         (folder / "chapter.toml").write_text(facts, encoding="utf-8")
     text = build_contents.contents(tmp_path)
     assert "[00 One](chapters/ch00_one/README.md)" in text and "Preview" in text
-    assert "| 01 Two | run | planned |" in text and "ch01_two" not in text
+    assert "| 01 Two | run |  | planned |" in text and "ch01_two" not in text
 
 
 def test_every_chapter_has_the_times_of_its_small_run(tmp_path):

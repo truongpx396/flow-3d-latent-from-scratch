@@ -14,6 +14,7 @@ needs_artifacts = []
 makes_artifacts = []
 changes_stage = "generator"
 reading_minutes = 45
+study_hours = { small = 3, full = 5.5 }
 reused_parts = ["image_encoder"]
 status = "drafted"
 last_verified = 2026-12-26

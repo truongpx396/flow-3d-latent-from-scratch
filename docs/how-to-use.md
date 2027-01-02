@@ -51,7 +51,7 @@ Every notebook has a menu under its title, and a shorter one at its end. They op
 6. Do the exercises. They are where the learning happens. Use `exercises.py` in your editor, or `exercises.ipynb` as a notebook. Both have the same tasks and checks.
 7. After chapters 01, 03, 07, 11, 15, 16 and 18, repair a broken model in a [debugging lab](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/labs/README.md).
 
-A chapter takes two to four hours. Two short evenings are better than one long night.
+A chapter takes about three hours on a laptop, and about five if you also do the full-size runs. Chapter 00 is the shortest, and chapters 16 and 17 are longer. The [roadmap](roadmap.md#time-for-each-chapter) lists the time for each one. Two short evenings are better than one long night.
 
 ## Exercises
 

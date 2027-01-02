@@ -92,13 +92,7 @@ These do not fit this course:
 
 It is enough for the small run of every chapter. Those runs do not need a graphics card at all, but some are faster with one.
 
-We measured these times with a T4 on 2027-01-01:
-
-| Time in Colab | Lessons |
-|---|---|
-| Up to 5 minutes | Chapters 00 to 04, 07, 12 and 16, and both refreshers |
-| 6 to 20 minutes | Chapters 06, 08, 09, 11, 13, 18 and 20 |
-| More than 20 minutes | Chapters 05 (22 minutes) and 14 (about 42 minutes) |
+The [roadmap](roadmap.md#time-for-each-chapter) lists the time of each chapter in Colab. Most of them need less than 20 minutes, and both refreshers less than 5. Chapter 05 needs 22 minutes, and chapter 14 about 42.
 
 Chapters 05 and 14 train on the processor, which keeps their code short. So a T4 does not make them faster. A laptop needs about 5 minutes for each, so run them there if you can. We did not measure chapters 10, 15, 17, 19 and 21 to 23 in Colab.
 

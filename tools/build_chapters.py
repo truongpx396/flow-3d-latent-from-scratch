@@ -39,6 +39,7 @@ import jupytext
 import nbformat
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_times import small_run  # noqa: E402
 from notebook_menu import PROJECT, with_menu  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -199,6 +200,21 @@ def minutes(count: float) -> str:
     return f"{count:g} minute" if count == 1 else f"{count:g} minutes"
 
 
+def study_rows(facts: dict, chapter: Path) -> list[tuple[str, str]]:
+    """Time in Google Colab, and time with the exercises. Refreshers have neither."""
+    if "study_hours" not in facts:
+        return []
+    small, full = (f"{facts['study_hours'][k]:g}" for k in ("small", "full"))
+    t4 = small_run(chapter.parents[1], facts["id"]).get("t4")
+    study = f"about {small} hours"
+    if full != small:
+        study += f", or {full} hours with the full-size work on a graphics card"
+    return [
+        ("In Google Colab", f"{t4} minutes, measured with a T4" if t4 else "not measured yet"),
+        ("With the exercises", f"{study} (estimate)"),
+    ]
+
+
 def facts_table(chapter: Path) -> str:
     """What the learner needs to know before starting, from chapter.toml."""
     path = chapter / "chapter.toml"
@@ -216,6 +232,7 @@ def facts_table(chapter: Path) -> str:
         ("Read first", before or "nothing"),
         ("Reading time", f"about {f['reading_minutes']} minutes"),
         ("Computing time", f"about {minutes(run['minutes'])} on a laptop without a GPU"),
+        *study_rows(f, chapter),
         ("Memory and disk", f"{run['memory_gb']:g} GB and {run['disk_gb']:g} GB"),
         ("Cost", cost),
         ("Tracks", tracks),

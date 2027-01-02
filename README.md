@@ -22,6 +22,19 @@ Published general-purpose models used from tens to thousands of days of GPU time
 - A laptop with 16 GB of memory. Every lesson has a small run that needs no GPU.
 - Later, one 24 GB NVIDIA GPU for the full-size runs. Renting one is fine: see [hardware and cost](docs/hardware-and-cost.md).
 
+## How much time will I need?
+
+<!-- time:start -->
+| Your route | Study | Calendar time | Computer time |
+|---|---|---|---|
+| Laptop: every chapter in its small size | about 80 hours | 16 weeks | 56 min for all small runs together |
+| Graphics card: also the full-size runs | about 120 hours | 24 weeks | 86 more hours on a card with 24 GB |
+<!-- time:end -->
+
+Most of it is study time, and you can stop at any milestone. Chapters 00 to 07 take about 25 hours and end with your own small 3D generator. The weeks assume five hours a week.
+
+The study hours and the full-size runs are estimates. No learner has confirmed them, and no full-size run has happened yet. The small runs are measured on a laptop with 12 cores. A free T4 in Google Colab or Kaggle is enough for every small run, but the full-size runs are planned for a larger card. The [roadmap](docs/roadmap.md#time-for-each-chapter) shows the time for each chapter.
+
 ## Set up
 
 You need [uv](https://docs.astral.sh/uv/) and `git`.
@@ -51,32 +64,32 @@ No good computer at hand? Run the course on a [free cloud computer](docs/free-cl
 <!-- contents:start -->
 No chapter is finished yet. Drafts are in the [chapters](chapters) folder. They run, but no outside reader has tested them.
 
-| Part | Chapter | After it, you can | Status |
-|---|---|---|---|
-| **0. First win** | 00 Setup and your first 3D shapes 🏁 M1 | train a tiny generator and rotate its shapes on screen | planned |
-|  | 01 Tensors and the training loop | build and debug a small network by hand | planned |
-| **I. Speaking 3D** | 02 Ways to store a shape | convert between mesh, points, voxels, distance field and splats | planned |
-|  | 03 From messy models to training data | clean, sample, render and check 3D data | planned |
-| **II. The generative core** | 04 Flow matching from scratch | turn noise into data, and explain why it works | planned |
-|  | 05 Attention and the diffusion transformer | build a guided generator from transformer blocks | planned |
-|  | 06 Autoencoders: squeezing 3D shapes | compress shapes and measure what is lost | planned |
-|  | 07 Your first 3D latent generator 🏁 M2 | join the autoencoder, flow model and mesh output | planned |
-| **III. Photo to 3D** | 08 Efficient training on one GPU | train at least 3 times faster and prove it | planned |
-|  | 09 VecSet autoencoder | describe any shape with a small set of vectors | planned |
-|  | 10 VecSet flow transformer | generate real objects from noise | planned |
-|  | 11 Guiding 3D with an image 🏁 M3 | turn a photo into a shape | planned |
-| **IV. Detail and materials** | 12 Sparse voxels and sparse operations | work only where the surface is | planned |
-|  | 13 Sparse-voxel autoencoder | store fine detail in few tokens | planned |
-|  | 14 Structure first, detail second | build a two-stage generator | planned |
-|  | 15 Materials in 3D | generate color, roughness and metalness | planned |
-| **V. Usable assets** | 16 From latent to clean mesh | extract, clean, simplify, unwrap and export | planned |
-|  | 17 From latent to Gaussian splats | decode, view and export splats | planned |
-| **VI. Going pro** | 18 Evaluation done right | judge a model with numbers and pictures | planned |
-|  | 19 Fewer steps, faster models | distil a many-step model into a fast one | planned |
-|  | 20 Scaling up: budgets, data and many GPUs | plan and run larger training | planned |
-|  | 21 Fine-tuning a large open 3D model | adapt a strong model to their own objects | planned |
-|  | 22 Serving a photo-to-3D demo | make it small, fast and shareable | planned |
-|  | 23 Capstone: the 3D speedrun 🏁 M4 | rebuild the full model with one command | planned |
+| Part | Chapter | After it, you can | Study | Status |
+|---|---|---|---|---|
+| **0. First win** | 00 Setup and your first 3D shapes 🏁 M1 | train a tiny generator and rotate its shapes on screen | 1.5 h | planned |
+|  | 01 Tensors and the training loop | build and debug a small network by hand | 3.5 h | planned |
+| **I. Speaking 3D** | 02 Ways to store a shape | convert between mesh, points, voxels, distance field and splats | 3.5 h | planned |
+|  | 03 From messy models to training data | clean, sample, render and check 3D data | 3.5 h | planned |
+| **II. The generative core** | 04 Flow matching from scratch | turn noise into data, and explain why it works | 3 h | planned |
+|  | 05 Attention and the diffusion transformer | build a guided generator from transformer blocks | 3.5 h | planned |
+|  | 06 Autoencoders: squeezing 3D shapes | compress shapes and measure what is lost | 3.5 h | planned |
+|  | 07 Your first 3D latent generator 🏁 M2 | join the autoencoder, flow model and mesh output | 3 h | planned |
+| **III. Photo to 3D** | 08 Efficient training on one GPU | train at least 3 times faster and prove it | 3.5 h | planned |
+|  | 09 VecSet autoencoder | describe any shape with a small set of vectors | 3 h | planned |
+|  | 10 VecSet flow transformer | generate real objects from noise | 3 h | planned |
+|  | 11 Guiding 3D with an image 🏁 M3 | turn a photo into a shape | 3.5 h | planned |
+| **IV. Detail and materials** | 12 Sparse voxels and sparse operations | work only where the surface is | 3 h | planned |
+|  | 13 Sparse-voxel autoencoder | store fine detail in few tokens | 3 h | planned |
+|  | 14 Structure first, detail second | build a two-stage generator | 3 h | planned |
+|  | 15 Materials in 3D | generate color, roughness and metalness | 3 h | planned |
+| **V. Usable assets** | 16 From latent to clean mesh | extract, clean, simplify, unwrap and export | 5 h | planned |
+|  | 17 From latent to Gaussian splats | decode, view and export splats | 5 h | planned |
+| **VI. Going pro** | 18 Evaluation done right | judge a model with numbers and pictures | 3.5 h | planned |
+|  | 19 Fewer steps, faster models | distil a many-step model into a fast one | 3 h | planned |
+|  | 20 Scaling up: budgets, data and many GPUs | plan and run larger training | 4 h | planned |
+|  | 21 Fine-tuning a large open 3D model | adapt a strong model to their own objects | 3.5 h | planned |
+|  | 22 Serving a photo-to-3D demo | make it small, fast and shareable | 3 h | planned |
+|  | 23 Capstone: the 3D speedrun 🏁 M4 | rebuild the full model with one command | 3 h | planned |
 <!-- contents:end -->
 
 ## Licenses
