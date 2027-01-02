@@ -68,6 +68,8 @@ def seconds(step, tries: int = 5, device="cpu") -> float:
 
 # %% [markdown]
 # The second tool counts what a forward pass keeps. PyTorch offers a hook for this: a function that it calls for every tensor that it stores.
+#
+# The function must return the tensor to store. We return it with `detach()`, which cuts its link to the network. Without that, the tensor and the network hold on to each other, and the memory is never free again.
 
 # %% tags=["export=flow3d/train/profile.py"]
 def kept_bytes(model: torch.nn.Module, forward) -> int:
@@ -80,7 +82,7 @@ def kept_bytes(model: torch.nn.Module, forward) -> int:
         place = x.untyped_storage().data_ptr()
         if place not in weights:
             kept[place] = x.untyped_storage().nbytes()
-        return x
+        return x.detach()  # without this, the memory is never free again
 
     with torch.autograd.graph.saved_tensors_hooks(note, lambda x: x):
         result = forward()  # holding the result keeps every place in use
@@ -756,14 +758,14 @@ import argparse
 import json
 from pathlib import Path
 
-from flow3d.cli.bench import measure, print_table
+from flow3d.cli.bench import SIZES, measure, print_table
 
 
 def main(argv: list[str] | None = None) -> list:
     """Measure every tool, print the table, and save it. Returns the rows."""
     parser = argparse.ArgumentParser(description="Measure each way to train faster")
     parser.add_argument("--device", default="cpu", choices=("cpu", "mps", "cuda"))
-    parser.add_argument("--size", default="small", choices=("tiny", "small", "large"))
+    parser.add_argument("--size", default="small", choices=tuple(SIZES))
     parser.add_argument("--out", type=Path, default=Path("output/bench.json"))
     args = parser.parse_args(argv)
     rows = measure(args.device, args.size)

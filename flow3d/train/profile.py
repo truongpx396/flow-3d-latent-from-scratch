@@ -39,7 +39,7 @@ def kept_bytes(model: torch.nn.Module, forward) -> int:
         place = x.untyped_storage().data_ptr()
         if place not in weights:
             kept[place] = x.untyped_storage().nbytes()
-        return x
+        return x.detach()  # without this, the memory is never free again
 
     with torch.autograd.graph.saved_tensors_hooks(note, lambda x: x):
         result = forward()  # holding the result keeps every place in use

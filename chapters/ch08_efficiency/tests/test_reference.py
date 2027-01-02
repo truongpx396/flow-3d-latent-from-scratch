@@ -1,6 +1,7 @@
 """Every fast version must give the same answer as its simple version."""
 
 import copy
+import weakref
 
 import pytest
 import torch
@@ -43,6 +44,19 @@ def test_memory_of_a_tiny_network_by_hand():
     assert sum(p.numel() for p in net.parameters()) == (4 * 8 + 8) + (8 * 2 + 2) == 58
     x = torch.randn(3, 4)
     assert kept_bytes(net, lambda: net(x).square().mean()) == (12 + 24 + 6) * 4
+
+
+def test_counting_gives_the_memory_back():
+    """Once it did not. On a graphics card with 16 GB, flow3d bench then ran out of memory."""
+    weight, results = torch.nn.Linear(4, 4), []
+
+    def forward():
+        out = weight(torch.ones(2, 4)).exp()  # exp keeps its own result for the backward pass
+        results.append(weakref.ref(out))
+        return out.sum()
+
+    assert kept_bytes(weight, forward) > 0
+    assert results[0]() is None
 
 
 def test_accumulated_steps_equal_one_large_batch():
