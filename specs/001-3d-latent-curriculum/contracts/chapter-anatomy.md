@@ -12,6 +12,7 @@ chapters/chNN_slug/
 ├── quiz.toml           # 5 questions with explanations
 ├── configs/            # smoke.toml; also full.toml if the chapter trains a model
 ├── exercises.py        # tasks with folded hints
+├── exercises.ipynb     # generated notebook of the same tasks
 ├── solutions.py        # worked answers
 ├── tests/              # reference, equivalence, overfit, smoke
 ├── expected/           # outputs.md, images, and train_log.jsonl for full runs

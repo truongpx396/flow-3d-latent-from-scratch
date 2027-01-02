@@ -39,6 +39,8 @@ Every chapter exists in three forms. They have the same content, so choose the o
 
 Run notebooks and programs from inside the chapter's folder.
 
+Every notebook has a menu under its title, and a shorter one at its end. They open the next chapter, the exercises or any other chapter in Google Colab or Kaggle.
+
 ## A good way to learn from a chapter
 
 1. Read "In one sentence" and look at the picture. Guess how it works.
@@ -46,7 +48,7 @@ Run notebooks and programs from inside the chapter's folder.
 3. Run each cell. Before you run it, say what you expect.
 4. Change one number and run it again. Broken results teach you the most.
 5. Do the quiz without looking back.
-6. Do the exercises. They are where the learning happens.
+6. Do the exercises. They are where the learning happens. Use `exercises.py` in your editor, or `exercises.ipynb` as a notebook. Both have the same tasks and checks.
 7. After chapters 01, 03, 07, 11, 15, 16 and 18, repair a broken model in a [debugging lab](https://github.com/truongpx396/flow-3d-latent-from-scratch/blob/main/labs/README.md).
 
 A chapter takes two to four hours. Two short evenings are better than one long night.

@@ -11,6 +11,7 @@ on:
     paths:
       - .github/workflows/notebooks.yml
       - tools/build_chapters.py
+      - tools/notebook_menu.py
       - flow3d/core/show.py
 
 permissions:

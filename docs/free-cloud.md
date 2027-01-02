@@ -21,6 +21,8 @@ Every lesson page has a link near the top: **Run this lesson in Google Colab**.
 
 Good to know:
 
+- The menu under the title opens the exercises and all other chapters. Each notebook starts on a new, empty machine, so run its first code cell again.
+- Your answers to the exercises are gone when you close the page. Choose *File > Save a copy in Drive* before you start.
 - You do not need your Google Drive for a lesson. Nothing is saved there.
 - You can have one free session at a time. Before you open the next lesson, choose *Runtime > Disconnect and delete runtime*.
 - Choose a T4 only for chapters 00, 07, 10, 11, 18, 19, 21 and 22 (*Runtime > Change runtime type > T4 GPU*). Chapter 00 then takes less than 2 minutes instead of about 17. All other lessons train on the processor. A T4 would only wait, and use up your free time on it.
