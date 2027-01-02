@@ -67,9 +67,10 @@ class Work:
             return self.coder.encode(grids)
 
         self.codes, self.saved = codes, codes()
+        self.weights = None
 
     def model(self, tools: Tools):
-        """A new flow model, always with the same weights."""
+        """A new flow model. All of them share one set of weights, or a large one would not fit."""
         from flow3d.core.stages import build
         from flow3d.train.precision import checkpoint_blocks, compile_blocks
 
@@ -78,7 +79,9 @@ class Work:
         with torch.no_grad():  # leave the all-zero start, so that every part has work to do
             for p in model.parameters():
                 p += 0.01 * torch.randn_like(p)
-        model.to(self.device)
+        if self.weights is None:
+            self.weights = model.to(self.device).state_dict()
+        model.load_state_dict(self.weights, assign=True)
         if tools.checkpointing:
             checkpoint_blocks(model)
         return compile_blocks(model) if tools.compile else model
@@ -149,13 +152,14 @@ def measure(
     for name, tools, note in variants(where, say):
         model = work.model(tools)
         value = work.loss(model, tools, backward=True).item()  # compiles, if needed
+        model.zero_grad()  # only one model at a time has gradients
         kept = kept_bytes(model, lambda m=model, t=tools: work.loss(m, t)) / 1e6
         every.append((Row(name, float("inf"), kept, True, note), model, tools, value))
     say(f"measuring {len(every)} variants, {rounds} rounds")
     for _ in range(rounds):
         for row, model, tools, _ in every:
-            model.zero_grad()
             took = seconds(lambda m=model, t=tools: work.loss(m, t, backward=True), 1, where)
+            model.zero_grad()
             row.seconds = min(row.seconds, took)
     for row, _, _, value in every:
         row.same_loss = abs(value / every[0][3] - 1) < 0.02
