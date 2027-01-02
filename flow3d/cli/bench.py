@@ -12,7 +12,8 @@ from flow3d.core.settings import from_dict
 SIZES = {  # shapes per step, and the flow model: width, blocks and heads
     "tiny": (4, 48, 2, 4),
     "small": (64, 128, 4, 4),
-    "large": (256, 768, 12, 12),
+    "medium": (64, 768, 12, 12),  # needs about 10 GB, for a card with 16 GB
+    "large": (256, 768, 12, 12),  # needs about 20 GB, for a card with 24 GB
 }
 
 
@@ -125,6 +126,14 @@ def variants(device: torch.device, say: Callable) -> list[tuple[str, Tools, str]
     return [*out, ("all for speed", best, "")]
 
 
+def fitting_size(device: torch.device) -> str:
+    """The largest size that fits into the memory of this computer's graphics card."""
+    if device.type != "cuda":
+        return "small"
+    memory = torch.cuda.get_device_properties(device).total_memory / 1e9
+    return "large" if memory > 22 else "medium" if memory > 12 else "small"
+
+
 def measure(
     device: str = "auto", size: str = "small", say: Callable = print, rounds: int = 12
 ) -> list[Row]:
@@ -173,16 +182,14 @@ def add_options(parser: argparse.ArgumentParser) -> None:
         "--size",
         default="auto",
         choices=("auto", *SIZES),
-        help="how large the measured model is (default: large on an NVIDIA card, else small)",
+        help="how large the measured model is (default: what fits on your NVIDIA card, else small)",
     )
 
 
 def run(args: argparse.Namespace) -> int:
     """Measure, print, and fail when a tool changes the result."""
     device = pick_device(args.device)
-    size = args.size
-    if size == "auto":
-        size = "large" if device.type == "cuda" else "small"
+    size = fitting_size(device) if args.size == "auto" else args.size
     rows = measure(device.type, size)
     print()
     print_table(rows)

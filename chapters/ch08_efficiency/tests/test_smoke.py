@@ -33,9 +33,12 @@ def test_script(tmp_path):
 
 @pytest.mark.gpu
 def test_three_times_faster_on_a_graphics_card():
-    """SC-010 on the reference card: at least 3 times faster, with the same loss."""
-    from flow3d.cli.bench import measure
+    """SC-010: at least 3 times faster, with the same loss, at the size that fits on the card."""
+    import torch
 
-    rows = measure("cuda", "large")
+    from flow3d.cli.bench import fitting_size, measure, print_table
+
+    rows = measure("cuda", fitting_size(torch.device("cuda")))
+    print_table(rows)
     assert all(row.same_loss for row in rows)
     assert rows[0].seconds > 3 * rows[-1].seconds
