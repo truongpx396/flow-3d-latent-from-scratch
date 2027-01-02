@@ -49,7 +49,7 @@ def project(tmp_path):
     (tmp_path / "flow3d").mkdir()
     (chapter / "main.py").write_text(MAIN, encoding="utf-8")
     (chapter / "quiz.toml").write_text(QUIZ, encoding="utf-8")
-    facts = 'status = "drafted"\nlast_verified = 2026-12-25\n'
+    facts = 'title = "Tiny"\npart = "0"\nstatus = "drafted"\nlast_verified = 2026-12-25\n'
     (chapter / "chapter.toml").write_text(facts, encoding="utf-8")
     return tmp_path
 
@@ -63,7 +63,8 @@ def test_every_view_is_written(project):
     chapter = project / "chapters" / "ch01_tiny"
     book = json.loads((chapter / "main.ipynb").read_text(encoding="utf-8"))
     kinds = [c["cell_type"][0] for c in book["cells"]]
-    assert "".join(kinds) == "mccmcm"  # the second cell is for cloud computers
+    # The second cell is for cloud computers, and the last one leads to the next chapter.
+    assert "".join(kinds) == "mccmcmm"
     library = (project / "flow3d/nn/tiny.py").read_text(encoding="utf-8")
     assert library.startswith("# GENERATED") and "def double" in library
     space: dict = {}

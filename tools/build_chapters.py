@@ -8,7 +8,8 @@ For each chapters/*/main.py and appendix/*/main.py (Jupytext percent format) thi
 
 | Output | What |
 |---|---|
-| main.ipynb | the notebook, without outputs |
+| main.ipynb | the notebook, without outputs, with a menu from tools/notebook_menu.py |
+| exercises.ipynb | the tasks of exercises.py as a notebook, with the same menu |
 | README.md | the page, with outputs recorded by tools/run_chapter.py |
 | script.py | cells tagged `script`, then a call to main() |
 | flow3d/<path>.py | cells tagged `export=flow3d/<path>.py`, in order |
@@ -21,7 +22,7 @@ Usage:
     python tools/build_chapters.py --check      # exit code 3 if a generated file is out of date
     python tools/build_chapters.py --site       # also write docs/chapters/ for the website
 
-Never edit generated files. Edit main.py and run this tool.
+Never edit generated files. Edit main.py or exercises.py and run this tool.
 """
 
 import argparse
@@ -37,12 +38,14 @@ from pathlib import Path
 import jupytext
 import nbformat
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from notebook_menu import PROJECT, with_menu  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGE_NOTE = "<!-- GENERATED from main.py: edit main.py, not this file -->\n"
 EXPORT = "export="
 KERNEL = {"display_name": "Python 3", "language": "python", "name": "python3"}
 QUIZ_MARK, FACTS_MARK = "<!-- quiz -->", "<!-- facts -->"
-PROJECT = "truongpx396/flow-3d-latent-from-scratch"
 REPOSITORY = f"https://github.com/{PROJECT}/blob/main"
 # The first code cell of every lesson's notebook. Those services have PyTorch, but not our project.
 CLOUD_CELL = """\
@@ -67,6 +70,13 @@ if "COLAB_RELEASE_TAG" in os.environ or "KAGGLE_KERNEL_RUN_TYPE" in os.environ:
     os.environ["FLOW3D_DEVICE"] = device  # a graphics card makes the small runs much faster
     print("The project is ready. Training uses:", device)"""
 NO_CARD = 'print("The project is ready. This lesson needs no graphics card.")'
+# What exercises.py says about running it, and what its notebook says instead.
+IN_A_NOTEBOOK = {
+    "Then run `python exercises.py` in this folder. It tells": (
+        "Then run its cell, and the last code cell of this notebook. That one tells"
+    ),
+    "Run this file to see your progress.": "Run this cell to see your progress.",
+}
 TRACK_NAMES = {
     "laptop": "Laptop",
     "single_gpu": "Single-GPU",
@@ -134,6 +144,16 @@ def notebook(cells: list[dict]) -> str:
         name = cell.get("id") or f"cell-{next(numbers)}"
         book.cells.append(make[cell["kind"]](cell["source"], id=name, metadata=meta))
     return nbformat.writes(book) + "\n"
+
+
+def exercise_cells(path: Path) -> list[dict]:
+    """The tasks, with the words that fit a notebook."""
+    cells = read_cells(path)
+    for cell in cells:
+        if cell["kind"] == "markdown":
+            for old, new in IN_A_NOTEBOOK.items():
+                cell["source"] = cell["source"].replace(old, new)
+    return cells
 
 
 def anchor(heading: str) -> str:
@@ -323,9 +343,13 @@ def render(chapter: Path, root: Path) -> dict[Path, str]:
     cells = read_cells(chapter / "main.py")
     shown = fill(cells, chapter)
     out = {
-        chapter / "main.ipynb": notebook(with_cloud_cell(shown, rel)),
+        chapter / "main.ipynb": notebook(with_menu(with_cloud_cell(shown, rel), root, rel)),
         chapter / "README.md": page(shown, verified_line(chapter, rel), read_outputs(chapter)),
     }
+    tasks = chapter / "exercises.py"
+    if tasks.exists():
+        lesson = with_cloud_cell(exercise_cells(tasks), rel)
+        out[chapter / "exercises.ipynb"] = notebook(with_menu(lesson, root, rel, True))
     program = script(cells, rel)
     if program is not None:
         out[chapter / "script.py"] = program

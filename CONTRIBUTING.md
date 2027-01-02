@@ -29,7 +29,7 @@ The last command checks the whole project. It should end with "chapters are fine
 
 ## Change a lesson
 
-Edit only `main.py` in the folder of the chapter. The notebook, the page, the script and some library files are made from it. If you edit those files, your change is lost.
+Edit only `main.py` in the folder of the chapter. The notebook, the page, the script and some library files are made from it. In the same way, `exercises.ipynb` is made from `exercises.py`. If you edit those files, your change is lost.
 
 1. Change `chapters/chNN_name/main.py`.
 2. Did you change code? Then run the lesson again, so that its results are recorded:
@@ -68,6 +68,8 @@ uv run python tools/check_chapters.py ch24
 ```
 
 The second command lists every open place, marked `TODO(fill)`, and every missing file.
+
+Every notebook has a menu of all chapters. So a new chapter, or a new title, changes all notebooks. Run `uv run python tools/build_chapters.py` without a chapter name, and send them all.
 
 **3. Write in this order.** Each step makes the next one easier.
 

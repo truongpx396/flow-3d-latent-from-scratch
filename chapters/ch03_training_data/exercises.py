@@ -12,7 +12,7 @@ from flow3d.core.conventions import cell_centers, l_shape_distance
 from flow3d.core.exercises import check_all
 from flow3d.data.credits import card_problems
 
-SAMPLES = Path(__file__).resolve().parents[2] / "data" / "samples"
+SAMPLES = Path("../../data/samples")
 
 # %% [markdown]
 # ## ch03.e1 (warm-up): share points by area
