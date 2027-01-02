@@ -30,9 +30,15 @@ def finished(root: Path) -> dict[str, tuple[str, dict]]:
     return out
 
 
+def study(root: Path) -> dict[str, str]:
+    """Study hours of every written chapter on the laptop route, by id."""
+    facts = [tomllib.loads(p.read_text("utf-8")) for p in root.glob("chapters/*/chapter.toml")]
+    return {f["id"]: f"{f['study_hours']['small']:g} h" for f in facts if "study_hours" in f}
+
+
 def contents(root: Path) -> str:
     """The block as text."""
-    plan, ready = chapter_map(root), finished(root)
+    plan, ready, hours = chapter_map(root), finished(root), study(root)
     lines = []
     if plan["release"]["preview"]:
         lines += [f"> **Preview.** Release {plan['release']['name']} is open for testing. "
@@ -40,7 +46,7 @@ def contents(root: Path) -> str:
     if not ready:
         lines += ["No chapter is finished yet. Drafts are in the [chapters](chapters) folder. "
                   "They run, but no outside reader has tested them.", ""]  # fmt: skip
-    lines += ["| Part | Chapter | After it, you can | Status |", "|---|---|---|---|"]
+    lines += ["| Part | Chapter | After it, you can | Study | Status |", "|---|---|---|---|---|"]
     titles = {p["id"]: p["title"] for p in plan["part"]}
     seen = set()
     for c in plan["chapter"]:
@@ -52,7 +58,8 @@ def contents(root: Path) -> str:
         if c["id"] in ready:
             folder, facts = ready[c["id"]]
             name, status = f"[{name}]({folder}/README.md)", f"verified {facts['last_verified']}"
-        lines.append(f"| {part} | {name} | {c['able'][0].lower() + c['able'][1:]} | {status} |")
+        able = c["able"][0].lower() + c["able"][1:]
+        lines.append(f"| {part} | {name} | {able} | {hours.get(c['id'], '')} | {status} |")
     return "<!-- contents:start -->\n" + "\n".join(lines) + "\n<!-- contents:end -->"
 
 

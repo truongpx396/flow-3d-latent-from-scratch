@@ -29,7 +29,9 @@ After this chapter you can:
 |---|---|
 | Read first | chapter 09, chapter 10, chapter 11, chapter 18 |
 | Reading time | about 60 minutes |
-| Computing time | about 4 minutes on a laptop without a GPU |
+| Computing time | about 3 minutes on a laptop without a GPU |
+| In Google Colab | not measured yet |
+| With the exercises | about 3.5 hours, or 7 hours with the full-size work on a graphics card (estimate) |
 | Memory and disk | 3 GB and 0.2 GB |
 | Cost | nothing, it runs on your own computer |
 | Tracks | Laptop (required), Single-GPU (required), Scale-up (optional), Practitioner (required) |

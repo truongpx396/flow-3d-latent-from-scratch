@@ -15,6 +15,7 @@ needs_artifacts = []
 makes_artifacts = []
 changes_stage = "generator"
 reading_minutes = 60
+study_hours = { small = 3.5, full = 7 }
 reused_parts = ["shape_flow", "shape_coder", "large_image_encoder", "background_remover"]
 status = "drafted"
 last_verified = 2026-12-27
@@ -26,7 +27,7 @@ scale_up = "optional"
 practitioner = "required"
 
 [smoke]
-minutes = 4
+minutes = 3
 memory_gb = 3
 disk_gb = 0.2
 
